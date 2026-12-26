@@ -276,8 +276,8 @@
       <!-- Formulário de Primeiro Cadastro -->
       <form id="form-auth-register" onsubmit="handleRegister(event)" class="mt-5 hidden space-y-3.5">
         <div>
-          <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Nome do Debatedor *</label>
-          <input id="reg-name" type="text" required autocomplete="username" placeholder="Seu nome de login" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+          <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Nome completo *</label>
+          <input id="reg-name" type="text" required autocomplete="username" placeholder="Seu nome completo" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
         </div>
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">E-mail *</label>
@@ -305,11 +305,11 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Senha *</label>
-            <input id="reg-password" type="password" required minlength="4" autocomplete="new-password" placeholder="Mínimo 4 caracteres" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+            <input id="reg-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
           </div>
           <div>
             <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Confirmar Senha *</label>
-            <input id="reg-password-confirm" type="password" required minlength="4" autocomplete="new-password" placeholder="Repita a senha" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+            <input id="reg-password-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
           </div>
         </div>
         <button type="submit" class="scouter-btn-primary mt-1 w-full rounded-xl px-4 py-2.5 text-sm font-bold tracking-wide text-white">
@@ -379,6 +379,9 @@
 
       <!-- Navegação Principal -->
       <nav class="flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
+<button hidden id="modeBtn" class="scouter-btn-primary w-full rounded-xl p-3 text-sm" onclick="toggleAdmin()">Painel Admin</button>
+<div hidden id="adminNav" class="controls"><select aria-label="Sociedade" id="adminSoc" onchange="adminTab('members')"></select>
+<button onclick="adminTab('members')">Scouter · Membros</button><button onclick="adminTab('motions')">Banco de Moções</button><button onclick="adminTab('ranking')">Ranking</button><button onclick="adminTab('training')">Treinamento</button></div>
         <button data-nav="dashboard" onclick="switchView('dashboard')" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/></svg>
           Scouter
@@ -548,7 +551,10 @@
       <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
 
         <!-- ==================== VIEW 1: SCOUTER ==================== -->
+<section id="view-admin" class="hidden controls"></section>
         <div id="view-dashboard" class="space-y-6">
+<div id="inspection" hidden class="controls scouter-card p-4 rounded-2xl"><button onclick="adminTab('members')">← Membros</button> <strong id="inspectName"></strong> · Somente leitura</div>
+<div id="adjFilters" class="controls" hidden><input type="search" id="adjQuery" placeholder="Filtrar por campeonato, ano ou função" oninput="renderDashboard()"></div>
           <!-- Alternador Debatedor / Adjudicação -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="inline-flex rounded-xl border border-gold-500/25 bg-obsidian-900/90 p-1 text-xs shadow-inner">
@@ -727,50 +733,7 @@
         <!-- ==================== VIEW 1.5: RANKING ==================== -->
         <div id="view-ranking" class="hidden space-y-5">
 
-          <!-- Tela de Autorização / Bloqueio (quando o usuário ainda não autorizou) -->
-          <div id="ranking-gate-panel" class="mx-auto max-w-xl py-8">
-            <!-- Estado 1: Pergunta Inicial de Participação -->
-            <div id="ranking-prompt-card" class="scouter-card overflow-hidden rounded-3xl p-7 text-center sm:p-9">
-              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-gold-500/45 bg-gradient-to-br from-rubro-950/90 to-obsidian-950 text-gold-300 shadow-[0_0_24px_rgba(184,29,43,0.28)]">
-                <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 17v4m-8-8v8m4-12v12M5 21h14"/></svg>
-              </div>
-              <span class="mt-4 inline-block rounded-full border border-gold-500/35 bg-obsidian-950/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-gold-300">Ranking de Debate</span>
-              <h3 class="mt-3 font-display text-2xl font-bold text-white">Participar do Ranking?</h3>
-              <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-400">
-                Autorize a exibição do seu nome, sociedade e pontuação para acessar a classificação geral.
-              </p>
-              <p class="mt-3 text-xs text-zinc-500">A autorização é definitiva.</p>
-
-              <div class="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
-                <button type="button" onclick="requestRankingAuthorization()" class="scouter-btn-primary w-full rounded-xl px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white sm:w-auto">
-                  Participar
-                </button>
-                <button type="button" onclick="declineRankingParticipation()" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950 px-6 py-2.5 text-xs font-semibold text-zinc-300 transition hover:border-gold-500/40 hover:text-white sm:w-auto">
-                  Agora não
-                </button>
-              </div>
-            </div>
-
-            <!-- Estado 2: Ranking Bloqueado após Recusa -->
-            <div id="ranking-locked-card" class="scouter-card hidden overflow-hidden rounded-3xl p-7 text-center sm:p-9">
-              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rubro-700/60 bg-obsidian-950 text-rubro-400">
-                <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              </div>
-              <span class="mt-4 inline-block rounded-full border border-rubro-700/60 bg-rubro-950/60 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-rubro-200">Bloqueado</span>
-              <h3 class="mt-3 font-display text-2xl font-bold text-white">Ranking indisponível</h3>
-              <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-zinc-400">
-                Autorize sua participação para desbloquear a classificação geral.
-              </p>
-              <div class="mt-6 flex justify-center">
-                <button type="button" onclick="requestRankingAuthorization()" class="scouter-btn-primary rounded-xl px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white">
-                  Participar do Ranking
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Painel Principal do Ranking (liberado permanentemente após autorização) -->
-          <div id="ranking-content-panel" class="hidden space-y-5">
+          <div id="ranking-content-panel" class="space-y-5">
             <!-- Resumo da Posição do Usuário -->
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div class="scouter-card rounded-2xl p-5">
@@ -810,7 +773,7 @@
                 <table class="w-full text-left text-sm">
                   <thead>
                     <tr class="border-b border-gold-500/20 bg-obsidian-950/75 text-[11px] uppercase tracking-wider text-gold-400/80">
-                      <th class="px-5 py-3.5 font-semibold">Posição</th>
+                      <th class="px-5 py-3.5 font-semibold">Posição (#)</th>
                       <th class="px-5 py-3.5 font-semibold">Nome</th>
                       <th class="px-5 py-3.5 font-semibold">Sociedade</th>
                       <th class="px-5 py-3.5 text-right font-semibold">Pontuação</th>
@@ -987,6 +950,8 @@
 
         <!-- ==================== VIEW 3: BANCO DE MOÇÕES ==================== -->
         <div id="view-motions" class="hidden space-y-4">
+<details class="controls scouter-card rounded-2xl p-4" id="motionEditor"><summary class="cursor-pointer text-gold-300">Cadastrar ou editar moção</summary><form id="motionForm" onsubmit="saveMotion(event)"><input type="hidden" name="mid"><textarea required name="statement" placeholder="Enunciado"></textarea><textarea name="info" placeholder="Infoslide"></textarea><input name="cup" placeholder="Torneio"><input name="roundName" placeholder="Rodada"><input name="day" type="date"><button>Salvar moção</button><button type="reset" onclick="this.form.mid.value=''">Limpar</button></form></details>
+<input id="motionSearch" type="search" class="w-full bg-obsidian-900 rounded-xl p-3" placeholder="Buscar moção, infoslide ou torneio" oninput="document.getElementById('filter-search').value=this.value;applyFilters()">
           <div class="scouter-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
             <p id="motions-count-subtitle" class="font-mono text-xs font-semibold text-gold-300">0 moções</p>
             <button onclick="drawRandomMotion()" class="scouter-btn-primary flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white active:scale-[0.99]">
@@ -1093,6 +1058,7 @@
 
               <!-- Controles Principais do Cronômetro -->
               <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+<button id="poi" type="button" onclick="startPoi()" class="rounded-xl border border-gold-500/40 p-3 text-xs text-gold-300">POI · 15 s</button>
                 <button type="button" id="btn-timer-start" onclick="toggleTimerStartPause()" class="scouter-btn-primary flex min-w-[160px] items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white">
                   <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                   <span id="btn-timer-start-label">Iniciar</span>
@@ -1178,7 +1144,7 @@
               <form id="profile-form" onsubmit="saveProfile(event)" class="space-y-4">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-400/80">Nome do Debatedor (Login) *</label>
+                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-400/80">Nome completo *</label>
                     <input id="prof-name" type="text" required placeholder="Seu nome completo" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950 px-3.5 py-2.5 text-sm text-white focus:outline-none" />
                   </div>
                   <div>
@@ -1795,6 +1761,14 @@
     </div>
   </div>
 
+<style>
+[hidden]{display:none!important}
+.controls :is(select,input:not([type=checkbox]),textarea,button),.controls button{border:1px solid #354059;background:#101521;color:#fafafa;padding:.7rem;border-radius:.7rem;margin:.3rem .3rem .3rem 0;font-size:.88rem;max-width:100%}
+.controls :is(select,input:not([type=checkbox]),textarea),#adminNav button{display:block;width:100%}
+.controls button:hover,.controls button[type=submit],.controls button.active{background:#9c1824;border-color:#ed5a68}
+.controls article{border:1px solid #353342;border-radius:1rem;background:#0b0e16;padding:1rem;margin:.7rem 0;overflow-wrap:anywhere}
+.controls h2{font-size:1.35rem;font-weight:bold;margin:.7rem 0}.controls h3,.controls summary{color:#ebd197;font-weight:600}.controls label{display:block;padding:.4rem}.controls small{color:#b4afba}.controls summary{cursor:pointer}
+</style>
   <script>
     /* =========================================================================
        CONSTANTES DE ARMAZENAMENTO, SOCIEDADES E REGRAS DO BP
@@ -1809,7 +1783,7 @@
     let supabaseSyncTimer = null;
 
     const STORAGE_KEY = 'mentat_bp_state_v1';
-    const ACCOUNTS_STORAGE_KEY = 'mentat_bp_accounts_v1';
+
     const SESSION_STORAGE_KEY = 'mentat_bp_active_session_v1';
     const ALLOWED_SOCIETIES = [
       'Ágora - UFS',
@@ -1910,13 +1884,15 @@
        ESTADO GLOBAL
     ========================================================================= */
     let activeAccountId = null;
+let accountUsername = '';
 
     let appState = {
       isDemo: true,
-      schemaVersion: 8,
+      schemaVersion: 10,
       defaultTrainingSeeded: false,
-      rankingOptIn: false,
-      rankingDeclined: false,
+
+
+personalMotions: [],
       profile: {
         name: '',
         email: '',
@@ -2102,25 +2078,6 @@
       return found.slice(0, 4);
     }
 
-    /* =========================================================================
-       AUTENTICAÇÃO LOCAL E PERSISTÊNCIA SILENCIOSA POR CONTA
-    ========================================================================= */
-    function loadAccounts() {
-      try {
-        const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (err) {
-        return [];
-      }
-    }
-
-    function saveAccounts(accounts) {
-      try {
-        localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
-      } catch (err) {}
-    }
-
     function accountStateKey(accountId) {
       return `${STORAGE_KEY}__${accountId}`;
     }
@@ -2137,10 +2094,11 @@
     function createEmptyState(profile = {}) {
       return {
         isDemo: false,
-        schemaVersion: 8,
+        schemaVersion: 10,
         defaultTrainingSeeded: true,
-        rankingOptIn: false,
-        rankingDeclined: false,
+
+
+personalMotions: [],
         profile: {
           name: profile.name || '',
           email: profile.email || '',
@@ -2160,8 +2118,10 @@
 
       const prof = raw.profile && typeof raw.profile === 'object' ? raw.profile : {};
       base.isDemo = Boolean(raw.isDemo);
-      base.rankingOptIn = Boolean(raw.rankingOptIn);
-      base.rankingDeclined = base.rankingOptIn ? false : Boolean(raw.rankingDeclined);
+base.personalMotions=Array.isArray(raw.personalMotions)?raw.personalMotions:[];
+base.societyTrainingMeta=raw.societyTrainingMeta||{};
+
+
       base.profile = {
         name: prof.name || fallbackProfile.name || '',
         email: prof.email || fallbackProfile.email || '',
@@ -2175,11 +2135,11 @@
         id: t.id || generateId('t'),
         name: t.name || 'Campeonato',
         date: t.date || '',
-        tabbyUrl: t.tabbyUrl || '',
+        tabbyUrl: t.tabbyUrl || t.tabby || '',
         partner: t.partner || '',
         rooms: t.rooms ? Number(t.rooms) : null,
         highestRound: t.highestRound || 'Classificatórias',
-        topSpeakerPos: t.topSpeakerPos ? Number(t.topSpeakerPos) : null,
+topSpeakerPos:Number(t.topSpeakerPos ?? t.topSpeaker)||null,
         rounds: Array.isArray(t.rounds) ? t.rounds.map((r) => ({
           id: r.id || generateId('r'),
           phase: r.phase === 'outround' ? 'outround' : 'inround',
@@ -2200,6 +2160,7 @@
       })) : [];
 
       base.adjudications = Array.isArray(raw.adjudications) ? raw.adjudications.map((a) => {
+a={...a,panelSummary:a.panelSummary||a.prelimPanel,elimPanelRounds:a.elimPanelRounds||a.elimPanel,tabbyUrl:a.tabbyUrl||a.tabby};
         const role = ADJ_ROLES.includes(a.role) ? a.role : 'Juiz';
         const highestRound = a.highestRound || 'Classificatórias';
         const awards = Array.isArray(a.awards) ? a.awards.filter((x) => ADJ_AWARDS.includes(x)) : [];
@@ -2223,7 +2184,7 @@
           } : null,
           elimPanelRounds: Array.isArray(a.elimPanelRounds) ? a.elimPanelRounds.map((e) => ({
             stage: e.stage || 'Quartas',
-            panelRole: ADJ_PANEL_ROLES.includes(e.panelRole) ? e.panelRole : 'Wing',
+            panelRole: ADJ_PANEL_ROLES.includes((e.panelRole||e.role)) ? (e.panelRole||e.role) : 'Wing',
           })) : [],
           rounds: Array.isArray(a.rounds) ? a.rounds.map((r) => ({
             id: r.id || generateId('ar'),
@@ -2241,13 +2202,13 @@
         id: rec.id || generateId('rec'),
         title: rec.title || 'Discurso Gravado',
         role: rec.role || '',
-        duration: Number(rec.duration) || 0,
+        duration: Number(rec.duration??rec.durationSec) || 0,
         mimeType: rec.mimeType || 'audio/webm',
         createdAt: rec.createdAt || new Date().toISOString(),
       })) : [];
 
       base.trainingItems = Array.isArray(raw.trainingItems) ? raw.trainingItems.map((it) => ({
-        id: it.id || generateId('tr'),
+        id: newMaterial(it.id) || generateId('tr'),
         kind: it.kind === 'pdf' ? 'pdf' : 'video',
         title: it.title || 'Item de Treinamento',
         youtubeUrl: it.youtubeUrl || '',
@@ -2266,6 +2227,7 @@
 
       // Remove eventuais vídeos legados do antigo catálogo pré-carregado
       base.trainingItems = base.trainingItems.filter((it) => !/^tr_def_v\d+$/.test(it.id));
+base.trainingItems=base.trainingItems.filter(x=>!String(x.id).startsWith('soc_'));
 
       // Garante que os 2 arquivos PDF fixos originais estejam sempre presentes e protegidos em toda conta
       const fixedDefaults = createDefaultTrainingItems();
@@ -2292,6 +2254,7 @@
 
     function persistState() {
       if (!activeAccountId) return;
+rememberProgress(appState);
       try {
         localStorage.setItem(accountStateKey(activeAccountId), JSON.stringify(appState));
       } catch (err) {
@@ -2303,29 +2266,37 @@
     function scheduleSupabaseSync(immediate = false) {
       if (!scouterSupabase || !activeAccountId) return;
       if (supabaseSyncTimer) clearTimeout(supabaseSyncTimer);
+supabaseSyncTimer=null;
       if (immediate) {
         syncStateToSupabase();
       } else {
-        supabaseSyncTimer = setTimeout(() => syncStateToSupabase(), 450);
+supabaseSyncTimer=setTimeout(()=>{supabaseSyncTimer=null;syncStateToSupabase()},450);
       }
     }
 
-    async function syncStateToSupabase() {
+let pendingWrite=Promise.resolve();
+function syncStateToSupabase(){
+ const uid=activeAccountId;
+ pendingWrite=pendingWrite.then(()=>uid===activeAccountId?writeProfile():undefined);
+ return pendingWrite;
+}
+async function writeProfile(){
       if (!scouterSupabase || !activeAccountId) return;
       try {
         const { error } = await scouterSupabase
           .from('scouter_users')
           .upsert({
             id: activeAccountId,
-            username: (appState.profile?.name || 'Debatedor').trim(),
+username: accountUsername || activeAccountId,
             full_name: (appState.profile?.name || 'Debatedor').trim(),
             society: (appState.profile?.society || '').trim(),
-            ranking_opted_in: Boolean(appState.rankingOptIn),
-            app_state: appState,
+ranking_opted_in:true,
+app_state: cloudState(appState),
             updated_at: new Date().toISOString(),
           }, { onConflict: 'id' });
         if (error) {
           console.error('Erro ao sincronizar com Supabase:', error.message);
+showToast('Sincronização pendente. Confira a conexão.', 'error');
         }
       } catch (err) {
         console.error('Falha de rede ao sincronizar com Supabase:', err);
@@ -2333,13 +2304,10 @@
     }
 
     async function fetchRemoteRankingRows() {
-      if (!scouterSupabase || !activeAccountId || !appState.rankingOptIn) return;
+const uid=activeAccountId; if(!uid || !scouterSupabase)return;
       try {
-        const { data, error } = await scouterSupabase
-          .from('scouter_users')
-          .select('id, username, full_name, society, ranking_opted_in, app_state')
-          .eq('ranking_opted_in', true);
-        if (!error && Array.isArray(data)) {
+const data=await pages(()=>scouterSupabase.from('scouter_users').select('id,username,full_name,society,app_state')); if(uid===activeAccountId){
+
           cachedRemoteRankingRows = data;
           if (uiState.activeView === 'ranking') {
             renderRankingView();
@@ -2347,6 +2315,7 @@
         }
       } catch (err) {
         console.error('Erro ao carregar Ranking do Supabase:', err);
+showToast('Falha ao carregar os participantes.', 'error');
       }
     }
     async function handleRegister(event) {
@@ -2364,8 +2333,8 @@
       if (!ALLOWED_SOCIETIES.includes(society)) {
         return setAuthError('Selecione uma sociedade de debates válida.');
       }
-      if (password.length < 4) {
-        return setAuthError('A senha deve ter pelo menos 4 caracteres.');
+      if (password.length < 6) {
+        return setAuthError('A senha deve ter pelo menos 6 caracteres.');
       }
       if (password !== confirm) {
         return setAuthError('As senhas digitadas não conferem.');
@@ -2402,15 +2371,16 @@
         }
 
         const initialState = createEmptyState({ name, email, society });
+accountUsername=user.id;
         const { error: dbErr } = await scouterSupabase
           .from('scouter_users')
           .upsert({
             id: user.id,
-            username: name,
+username:user.id,
             full_name: name,
             society,
-            ranking_opted_in: false,
-            app_state: initialState,
+ranking_opted_in:true,
+app_state: cloudState(initialState),
             updated_at: new Date().toISOString(),
           }, { onConflict: 'id' });
 
@@ -2451,17 +2421,18 @@
         const meta = user.user_metadata || {};
         const fallbackAcc = {
           id: user.id,
-          name: meta.name || email.split('@')[0],
+          name: meta.full_name || meta.name || email.split('@')[0],
           email: user.email || email,
           society: meta.society || '',
         };
 
         let remoteState = null;
-        const { data: row } = await scouterSupabase
+        const { data: row, error: profileError } = await scouterSupabase
           .from('scouter_users')
           .select('*')
           .eq('id', user.id)
           .maybeSingle();
+if(profileError) throw profileError; accountUsername=row?.username || user.id;
 
         if (row && row.app_state) {
           remoteState = normalizeState(row.app_state, {
@@ -2469,9 +2440,10 @@
             email: fallbackAcc.email,
             society: row.society || fallbackAcc.society,
           });
-          remoteState.rankingOptIn = Boolean(row.ranking_opted_in || remoteState.rankingOptIn);
-          if (remoteState.rankingOptIn) remoteState.rankingDeclined = false;
+
+
         }
+if(remoteState) restorePrivate(remoteState,user);
 
         try {
           localStorage.setItem(SESSION_STORAGE_KEY, user.id);
@@ -2487,13 +2459,17 @@
 
     function enterAppForAccount(account, preloadedState = null) {
       activeAccountId = account.id;
+resetAdmin();
       appState = preloadedState || loadStateForAccount(account);
+appState.trainingItems=appState.trainingItems.filter(x=>!String(x.id).startsWith('soc_'));
       try {
         localStorage.setItem(accountStateKey(activeAccountId), JSON.stringify(appState));
       } catch (err) {}
       uiState.activeView = 'dashboard';
       uiState.scouterMode = 'debater';
       uiState.trainingTagFilter = 'all';
+elBy('adjQuery').value='';
+elBy('ranking-search').value='';elBy('ranking-society-filter').value='all';elBy('timer-speech-title').value='';elBy('training-search').value='';elBy('motionEditor').open=false;
       resetFilters(true);
 
       const auth = document.getElementById('auth-screen');
@@ -2507,10 +2483,11 @@
       setTimerMode(timerState.mode || 'bp7');
       setCvLang(uiState.cvLang || 'en');
       switchView('dashboard');
+setScouterMode('debater');
       renderAll();
-      if (appState.rankingOptIn) {
-        fetchRemoteRankingRows();
-      }
+loadAccess(account.id); fetchRemoteRankingRows(); if(!preloadedState) scheduleSupabaseSync(true);
+
+
     }
 
     async function handleLogout() {
@@ -2520,10 +2497,14 @@
       cachedRemoteRankingRows = [];
       if (supabaseSyncTimer) {
         clearTimeout(supabaseSyncTimer);
+await syncStateToSupabase();
         supabaseSyncTimer = null;
       }
+resetAdmin();
+trainingDraw++; closeTrainingDetail(true);elBy('recordings-list').replaceChildren();elBy('training-list').replaceChildren();elBy('viewer-comment').value='';
+await pendingWrite;
       if (scouterSupabase) {
-        await scouterSupabase.auth.signOut().catch(() => {});
+try{const {error}=await scouterSupabase.auth.signOut({scope:'local'});if(error)throw error}catch{showToast('Não foi possível encerrar a sessão. Tente de novo.','error');loadAccess(activeAccountId);return}
       }
       try {
         localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -2579,7 +2560,7 @@
 
     function loadStateForAccount(account) {
       try {
-        const raw = localStorage.getItem(accountStateKey(account.id));
+        const raw = localStorage.getItem(accountStateKey(account.id)) || localStorage.getItem(STORAGE_KEY+'::'+account.id);
         if (raw) {
           return normalizeState(JSON.parse(raw), account);
         }
@@ -2591,7 +2572,7 @@
        INDEXEDDB LOCAL (ÁUDIOS DO CRONÔMETRO, PDFs PESSOAIS, CAPAS E ANOTAÇÕES)
     ========================================================================= */
     const IDB_NAME = 'scouter_local_media_v1';
-    const IDB_VERSION = 1;
+const IDB_VERSION=2;
     let idbPromise = null;
     const audioObjectUrls = new Map();
     const trainingObjectUrls = new Map();
@@ -2606,7 +2587,7 @@
         const req = indexedDB.open(IDB_NAME, IDB_VERSION);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          ['audios', 'training_pdfs', 'training_covers', 'training_notes'].forEach((store) => {
+          ['audios','audio_recordings', 'training_pdfs', 'training_covers', 'training_notes'].forEach((store) => {
             if (!db.objectStoreNames.contains(store)) {
               db.createObjectStore(store);
             }
@@ -2623,11 +2604,12 @@
     }
 
     async function idbPut(storeName, id, value) {
+if(!activeAccountId)return false; const key=scopedMediaKey(id);
       try {
         const db = await openLocalMediaDB();
         return await new Promise((resolve, reject) => {
           const tx = db.transaction(storeName, 'readwrite');
-          tx.objectStore(storeName).put(value, scopedMediaKey(id));
+          tx.objectStore(storeName).put(value, key);
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error);
         });
@@ -2638,30 +2620,37 @@
     }
 
     async function idbGet(storeName, id) {
+if(!activeAccountId)return false; const key=scopedMediaKey(id);
+const owner=activeAccountId,legacy=owner+'::'+id;
       try {
         const db = await openLocalMediaDB();
-        const readKey = (k) => new Promise((resolve) => {
-          const tx = db.transaction(storeName, 'readonly');
-          const req = tx.objectStore(storeName).get(k);
+        const readKey = (k,store=storeName) => new Promise((resolve) => {
+          const tx = db.transaction(store, 'readonly');
+          const req = tx.objectStore(store).get(k);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         });
-        const scoped = await readKey(scopedMediaKey(id));
-        if (scoped) return scoped;
-        return await readKey(String(id));
+const alt=oldMaterial(id);
+const data=await readKey(key)||await readKey(legacy)||await readKey(owner+'::'+alt,storeName==='audios'?'audio_recordings':storeName);
+return owner===activeAccountId?data:null;
+
+
       } catch (err) {
         return null;
       }
     }
 
     async function idbDelete(storeName, id) {
+if(!activeAccountId)return false; const key=scopedMediaKey(id);
+const owner=activeAccountId,legacy=owner+'::'+id;
       try {
         const db = await openLocalMediaDB();
         return await new Promise((resolve) => {
-          const tx = db.transaction(storeName, 'readwrite');
+          const tx = db.transaction(storeName==='audios'?['audios','audio_recordings']:[storeName], 'readwrite');
           const os = tx.objectStore(storeName);
-          os.delete(scopedMediaKey(id));
-          os.delete(String(id));
+          os.delete(key);
+os.delete(legacy);tx.objectStore(storeName==='audios'?'audio_recordings':storeName).delete(owner+'::'+oldMaterial(id));
+
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => resolve(false);
         });
@@ -2712,8 +2701,9 @@
     }
 
     function switchView(viewName) {
+if(adminMode && !['admin','ranking'].includes(viewName)&&!(inspectionUser&&viewName==='dashboard'))toggleAdmin(false);
       uiState.activeView = viewName;
-      const views = ['dashboard', 'ranking', 'tournaments', 'adjudication', 'training', 'motions', 'timer', 'profile'];
+      const views = ['admin','dashboard', 'ranking', 'tournaments', 'adjudication', 'training', 'motions', 'timer', 'profile'];
       views.forEach((v) => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== viewName);
@@ -2739,6 +2729,7 @@
 
       if (viewName === 'training') {
         closeTrainingDetail(true);
+loadAssigned(activeAccountId);
         renderTrainingView();
       } else if (viewName === 'ranking') {
         fetchRemoteRankingRows();
@@ -2808,23 +2799,24 @@
       const prevTag = uiState.filters.tag;
 
       tSel.innerHTML = '<option value="all">Todos os campeonatos</option>' +
-        appState.tournaments
+        analytics().tournaments
           .slice()
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
           .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`)
           .join('');
-      tSel.value = appState.tournaments.some((t) => t.id === prevT) ? prevT : 'all';
+      tSel.value = analytics().tournaments.some((t) => t.id === prevT) ? prevT : 'all';
       uiState.filters.tournament = tSel.value;
 
-      const partners = Array.from(new Set(appState.tournaments.map((t) => (t.partner || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const partners = Array.from(new Set(analytics().tournaments.map((t) => (t.partner || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
       pSel.innerHTML = '<option value="all">Todas as duplas</option>' +
         partners.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
       pSel.value = partners.includes(prevP) ? prevP : 'all';
       uiState.filters.partner = pSel.value;
 
       const tagsSet = new Set();
-      appState.tournaments.forEach((t) => (t.rounds || []).forEach((r) => (r.tags || []).forEach((tg) => tagsSet.add(tg))));
-      appState.adjudications.forEach((a) => (a.rounds || []).forEach((r) => (r.tags || []).forEach((tg) => tagsSet.add(tg))));
+      analytics().tournaments.forEach((t) => (t.rounds || []).forEach((r) => (r.tags || []).forEach((tg) => tagsSet.add(tg))));
+      analytics().adjudications.forEach((a) => (a.rounds || []).forEach((r) => (r.tags || []).forEach((tg) => tagsSet.add(tg))));
+(analytics().personalMotions||[]).forEach(m=>m.tags.forEach(t=>tagsSet.add(t)));
       const tags = Array.from(tagsSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
       tagSel.innerHTML = '<option value="all">Todas as tags</option>' +
         tags.map((tg) => `<option value="${escapeHtml(tg)}">${escapeHtml(tg)}</option>`).join('');
@@ -2840,6 +2832,7 @@
       uiState.filters.motionType = document.getElementById('filter-motion-type')?.value || 'all';
       uiState.filters.tag = document.getElementById('filter-tag')?.value || 'all';
       uiState.filters.search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+elBy('motionSearch').value=elBy('filter-search').value;
 
       updateActiveFilterIndicator();
       if (uiState.activeView === 'dashboard') renderDashboard();
@@ -2880,6 +2873,7 @@
         'filter-motion-type': 'all',
         'filter-tag': 'all',
         'filter-search': '',
+'motionSearch':'','adjQuery':'',
       };
       Object.entries(ids).forEach(([id, val]) => {
         const el = document.getElementById(id);
@@ -2947,7 +2941,7 @@
       const f = uiState.filters;
       const hasRoundFilter = f.bench !== 'all' || f.role !== 'all' || f.motionType !== 'all' || f.tag !== 'all' || Boolean(f.search);
 
-      const tournaments = appState.tournaments.filter((t) => {
+      const tournaments = analytics().tournaments.filter((t) => {
         if (f.tournament !== 'all' && t.id !== f.tournament) return false;
         if (f.partner !== 'all' && (t.partner || '').trim() !== f.partner) return false;
         if (hasRoundFilter) {
@@ -3026,6 +3020,7 @@
     }
 
     function renderDashboard() {
+elBy('adjFilters').hidden=uiState.scouterMode!=='adjudication';
       if (uiState.scouterMode === 'adjudication') {
         renderAdjudicationDashboard();
         return;
@@ -3536,7 +3531,7 @@
     }
 
     function renderAdjudicationDashboard() {
-      const list = appState.adjudications || [];
+const list=analytics().adjudications.filter(x=>[x.name,x.date,x.role,x.highestRound].join(' ').toLowerCase().includes(elBy('adjQuery').value.toLowerCase()));
       const kpiGrid = document.getElementById('adj-kpi-grid');
       const roleBreak = document.getElementById('adj-roles-breakdown');
       const tbody = document.getElementById('adj-history-table-body');
@@ -3671,7 +3666,7 @@
       return userState.tournaments.filter((t) => {
         const y = Number(getYearFromDate(t.date));
         const rooms = Number(t.rooms);
-        return y === targetYear && rooms > 0;
+        return y === targetYear && Number.isSafeInteger(rooms) && rooms > 0;
       });
     }
 
@@ -3695,35 +3690,22 @@
 
       // 1. Participantes remotos (Supabase)
       (cachedRemoteRankingRows || []).forEach((row) => {
-        if (!row || !row.id || !row.ranking_opted_in) return;
-        const st = normalizeState(row.app_state || {}, {
+        if (!row || !row.id) return;
+if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments:[]}};
+        const st = normalizeState({tournaments:row.app_state.tournaments.filter(Boolean).map(t=>({...t,rounds:[]}))}, {
           name: row.full_name || row.username || 'Debatedor',
           society: row.society || '',
         });
         byId.set(row.id, {
           id: row.id,
-          name: row.full_name || row.username || st.profile.name || 'Debatedor',
-          society: row.society || st.profile.society || '—',
+          name: String(row.full_name || row.username || st.profile.name) || 'Debatedor',
+          society: String(row.society || st.profile.society) || '—',
           state: st,
         });
       });
 
-      // 2. Fallback local (contas locais no mesmo navegador)
-      loadAccounts().forEach((acc) => {
-        if (!acc || !acc.id || byId.has(acc.id)) return;
-        const st = loadStateForAccount(acc);
-        if (st.rankingOptIn) {
-          byId.set(acc.id, {
-            id: acc.id,
-            name: st.profile.name || acc.name || 'Debatedor',
-            society: st.profile.society || acc.society || '—',
-            state: st,
-          });
-        }
-      });
-
       // 3. Sempre garante o estado mais atual do usuário logado
-      if (activeAccountId && appState.rankingOptIn) {
+      if (activeAccountId) {
         byId.set(activeAccountId, {
           id: activeAccountId,
           name: appState.profile.name || 'Você',
@@ -3741,46 +3723,7 @@
       renderRankingView();
     }
 
-    function requestRankingAuthorization() {
-      openConfirmModal(
-        'Participar do Ranking',
-        'Deseja autorizar sua entrada permanente no Ranking de Debate? Após confirmar, não será possível sair.',
-        () => {
-          appState.rankingOptIn = true;
-          appState.rankingDeclined = false;
-          persistState();
-          scheduleSupabaseSync(true);
-          fetchRemoteRankingRows();
-          renderRankingView();
-          showToast('Participação no Ranking autorizada!', 'success');
-        },
-        'Confirmar participação'
-      );
-    }
-
-    function declineRankingParticipation() {
-      appState.rankingDeclined = true;
-      persistState();
-      renderRankingView();
-    }
-
     function renderRankingView() {
-      const gate = document.getElementById('ranking-gate-panel');
-      const promptCard = document.getElementById('ranking-prompt-card');
-      const lockedCard = document.getElementById('ranking-locked-card');
-      const content = document.getElementById('ranking-content-panel');
-      if (!gate || !content) return;
-
-      if (!appState.rankingOptIn) {
-        gate.classList.remove('hidden');
-        content.classList.add('hidden');
-        if (promptCard) promptCard.classList.toggle('hidden', Boolean(appState.rankingDeclined));
-        if (lockedCard) lockedCard.classList.toggle('hidden', !appState.rankingDeclined);
-        return;
-      }
-
-      gate.classList.add('hidden');
-      content.classList.remove('hidden');
 
       const participants = getRankingParticipantsList();
 
@@ -3810,7 +3753,7 @@
         socSel.value = ALLOWED_SOCIETIES.includes(prevSoc) ? prevSoc : 'all';
       }
 
-      // Calcula S_max dinâmico da temporada entre todos os participantes autorizados
+      // Calcula S_max dinâmico da temporada entre todos os participantes
       let seasonSmax = 0;
       participants.forEach((p) => {
         getValidRankingTournaments(p.state, uiState.rankingYear).forEach((t) => {
@@ -3839,7 +3782,7 @@
 
       const visible = ranked.filter((r) => {
         if (socFilter !== 'all' && r.society !== socFilter) return false;
-        if (query && !r.name.toLowerCase().includes(query) && !r.society.toLowerCase().includes(query)) return false;
+        if (query && !r.name.toLowerCase().includes(query)) return false;
         return true;
       });
 
@@ -4216,6 +4159,7 @@
       if (rId) {
         const idx = t.rounds.findIndex((x) => x.id === rId);
         if (idx >= 0) t.rounds[idx] = payload;
+else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId);t.rounds.push(payload)}
         showToast('Rodada atualizada.', 'success');
       } else {
         t.rounds.push(payload);
@@ -4551,6 +4495,7 @@
       if (rId) {
         const idx = adj.rounds.findIndex((x) => x.id === rId);
         if (idx >= 0) adj.rounds[idx] = payload;
+else {for(const c of appState.adjudications)c.rounds=c.rounds.filter(r=>r.id!==rId);adj.rounds.push(payload)}
       } else {
         adj.rounds.push(payload);
         uiState.expandedAdjudications[adj.id] = true;
@@ -4623,10 +4568,12 @@
         });
       }
 
+for(const m of appState.personalMotions||[])if(!hasDebaterOnlyFilter&&(f.motionType==='all'||m.motionType===f.motionType)&&(f.tag==='all'||m.tags.includes(f.tag))&&matches(m,f.search))list.push(m);
       return list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
     function renderMotionsView() {
+elBy('drawn-motion-box').classList.add('hidden');
       const list = getFilteredMotions();
       const countEl = document.getElementById('motions-count-subtitle');
       const container = document.getElementById('motions-list');
@@ -4638,7 +4585,7 @@
         return;
       }
 
-      container.innerHTML = list.map((m) => `
+      container.innerHTML = list.map((m,i) => `
         <div class="scouter-card rounded-2xl p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -4651,6 +4598,7 @@
           <p class="mt-2 text-sm leading-relaxed text-zinc-100">${escapeHtml(m.motion)}</p>
           ${m.infoslide ? `<p class="mt-1.5 rounded-lg border border-obsidian-800 bg-obsidian-950/70 p-2.5 text-xs text-zinc-400"><strong class="text-gold-300">Infoslide:</strong> ${escapeHtml(m.infoslide)}</p>` : ''}
           ${m.tags.length ? `<div class="mt-2.5 flex flex-wrap gap-1.5">${m.tags.map((tg) => `<span class="rounded-md bg-obsidian-850 px-2 py-0.5 text-[10px] text-zinc-400">${escapeHtml(tg)}</span>`).join('')}</div>` : ''}
+${m.source==="Pessoal"?`<div class="controls"><button onclick="editMotion(${i})">Editar</button><button onclick="editMotion(${i},true)">Excluir</button></div>`:""}
         </div>
       `).join('');
     }
@@ -4727,6 +4675,7 @@
     }
 
     function setTimerMode(mode) {
+elBy('poi').hidden=mode==='prep15';stopPoi();
       resetTimer(false);
       timerState.mode = mode === 'prep15' ? 'prep15' : 'bp7';
       const isBp = timerState.mode === 'bp7';
@@ -4768,7 +4717,7 @@
         else if (sec < 60) phase.textContent = 'Tempo Protegido (Inicial)';
         else if (sec < 360) phase.textContent = 'POIs Liberados';
         else if (sec < 420) phase.textContent = 'Tempo Protegido (Final)';
-        else if (sec <= 435) phase.textContent = 'Tempo de Graça (15s)';
+        else if (sec < 435) phase.textContent = 'Tempo de Graça (15s)';
         else phase.textContent = 'Tempo Esgotado';
       } else {
         const rem = Math.max(0, 900 - sec);
@@ -4781,17 +4730,19 @@
     }
 
     async function startMicrophoneRecording() {
+const request=timerState.micRequest;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
         showToast('Gravação de áudio não suportada neste navegador.', 'error');
         return false;
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+if(request!==timerState.micRequest){stream.getTracks().forEach(t=>t.stop());return false}
         timerState.mediaStream = stream;
-        timerState.audioChunks = [];
+const chunks=timerState.audioChunks=[];
         const recorder = new MediaRecorder(stream);
         recorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) timerState.audioChunks.push(e.data);
+          if (e.data && e.data.size > 0) chunks.push(e.data);
         };
         recorder.start(500);
         timerState.mediaRecorder = recorder;
@@ -4858,24 +4809,26 @@
     async function toggleTimerStartPause() {
       const lbl = document.getElementById('btn-timer-start-label');
       if (!timerState.running) {
-        if (timerState.mode === 'bp7' && timerState.elapsedSec === 0 && document.getElementById('timer-record-toggle')?.checked) {
-          await startMicrophoneRecording();
+        if (timerState.mode === 'bp7' && !timerState.mediaRecorder && timerState.elapsedSec === 0 && document.getElementById('timer-record-toggle')?.checked) {
+if(timerState.micRequest)return; const request=timerState.micRequest={}; await startMicrophoneRecording();if(timerState.micRequest!==request)return;timerState.micRequest=null;
         } else if (timerState.mediaRecorder && timerState.mediaRecorder.state === 'paused') {
           timerState.mediaRecorder.resume();
         }
         timerState.running = true;
+timerState.startAt=performance.now()-(timerState.preciseMs||0);
         if (lbl) lbl.textContent = 'Pausar';
         timerState.intervalId = setInterval(() => {
-          timerState.elapsedSec++;
+timerState.elapsedSec=Math.floor((performance.now()-timerState.startAt)/1000);
           checkTimerBells();
           updateTimerDisplay();
           if (timerState.mode === 'prep15' && timerState.elapsedSec >= 900) {
             toggleTimerStartPause();
           }
-        }, 1000);
+}, 200);
         updateTimerDisplay();
       } else {
         timerState.running = false;
+timerState.preciseMs=performance.now()-timerState.startAt;
         clearInterval(timerState.intervalId);
         timerState.intervalId = null;
         if (timerState.mediaRecorder && timerState.mediaRecorder.state === 'recording') {
@@ -4888,14 +4841,14 @@
     function checkTimerBells() {
       const s = timerState.elapsedSec;
       if (timerState.mode === 'bp7') {
-        if (s === 60 && !timerState.bellsFired.has(60)) { timerState.bellsFired.add(60); playBell(1); }
-        if (s === 360 && !timerState.bellsFired.has(360)) { timerState.bellsFired.add(360); playBell(1); }
-        if (s === 420 && !timerState.bellsFired.has(420)) { timerState.bellsFired.add(420); playBell(2); }
-        if (s === 435 && !timerState.bellsFired.has(435)) { timerState.bellsFired.add(435); playBell(3); }
+        if (s >= 60 && !timerState.bellsFired.has(60)) { timerState.bellsFired.add(60); playBell(1); }
+        if (s >= 360 && !timerState.bellsFired.has(360)) { timerState.bellsFired.add(360); playBell(1); }
+        if (s >= 420 && !timerState.bellsFired.has(420)) { timerState.bellsFired.add(420); playBell(2); }
+        if (s >= 435 && !timerState.bellsFired.has(435)) { timerState.bellsFired.add(435); playBell(3); }
       } else {
-        if (s === 600 && !timerState.bellsFired.has(600)) { timerState.bellsFired.add(600); playBell(1); }
-        if (s === 840 && !timerState.bellsFired.has(840)) { timerState.bellsFired.add(840); playBell(1); }
-        if (s === 900 && !timerState.bellsFired.has(900)) { timerState.bellsFired.add(900); playBell(2); }
+        if (s >= 600 && !timerState.bellsFired.has(600)) { timerState.bellsFired.add(600); playBell(1); }
+        if (s >= 840 && !timerState.bellsFired.has(840)) { timerState.bellsFired.add(840); playBell(1); }
+        if (s >= 900 && !timerState.bellsFired.has(900)) { timerState.bellsFired.add(900); playBell(2); }
       }
     }
 
@@ -4910,10 +4863,14 @@
       const roleVal = document.getElementById('timer-speech-role')?.value || '';
       const mimeType = recorder.mimeType || 'audio/webm';
 
+const recordingOwner=activeAccountId;
+const savedChunks=timerState.audioChunks;
       recorder.onstop = async () => {
-        const blob = new Blob(timerState.audioChunks, { type: mimeType });
+if(recordingOwner!==activeAccountId)return;
+        const blob = new Blob(savedChunks, { type: mimeType });
         const recId = generateId('rec');
-        await idbPut('audios', recId, blob);
+if(!(await idbPut('audios', recId, blob)))return showToast('Falha ao salvar neste navegador. Verifique o espaço disponível.', 'error');
+if(recordingOwner!==activeAccountId)return;
         appState.recordings.unshift({
           id: recId,
           title: titleInput || `Discurso ${new Date().toLocaleDateString('pt-BR')}`,
@@ -4937,6 +4894,8 @@
     }
 
     function resetTimer(showMsg = false) {
+stopPoi();
+timerState.micRequest=null;timerState.preciseMs=0;
       timerState.running = false;
       clearInterval(timerState.intervalId);
       timerState.intervalId = null;
@@ -5098,6 +5057,7 @@
     }
 
     async function renderTrainingView() {
+const draw=++trainingDraw;
       const listEl = document.getElementById('training-list');
       const selEl = document.getElementById('training-tag-filter');
       const chipsEl = document.getElementById('training-tag-chips');
@@ -5123,7 +5083,7 @@
           chipsEl.classList.add('flex');
           chipsEl.innerHTML = `<button type="button" onclick="setTrainingTagFilter('all')" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${uiState.trainingTagFilter === 'all' ? 'bg-rubro-700 text-white' : 'border border-obsidian-700 bg-obsidian-950 text-zinc-400 hover:text-white'}">Todos</button>` +
             allTags.map((tg) => `
-              <button type="button" onclick="setTrainingTagFilter('${escapeHtml(tg)}')" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${uiState.trainingTagFilter === tg ? 'bg-rubro-700 text-white' : 'border border-obsidian-700 bg-obsidian-950 text-zinc-400 hover:text-white'}">${escapeHtml(tg)}</button>
+              <button type="button" data-tag="${escapeHtml(tg)}" onclick="setTrainingTagFilter(this.dataset.tag)" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${uiState.trainingTagFilter === tg ? 'bg-rubro-700 text-white' : 'border border-obsidian-700 bg-obsidian-950 text-zinc-400 hover:text-white'}">${escapeHtml(tg)}</button>
             `).join('');
         } else {
           chipsEl.classList.add('hidden');
@@ -5157,7 +5117,7 @@
           if (!thumbUrl) {
             const coverBlob = await idbGet('training_covers', it.id);
             if (coverBlob) {
-              thumbUrl = URL.createObjectURL(coverBlob);
+              thumbUrl = typeof coverBlob==='string'?coverBlob:URL.createObjectURL(coverBlob);
               trainingObjectUrls.set(`cover_${it.id}`, thumbUrl);
             }
           }
@@ -5180,7 +5140,7 @@
                 </div>
                 <div class="mt-2 flex flex-wrap gap-1">
                   ${(it.tags || []).map((tg) => `<span class="rounded bg-obsidian-850 px-2 py-0.5 text-[10px] text-gold-300/90">${escapeHtml(tg)}</span>`).join('')}
-                  ${it.fixed ? '<span class="rounded border border-gold-500/30 bg-gold-950/40 px-2 py-0.5 text-[10px] text-gold-200">Fixo</span>' : ''}
+                  ${it.society ? `<span class="text-xs text-gold-300">${escapeHtml(it.society)}</span>` : it.fixed ? '<span class="rounded border border-gold-500/30 bg-gold-950/40 px-2 py-0.5 text-[10px] text-gold-200">Fixo</span>' : ''}
                 </div>
               </div>
             </div>
@@ -5202,7 +5162,7 @@
         `;
       }));
 
-      listEl.innerHTML = cards.join('');
+if(draw===trainingDraw){listEl.innerHTML=cards.join('');officialPreviews(listEl)}
     }
 
     async function downloadTrainingPdf(itemId) {
@@ -5252,15 +5212,17 @@
       if (item.kind === 'pdf' && !thumbUrl) {
         const coverBlob = await idbGet('training_covers', item.id);
         if (coverBlob) {
-          thumbUrl = URL.createObjectURL(coverBlob);
+          thumbUrl = typeof coverBlob==='string'?coverBlob:URL.createObjectURL(coverBlob);
           trainingObjectUrls.set(`cover_${item.id}`, thumbUrl);
         }
       }
+if(uiState.trainingViewerId!==item.id)return;
       const fallbackCover = 'https://placehold.co/320x180/101521/d7b574?text=PDF';
       document.getElementById('detail-media-thumb').innerHTML = thumbUrl
         ? `<img src="${thumbUrl}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${fallbackCover}'" class="h-28 w-44 rounded-xl border border-gold-500/30 object-cover" />`
         : `<div class="flex h-28 w-44 items-center justify-center rounded-xl border border-gold-500/30 bg-obsidian-950 font-display text-sm font-bold text-gold-300">${item.kind === 'pdf' ? 'PDF' : 'YOUTUBE'}</div>`;
 
+officialPreviews(elBy('detail-media-thumb'));
       document.getElementById('detail-kind-badge').textContent = item.kind === 'pdf' ? 'Arquivo (PDF)' : 'Formação (YouTube)';
       const stBadge = document.getElementById('detail-status-badge');
       stBadge.textContent = item.completed ? 'Concluído' : 'Pendente';
@@ -5270,7 +5232,7 @@
 
       document.getElementById('detail-title').textContent = item.title;
       const subEl = document.getElementById('detail-subtitle');
-      const subText = item.kind === 'pdf' ? item.fileName : item.youtubeUrl;
+const subText=item.society?[item.society,item.notes,item.youtubeUrl].filter(Boolean).join(' • '):item.kind==='pdf'?item.fileName:item.youtubeUrl;
       subEl.textContent = subText || '';
       subEl.classList.toggle('hidden', !subText);
 
@@ -5310,6 +5272,7 @@
       const lbl = document.getElementById('viewer-notes-upload-label');
       if (!box) return;
       const blob = await idbGet('training_notes', item.id);
+if(uiState.trainingViewerId!==item.id)return;
       if (item.notesFileName && blob) {
         if (lbl) lbl.textContent = 'Substituir anotações (PDF)';
         const url = URL.createObjectURL(blob);
@@ -5339,7 +5302,7 @@
       const item = appState.trainingItems.find((x) => x.id === uiState.trainingViewerId);
       if (!item) return;
 
-      await idbPut('training_notes', item.id, file);
+if(!(await idbPut('training_notes', item.id, file)))return showToast('Falha ao salvar neste navegador. Verifique o espaço disponível.', 'error');
       item.notesFileName = file.name;
       persistState();
       await renderTrainingViewerNotes(item);
@@ -5449,7 +5412,7 @@
         try {
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const buf = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const pdf = await pdfjsLib.getDocument({ data: buf,isEvalSupported:false }).promise;
           const page = await pdf.getPage(1);
           const vp = page.getViewport({ scale: 0.6 });
           const canvas = document.createElement('canvas');
@@ -5499,7 +5462,7 @@
       listEl.innerHTML = uiState.trainingModalTags.map((tg) => `
         <span class="inline-flex items-center gap-1 rounded-lg border border-gold-500/40 bg-obsidian-950 px-2.5 py-1 text-xs text-gold-200">
           ${escapeHtml(tg)}
-          <button type="button" onclick="toggleTrainingModalTag('${escapeHtml(tg)}')" class="text-zinc-400 hover:text-white">×</button>
+          <button type="button" data-tag="${escapeHtml(tg)}" onclick="toggleTrainingModalTag(this.dataset.tag)" class="text-zinc-400 hover:text-white">×</button>
         </span>
       `).join('');
 
@@ -5508,7 +5471,7 @@
         existingEl.classList.remove('hidden');
         existingEl.classList.add('flex');
         existingEl.innerHTML = '<span class="text-zinc-500">Existentes:</span>' +
-          allTags.map((tg) => `<button type="button" onclick="toggleTrainingModalTag('${escapeHtml(tg)}')" class="rounded-lg border border-obsidian-700 bg-obsidian-900 px-2 py-0.5 text-zinc-300 hover:border-gold-500/50">+ ${escapeHtml(tg)}</button>`).join('');
+          allTags.map((tg) => `<button type="button" data-tag="${escapeHtml(tg)}" onclick="toggleTrainingModalTag(this.dataset.tag)" class="rounded-lg border border-obsidian-700 bg-obsidian-900 px-2 py-0.5 text-zinc-300 hover:border-gold-500/50">+ ${escapeHtml(tg)}</button>`).join('');
       } else {
         existingEl.classList.add('hidden');
       }
@@ -5534,12 +5497,16 @@
       }
 
       const itemId = id || generateId('tr');
+if(id && appState.trainingItems.find(x=>x.id===id)?.fixed)return;
+const owner=activeAccountId;
       if (kind === 'pdf' && uiState.trainingPendingPdfFile) {
-        await idbPut('training_pdfs', itemId, uiState.trainingPendingPdfFile);
+if(!(await idbPut('training_pdfs', itemId, uiState.trainingPendingPdfFile)))return showToast('Falha ao salvar neste navegador. Verifique o espaço disponível.', 'error');
+if(owner!==activeAccountId)return;
         if (uiState.trainingPendingCoverBlob) {
           await idbPut('training_covers', itemId, uiState.trainingPendingCoverBlob);
         }
       }
+if(owner!==activeAccountId)return;
 
       const existing = id ? appState.trainingItems.find((x) => x.id === id) : null;
       const payload = {
@@ -5713,9 +5680,9 @@
         'Isso removerá todos os seus campeonatos, rodadas e adjudicações desta conta. Os dois manuais fixos de treinamento permanecerão.',
         () => {
           const keepProfile = { ...appState.profile };
-          const keepOptIn = appState.rankingOptIn;
+
           appState = createEmptyState(keepProfile);
-          appState.rankingOptIn = keepOptIn;
+
           persistState();
           scheduleSupabaseSync(true);
           renderAll();
@@ -5765,16 +5732,17 @@
             const meta = user.user_metadata || {};
             const fallbackAcc = {
               id: user.id,
-              name: meta.name || (user.email || '').split('@')[0] || 'Debatedor',
+              name: meta.full_name || meta.name || (user.email || '').split('@')[0] || 'Debatedor',
               email: user.email || '',
               society: meta.society || '',
             };
             let remoteState = null;
-            const { data: row } = await scouterSupabase
+            const { data: row, error: profileError } = await scouterSupabase
               .from('scouter_users')
               .select('*')
               .eq('id', user.id)
               .maybeSingle();
+if(profileError) throw profileError; accountUsername=row?.username || user.id;
 
             if (row && row.app_state) {
               remoteState = normalizeState(row.app_state, {
@@ -5782,9 +5750,10 @@
                 email: fallbackAcc.email,
                 society: row.society || fallbackAcc.society,
               });
-              remoteState.rankingOptIn = Boolean(row.ranking_opted_in || remoteState.rankingOptIn);
-              if (remoteState.rankingOptIn) remoteState.rankingDeclined = false;
+
+
             }
+if(remoteState) restorePrivate(remoteState,user);
             enterAppForAccount(fallbackAcc, remoteState);
             return;
           }
@@ -5796,6 +5765,211 @@
       showAuthScreen();
     }
 
+
+const elBy=id=>document.getElementById(id), esc=escapeHtml;
+const aliases={fixed_wudc_ottawa:'tr_fixed_wudc_manual',fixed_abecedario_bp:'tr_fixed_abecedario'};
+const newMaterial=id=>Object.hasOwn(aliases,id)?aliases[id]:id;
+const oldMaterial=id=>Object.keys(aliases).find(k=>aliases[k]===id)||id;
+let access=null,adminMode=false,inspectionUser=null,members=[],lessons=[],revision=0,assignmentSeq=0,poiInterval;
+function stopPoi(){clearInterval(poiInterval);poiInterval=null;elBy('poi').textContent='POI · 15 s'}
+function startPoi(){
+ if(poiInterval)return stopPoi();
+ const end=Date.now()+15000;
+ const tick=()=>{const n=Math.ceil((end-Date.now())/1000);if(n<=0){stopPoi();playBell(1)}else elBy('poi').textContent='POI · '+n+' s · parar'};
+ poiInterval=setInterval(tick,150);tick()
+}
+function matches(m,q){return [m.motion,m.infoslide,m.tournamentName,m.label,m.tags,m.member].join(' ').toLowerCase().includes((q||'').toLowerCase())}
+function saveMotion(e){
+ e.preventDefault();const f=e.target,motion=f.statement.value.trim(),infoslide=f.info.value.trim();
+ if(!motion)return showToast('Informe o enunciado.','error');
+ const id=f.mid.value||generateId('motion');
+ appState.personalMotions=[{id,motion,infoslide,source:'Pessoal',date:f.day.value,tournamentName:f.cup.value||'Treino',label:f.roundName.value||'Livre',motionType:detectMotionType(motion),tags:detectMotionTags(motion,infoslide)},...appState.personalMotions.filter(x=>x.id!==id)];
+ f.reset();f.mid.value='';elBy('motionEditor').open=false;persistState();renderAll()
+}
+function editMotion(i,remove=false){
+ const m=getFilteredMotions()[i],f=elBy('motionForm');
+ if(remove)return openConfirmModal('Excluir moção',m.motion,()=>{appState.personalMotions=appState.personalMotions.filter(x=>x.id!==m.id);persistState();renderAll()});
+ f.mid.value=m.id;f.statement.value=m.motion;f.info.value=m.infoslide;f.day.value=m.date;f.cup.value=m.tournamentName;f.roundName.value=m.label;elBy('motionEditor').open=true;f.statement.focus()
+}
+async function pages(query){
+ const rows=[];
+ for(;;){
+ const {data,error}=await query().order('id').range(rows.length,rows.length+249);
+ if(error)throw error;
+ rows.push(...data);if(data.length<250)return rows;
+ }
+}
+function rememberProgress(state){
+ state.societyTrainingMeta??={};
+ for(const {id,completed,comment,notesFileName,society} of state.trainingItems)if(society)state.societyTrainingMeta[id]={completed,comment,notesFileName};
+}
+function cloudState(state){
+ rememberProgress(state);
+ const {recordings,societyTrainingMeta,trainingItems,profile,...shared}=state;
+ return {...shared,profile:{...profile,email:''},trainingItems:trainingItems.filter(x=>!x.society&&(x.fixed||x.kind==='video')).map(x=>({...x,comment:'',notesFileName:null}))}
+}
+function restorePrivate(state,user){
+ const local=loadStateForAccount({id:user.id});
+ state.profile.email=local.profile.email||user.email||state.profile.email;
+ state.societyTrainingMeta={...state.societyTrainingMeta,...local.societyTrainingMeta};
+ const merge=(a,b)=>Array.from(new Map([...a,...b].map(x=>[x.id,x])).values());
+ state.recordings=merge(state.recordings,local.recordings);
+ state.trainingItems=merge(state.trainingItems,local.trainingItems.filter(x=>x.kind==='pdf'&&!x.fixed));
+ for(const x of state.trainingItems){const saved=local.trainingItems.find(y=>y.id===x.id);if(saved){x.comment=saved.comment;x.notesFileName=saved.notesFileName}}
+}
+function topics(notes){
+ try{const parsed=JSON.parse(notes);if(Array.isArray(parsed?.tags))return parsed.tags.map(String)}catch{}
+ return (notes||'').split(',').map(x=>x.trim()).filter(Boolean)
+}
+async function loadAssigned(uid){
+ const seq=++assignmentSeq;
+ try{
+ const data=await pages(()=>scouterSupabase.from('society_trainings').select('*').contains('target_user_ids',[uid]));
+ if(seq!==assignmentSeq||activeAccountId!==uid)return;
+ rememberProgress(appState);
+ const assigned=data.filter(x=>x.target_user_ids?.includes(uid)&&extractYoutubeId(x.url)).map(x=>{
+ const id='soc_'+x.id,youtubeId=extractYoutubeId(x.url);
+ return {completed:false,comment:'',...appState.societyTrainingMeta[id],id,fixed:true,society:x.society,kind:'video',title:x.title,youtubeId,youtubeUrl:'https://youtu.be/'+youtubeId,tags:topics(x.notes),createdAt:x.created_at};
+ });
+ appState.trainingItems=[...assigned,...appState.trainingItems.filter(x=>!x.society)];
+ if(uiState.activeView==='training'){if(uiState.trainingViewerId&&!appState.trainingItems.some(x=>x.id===uiState.trainingViewerId))closeTrainingDetail(true);renderTrainingView()}
+ }catch(err){showToast('Não foi possível atualizar as formações.','error')}
+}
+function resetAdmin(){
+ access=null;adminMode=false;inspectionUser=null;members=[];lessons=[];revision++;assignmentSeq++;
+ elBy('inspection').hidden=elBy('adminNav').hidden=elBy('modeBtn').hidden=true;
+ elBy('view-admin').replaceChildren();elBy('modeBtn').textContent='Painel Admin';
+ document.querySelectorAll('.nav-btn').forEach(b=>b.hidden=false);
+ elBy('motionForm').reset();elBy('motionForm').mid.value='';elBy('drawn-motion-box').classList.add('hidden')
+}
+async function loadAccess(uid){
+ try{
+ const {data,error}=await scouterSupabase.from('scouter_admins').select('role,society').eq('user_id',uid).maybeSingle();
+ if(uid!==activeAccountId)return;
+ if(error)throw error;
+ if(data?.role!=='super_admin'&&!(data?.role==='society_admin'&&ALLOWED_SOCIETIES.includes(data.society)))return;
+ access=data;elBy('modeBtn').hidden=false;
+ const sel=elBy('adminSoc');sel.disabled=data.role!=='super_admin';
+ sel.replaceChildren(...(sel.disabled?[data.society]:ALLOWED_SOCIETIES).map(x=>new Option(x,x)));
+ sel.value=sel.disabled?data.society:appState.profile.society||ALLOWED_SOCIETIES[0];
+ }catch{showToast('Não foi possível verificar o acesso administrativo.','error')}
+}
+function toggleAdmin(on=!adminMode){
+ if(!access)return;
+ elBy('adjQuery').value='';adminMode=on;inspectionUser=null;revision++;resetFilters(true);elBy('inspection').hidden=true;
+ elBy('modeBtn').textContent=on?'Modo Debatedor':'Painel Admin';elBy('adminNav').hidden=!on;
+ document.querySelectorAll('.nav-btn').forEach(b=>b.hidden=on);
+ if(on)return adminTab('members');
+ populateFilterOptions();switchView('dashboard');setScouterMode('debater')
+}
+function analytics(){return inspectionUser?.state||appState}
+function societyScope(){return !adminMode?'':access?.role==='super_admin'?elBy('adminSoc').value:access?.society}
+async function adminTab(tab){
+ const soc=societyScope();if(!ALLOWED_SOCIETIES.includes(soc))return;
+ const token=++revision;inspectionUser=null;elBy('inspection').hidden=true;resetFilters(true);
+ document.querySelectorAll('#adminNav button').forEach((b,i)=>b.classList.toggle('active',['members','motions','ranking','training'][i]===tab));
+ if(tab==='ranking')return switchView('ranking');
+ switchView('admin');elBy('page-title').textContent='Painel Admin';
+ const box=elBy('view-admin');box.textContent='Carregando…';
+ try{
+ const [users,training]=await Promise.all([pages(()=>scouterSupabase.from('scouter_users').select('id,username,full_name,society,app_state').eq('society',soc)),pages(()=>scouterSupabase.from('society_trainings').select('*').eq('society',soc))]);
+ if(token!==revision)return;
+ members=users.filter(x=>x.society===soc).map(x=>({id:x.id,name:x.full_name||x.username,state:normalizeState(x.app_state)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ lessons=training.filter(x=>x.society===soc).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+ box.innerHTML='<small>'+(access.role==='super_admin'?'Super Admin':'Admin da sociedade')+' · '+esc(soc)+'</small><h2>'+({members:'Scouter · Membros',motions:'Banco de Moções',training:'Formações da sociedade'})[tab]+'</h2><div id="adminTools"></div><div id="adminList" class="grid gap-x-4 md:grid-cols-2"></div>';
+ if(tab==='training')return trainingPanel();
+ const tools=elBy('adminTools'),list=elBy('adminList');
+ if(tab==='members'){
+ const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
+ tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.filter(x=>isElimStage(x.highestRound)).length+' breaks · '+(speaks.length?(speaks.reduce((a,b)=>a+b,0)/speaks.length).toFixed(2):'—')+' speaks · '+lessons.length+' formações</article><input placeholder="Buscar membro" type="search"><button onclick="adminTab(\'members\')">Atualizar dados</button>';
+ const search=tools.querySelector('input');
+ search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="inspectMember('+i+')"><h3>'+esc(m.name)+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Inspecionar · Somente leitura →</small></button>':'').join('')||'Nenhum membro encontrado.';
+ search.oninput();return
+ }
+ const all=members.flatMap(m=>[...m.state.personalMotions,...[...m.state.tournaments,...m.state.adjudications].flatMap(t=>t.rounds.map(r=>({...r,tournamentName:t.name})))].filter(r=>r.motion).map(r=>({...r,member:m.name,owner:m.id})));
+ tools.innerHTML='<input type="search" placeholder="Buscar moção ou torneio"><select><option value="">Todos os membros</option></select><select><option value="">Todos os tipos</option></select><select><option value="">Todas as tags</option></select><button>Sortear moção</button><div></div>';
+ const [q,who,type,tag,draw,result]=tools.children;
+ members.forEach(m=>who.add(new Option(m.name,m.id)));
+ for(const x of new Set(all.map(r=>r.motionType)))type.add(new Option(x,x));
+ for(const x of new Set(all.flatMap(r=>r.tags)))tag.add(new Option(x,x));
+ const card=r=>'<article><small>'+esc([r.member,r.tournamentName,r.label,r.motionType].join(' · '))+'</small><h3>'+esc(r.motion)+'</h3>'+esc(r.infoslide)+'</article>';
+ tools.oninput=()=>{result.replaceChildren();const filtered=all.filter(r=>matches(r,q.value)&&(!who.value||who.value===r.owner)&&(!type.value||type.value===r.motionType)&&(!tag.value||r.tags.includes(tag.value)));
+ list.innerHTML=filtered.map(card).join('')||'Nenhuma moção encontrada.';draw.disabled=!filtered.length;draw.onclick=()=>result.innerHTML=card(filtered[Math.floor(Math.random()*filtered.length)])};
+ tools.oninput()
+ }catch(err){console.error(err);if(token===revision)box.textContent='Não foi possível abrir esta aba. Selecione-a novamente para tentar outra vez.'}
+}
+function inspectMember(i){
+ if(!societyScope()||!members[i])return;
+ elBy('adjQuery').value='';inspectionUser=members[i];elBy('inspection').hidden=false;elBy('inspectName').textContent=inspectionUser.name+' · '+societyScope();
+ resetFilters(true);populateFilterOptions();switchView('dashboard');setScouterMode('debater')
+}
+
+
+function trainingPanel(index=-1){
+ const lesson=lessons[index],soc=societyScope(),token=revision;
+ const tools=elBy('adminTools'),list=elBy('adminList');
+ tools.innerHTML='<button onclick="trainingPanel(-2)">+ Nova formação</button><input type="search" placeholder="Buscar formação ou assunto">';
+ const search=tools.querySelector('input');
+ search.oninput=()=>list.innerHTML=lessons.map((x,i)=>[x.title,x.notes].join(' ').toLowerCase().includes(search.value.toLowerCase())?
+ '<article><h3>'+esc(x.title)+'</h3><p>'+esc(topics(x.notes).join(' · '))+'</p><small>'+esc(members.filter(m=>x.target_user_ids?.includes(m.id)).map(m=>m.name).join(', '))+'</small><div><a target="_blank" rel="noopener" href="https://youtu.be/'+extractYoutubeId(x.url)+'">Abrir vídeo ↗ </a><button onclick="trainingPanel('+i+')">Editar</button><button onclick="deleteLesson('+i+')">Excluir</button></div></article>':'').join('')||'Nenhuma formação encontrada.';
+ search.oninput();
+ if(index===-1)return;
+ tools.insertAdjacentHTML('afterbegin','<article><form id="lessonForm"><h3>Formação · '+esc(soc)+'</h3><input name="video" required placeholder="Link do YouTube"><input required name="heading" placeholder="Título"><input name="topicsField" placeholder="Assuntos separados por vírgula"><label><input type="checkbox" name="everyone"> Selecionar todos</label><input name="filterMember" placeholder="Buscar membro"><div class="max-h-52 overflow-y-auto">'+members.map((m,i)=>'<label><input type="checkbox" name="target" value="'+i+'" '+(lesson?.target_user_ids?.includes(m.id)?'checked':'')+'> '+esc(m.name)+'</label>').join('')+'</div><small id="targetsCount"></small><br><button type="submit">Salvar formação</button><button type="button" onclick="trainingPanel()">Cancelar</button></form></article>');
+ const f=elBy('lessonForm'),checks=[...f.querySelectorAll('[name=target]')],selected=()=>checks.filter(c=>c.checked).map(c=>members[c.value].id);
+ f.video.value=lesson?.url||'';f.heading.value=lesson?.title||'';f.topicsField.value=topics(lesson?.notes).join(', ');
+ f.filterMember.oninput=()=>checks.forEach(c=>c.parentElement.hidden=!members[c.value].name.toLowerCase().includes(f.filterMember.value.toLowerCase()));
+ f.onchange=()=>{elBy('targetsCount').textContent=selected().length+' de '+members.length+' selecionados';f.everyone.checked=!!checks.length&&checks.every(c=>c.checked)};
+ f.everyone.onchange=()=>checks.forEach(c=>c.checked=f.everyone.checked);f.onchange();
+ let manual=false;f.heading.oninput=()=>manual=!!f.heading.value;
+ f.video.oninput=async()=>{
+ const id=extractYoutubeId(f.video.value);if(!id||manual)return;
+ try{const r=await fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));const x=await r.json();if(!manual&&x.title&&id===extractYoutubeId(f.video.value))f.heading.value=x.title}catch{}
+ };
+ f.onsubmit=async e=>{
+ e.preventDefault();if(revision!==token||soc!==societyScope())return;
+ const id=extractYoutubeId(f.video.value),title=f.heading.value.trim(),target_user_ids=selected();
+ if(!id||!title||!target_user_ids.length)return showToast('Confira vídeo, título e destinatários.','error');
+ const payload={title,url:'https://youtu.be/'+id,notes:JSON.stringify({tags:f.topicsField.value.split(',').map(x=>x.trim()).filter(Boolean)}),target_user_ids};
+ const table=scouterSupabase.from('society_trainings');
+ const submit=f.querySelector('[type=submit]');submit.disabled=true;
+ try{await writeLesson(lesson?table.update(payload).eq('society',soc).eq('id',lesson.id):table.insert({...payload,id:crypto.randomUUID(),society:soc,created_by:activeAccountId,created_at:new Date().toISOString()}),token)}
+ finally{submit.disabled=false}
+ };
+ f.video.focus()
+}
+function deleteLesson(i){
+ const x=lessons[i],token=revision;if(!x||x.society!==societyScope())return;
+ openConfirmModal('Excluir formação',x.title,()=>{if(token===revision&&x.society===societyScope())return writeLesson(scouterSupabase.from('society_trainings').delete().eq('society',x.society).eq('id',x.id),token)},'Excluir')
+}
+async function writeLesson(query,token){
+ try{
+ const {error,data}=await query.select('id').single();if(error||!data)throw error;
+ if(token===revision){showToast('Formações atualizadas.','success');await adminTab('training')}
+ }catch(err){console.error(err);showToast('Alteração não confirmada. Verifique a conexão e as permissões.','error')}
+}
+
+
+let trainingDraw=0;
+const officialImages=new Map();
+async function officialPreviews(root){
+ if(!window.pdfjsLib)return;
+ for(const item of createDefaultTrainingItems()){
+ const img=[...root.querySelectorAll('img')].find(x=>x.src.includes(item.driveFileId));if(!img)continue;
+ if(!officialImages.has(item.id))officialImages.set(item.id,(async()=>{
+ try{
+ const response=await fetch(item.externalDownloadUrl,{credentials:'omit'});
+ if(!response.ok||!response.headers.get('content-type')?.includes('pdf'))return;
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:await response.arrayBuffer(),isEvalSupported:false}).promise;
+ const page=await pdf.getPage(1),viewport=page.getViewport({scale:0.55}),canvas=document.createElement('canvas');
+ canvas.width=viewport.width;canvas.height=viewport.height;
+ await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+ const cover=canvas.toDataURL('image/jpeg',0.85);await pdf.destroy();return cover;
+ }catch{return null}
+ })());
+ const url=await officialImages.get(item.id);if(url&&img.isConnected)img.src=url;
+ }
+}
     window.addEventListener('resize', () => {
       if (activeAccountId && uiState.activeView === 'dashboard') {
         renderDashboard();
