@@ -6159,6 +6159,74 @@ function drivePanel(){
  const count=Object.keys(s.dirty).length;
  panel.innerHTML='<h3 class="font-bold uppercase text-gold-200">Armazenamento e sincronização</h3><p class="text-sm">'+(s.connected?'Google Drive conectado · '+esc(s.mail):'Google Drive desconectado')+'</p><p class="font-mono text-lg text-gold-300">'+size(files)+' no Drive</p><div class="grid gap-2 sm:grid-cols-3">'+Object.entries(mediaKinds).map(([k,v])=>{const a=files.filter(f=>f.kind===k);return '<div class="rounded-xl p-3 bg-obsidian-950">'+v+' ('+a.length+')<br>'+size(a)+'</div>'}).join('')+'</div><p role="status" class="text-gold-200">'+esc(s.notice||(s.busy?'Sincronizando…':!navigator.onLine?'Sem conexão':count?count+' pendência(s)':s.at?'Atualizado em '+new Date(s.at).toLocaleString('pt-BR'):'Arquivos locais'))+'</p><p class="text-zinc-400">Ao conectar, você autoriza o envio dos seus áudios, PDFs e fichamentos deste navegador à pasta Scouter do seu Drive. Sincronize os outros aparelhos separadamente. Remover um item do Scouter preserva a cópia no Drive.</p><div class="flex gap-2 flex-wrap"><button class="scouter-btn-primary rounded-xl p-3" onclick="'+(s.connected?'syncMedia(true)':'connectDrive()')+'">'+(s.connected?'Sincronizar agora':'Conectar Google Drive')+'</button>'+(s.connected?'<button class="rounded-xl border border-obsidian-700 p-3" onclick="disconnectDrive()">Desconectar</button>':'')+'</div>';
  panel.querySelectorAll('button').forEach(b=>b.disabled=!!s.busy)
+ if(s.connected&&new URLSearchParams(location.search).get('testeDrive')==='1'){
+   const label=document.createElement('p'),button=document.createElement('button');
+   label.textContent=s.testResult||'Cria um tom de 3 segundos sem microfone, um PDF e um fichamento de exemplo na biblioteca e no Drive. Os exemplos permanecem até serem removidos.';
+   button.className='rounded-xl border border-gold-500/40 p-3';
+   button.textContent='Criar exemplos e testar o Drive';
+   button.disabled=!!(s.busy||s.testing||s.testCreated);
+   button.onclick=()=>testPersonalDrive(s);
+   panel.append(label,button)
+ }
+}
+
+async function testPersonalDrive(s){
+ guard(s);
+ if(!s.connected||s.testing||s.busy||s.testCreated)return;
+ s.testing=true;
+ let ctx;
+ try{
+   s.testResult='Gerando arquivos de teste…';drivePanel();
+   ctx=new AudioContext();await ctx.resume();
+   const dest=ctx.createMediaStreamDestination(),osc=ctx.createOscillator(),gain=ctx.createGain();
+   gain.gain.value=0.035;osc.frequency.value=440;osc.connect(gain).connect(dest);
+   const recorder=new MediaRecorder(dest.stream,{audioBitsPerSecond:64000}),parts=[];
+   const sound=await new Promise((resolve,reject)=>{
+     recorder.ondataavailable=e=>parts.push(e.data);
+     recorder.onerror=()=>reject(Error('Erro no gravador de teste.'));
+     recorder.onstop=()=>resolve(new Blob(parts,{type:recorder.mimeType}));
+     recorder.start();osc.start();osc.stop(ctx.currentTime+3);
+     osc.onended=()=>{if(recorder.state==='recording')recorder.stop()}
+   });
+   dest.stream.getTracks().forEach(t=>t.stop());
+   const pdf=title=>{
+     const doc=new window.jspdf.jsPDF();
+     doc.text('Scouter | '+title,20,30);doc.text('Teste de leitura pelo Google Drive',20,50);
+     return doc.output('blob')
+   };
+   const a=crypto.randomUUID(),d=crypto.randomUUID(),createdAt=new Date().toISOString();
+   const files=[['audios',a,sound],['training_pdfs',d,pdf('Treinamento')],['training_notes',d,pdf('Fichamento')]];
+   for(const [kind,id,blob] of files){
+     guard(s);
+     if(!blob.size||!await idbPut(kind,id,blob))throw Error('Não foi possível criar os exemplos locais.')
+   }
+   guard(s);
+   appState.recordings.unshift({id:a,title:'Teste Scouter - tom de 3 segundos',duration:3,role:'',createdAt,mimeType:sound.type});
+   appState.trainingItems.unshift({id:d,kind:'pdf',title:'Teste Scouter - PDF',fileName:'Scouter-teste.pdf',notesFileName:'Scouter-fichamento-teste.pdf',tags:[],fixed:false,completed:false,comment:'',createdAt});
+   s.testCreated=true;
+   for(const [kind,id] of files)mediaChanged(kind,id);
+   clearTimeout(s.timer);s.testResult='Enviando os três exemplos…';
+   await syncMedia(true);guard(s);
+   const results=[];
+   for(const [kind,id,blob] of files){
+     const key=mediaKey(kind,id),row=s.rows[key];
+     if(!row?.drive_id||s.dirty[key])throw Error(s.notice||'Envio pendente. Use Sincronizar agora.');
+     const remote=await (await driveFetch(s,driveAPI+'/'+row.drive_id+'?alt=media')).arrayBuffer();
+     const bytes=new Uint8Array(remote),original=new Uint8Array(await blob.arrayBuffer());
+     guard(s);
+     if(bytes.length!==original.length||!bytes.every((v,i)=>original[i]===v))throw Error('Conteúdo diferente no Drive.');
+     if(kind==='audios'){
+       const decoded=await ctx.decodeAudioData(remote);
+       if(decoded.duration<2||!decoded.getChannelData(0).some(v=>Math.abs(v)>0.001))throw Error('Áudio inválido.')
+     }
+     guard(s);
+     // A próxima abertura destes exemplos usa a cópia do Drive.
+     delete s.cache[key];persistQueue(s);
+     results.push(mediaKinds[kind]+' ('+bytes.length+' bytes)')
+   }
+   s.testResult='Conteúdo idêntico após baixar do Drive — '+results.join(', ')+'.'
+ }catch(e){s.testResult=e.message}
+ finally{if(ctx)ctx.close().catch(()=>{});s.testing=false;if(media===s)drivePanel()}
 }
 
 
