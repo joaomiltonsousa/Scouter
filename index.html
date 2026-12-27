@@ -261,8 +261,8 @@
       <!-- Formulário de Login -->
       <form id="form-auth-login" onsubmit="handleLogin(event)" class="mt-5 space-y-4">
         <div>
-          <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">E-mail</label>
-          <input id="login-name" type="email" required autocomplete="email" placeholder="voce@email.com" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+          <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Nome de usuário</label>
+          <input id="login-name" type="text" maxlength="150" required autocomplete="username" placeholder="Seu nome de usuário" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
         </div>
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Senha</label>
@@ -277,7 +277,7 @@
       <form id="form-auth-register" onsubmit="handleRegister(event)" class="mt-5 hidden space-y-3.5">
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Nome completo *</label>
-          <input id="reg-name" type="text" required autocomplete="username" placeholder="Seu nome completo" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+          <input id="reg-name" type="text" maxlength="150" required autocomplete="username" placeholder="Nome de usuário para entrar" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
         </div>
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">E-mail *</label>
@@ -299,6 +299,7 @@
             <option value="SDP - UFRN">SDP - UFRN</option>
             <option value="SDS - UFBA">SDS - UFBA</option>
             <option value="Senatus - UFMG">Senatus - UFMG</option>
+            <option value="Independente">Independente</option>
             <option value="Tobias Barreto - UFPE">Tobias Barreto - UFPE</option>
           </select>
         </div>
@@ -1170,7 +1171,8 @@
                       <option value="SDP - UFRN">SDP - UFRN</option>
                       <option value="SDS - UFBA">SDS - UFBA</option>
                       <option value="Senatus - UFMG">Senatus - UFMG</option>
-                      <option value="Tobias Barreto - UFPE">Tobias Barreto - UFPE</option>
+                      <option value="Independente">Independente</option>
+            <option value="Tobias Barreto - UFPE">Tobias Barreto - UFPE</option>
                     </select>
                   </div>
                   <div>
@@ -1187,6 +1189,15 @@
               </form>
             </div>
 
+            <form id="password-form" onsubmit="changePassword(event)" class="scouter-card rounded-2xl p-6 space-y-4">
+              <h3 class="font-bold uppercase text-gold-200">Alterar senha</h3>
+              <p class="text-xs text-zinc-400">Nome de usuário · <strong id="login-display" class="text-gold-200"></strong></p>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="text-xs">Nova senha<input id="password-new" required type="password" minlength="6" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" class="mt-2 w-full rounded-xl bg-obsidian-950 border border-obsidian-700 p-3"></label>
+                <label class="text-xs">Confirmar nova senha<input id="password-repeat" required type="password" minlength="6" autocomplete="new-password" placeholder="Repita a senha" class="mt-2 w-full rounded-xl bg-obsidian-950 border border-obsidian-700 p-3"></label>
+              </div>
+              <button class="scouter-btn-primary rounded-xl px-5 py-2.5 text-xs font-bold">Alterar senha</button>
+            </form>
             <!-- Extrair Currículo (PDF) -->
             <div class="scouter-card rounded-2xl p-6">
               <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1798,7 +1809,7 @@
       'SDP - UFRN',
       'SDS - UFBA',
       'Senatus - UFMG',
-      'Tobias Barreto - UFPE',
+      'Independente', 'Tobias Barreto - UFPE',
     ];
 
     const PLACEMENT_POINTS = { 1: 3, 2: 2, 3: 1, 4: 0 };
@@ -2327,6 +2338,7 @@ showToast('Falha ao carregar os participantes.', 'error');
       const password = document.getElementById('reg-password').value;
       const confirm = document.getElementById('reg-password-confirm').value;
 
+      if(name.includes('@')) return setAuthError('Escolha um nome de usuário sem @.');
       if (!name || !email || !society) {
         return setAuthError('Preencha todos os campos obrigatórios.');
       }
@@ -2349,7 +2361,7 @@ showToast('Falha ao carregar os participantes.', 'error');
           email,
           password,
           options: {
-            data: { name, society },
+            data: { name, username:name, society },
           },
         });
 
@@ -2371,12 +2383,12 @@ showToast('Falha ao carregar os participantes.', 'error');
         }
 
         const initialState = createEmptyState({ name, email, society });
-accountUsername=user.id;
+accountUsername=name;
         const { error: dbErr } = await scouterSupabase
           .from('scouter_users')
           .upsert({
             id: user.id,
-username:user.id,
+username:name,
             full_name: name,
             society,
 ranking_opted_in:true,
@@ -2404,7 +2416,7 @@ app_state: cloudState(initialState),
     async function handleLogin(event) {
       event.preventDefault();
       setAuthError('');
-      const email = document.getElementById('login-name').value.trim();
+      const username = document.getElementById('login-name').value.trim();
       const password = document.getElementById('login-password').value;
 
       if (!scouterSupabase) {
@@ -2412,9 +2424,13 @@ app_state: cloudState(initialState),
       }
 
       try {
-        const { data, error } = await scouterSupabase.auth.signInWithPassword({ email, password });
+        if(!username||username.includes('@'))return setAuthError('Informe o nome de usuário.');
+        const response=await scouterSupabase.functions.invoke('scouter-login',{body:{username,password}});
+        if(response.error)return setAuthError(response.error.context?.status===400?'Nome de usuário ou senha incorretos.':'Serviço de login indisponível. Tente novamente.');
+        const {data,error}=await scouterSupabase.auth.setSession(response.data);
+        const email=data?.user?.email||'';
         if (error || !data?.user) {
-          return setAuthError('E-mail ou senha incorretos.');
+          return setAuthError('Nome de usuário ou senha incorretos.');
         }
 
         const user = data.user;
@@ -5562,7 +5578,21 @@ if(owner!==activeAccountId)return;
     /* =========================================================================
        PERFIL, CURRÍCULO EM PDF E LIMPEZA DE DADOS
     ========================================================================= */
+    async function changePassword(event){
+      event.preventDefault();
+      const form=event.currentTarget, btn=form.querySelector('button'), password=elBy('password-new').value;
+      if(password!==elBy('password-repeat').value)return showToast('As senhas não conferem.','error');
+      btn.disabled=true;
+      try{
+        const {error}=await scouterSupabase.auth.updateUser({password});
+        if(error)throw error;
+        form.reset();showToast('Senha alterada.','success');
+      }catch(e){showToast('Não foi possível alterar a senha. Entre novamente e escolha uma senha diferente.','error')}
+      finally{btn.disabled=false}
+    }
     function renderProfileView() {
+      elBy('password-form').reset();
+      elBy('login-display').textContent=accountUsername;
       document.getElementById('prof-name').value = appState.profile.name || '';
       document.getElementById('prof-email').value = appState.profile.email || '';
       document.getElementById('prof-society').value = appState.profile.society || '';
@@ -5810,7 +5840,7 @@ function cloudState(state){
 }
 function restorePrivate(state,user){
  const local=loadStateForAccount({id:user.id});
- state.profile.email=local.profile.email||user.email||state.profile.email;
+ state.profile.email=local.profile.email||(user.email?.endsWith('@scouter.invalid')?'':user.email||state.profile.email);
  state.societyTrainingMeta={...state.societyTrainingMeta,...local.societyTrainingMeta};
  const merge=(a,b)=>Array.from(new Map([...a,...b].map(x=>[x.id,x])).values());
  state.recordings=merge(state.recordings,local.recordings);
@@ -5874,7 +5904,7 @@ async function adminTab(tab){
  try{
  const [users,training]=await Promise.all([pages(()=>scouterSupabase.from('scouter_users').select('id,username,full_name,society,app_state').eq('society',soc)),pages(()=>scouterSupabase.from('society_trainings').select('*').eq('society',soc))]);
  if(token!==revision)return;
- members=users.filter(x=>x.society===soc).map(x=>({id:x.id,name:x.full_name||x.username,state:normalizeState(x.app_state)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ members=users.filter(x=>x.society===soc).map(x=>({id:x.id,username:x.username,name:x.full_name||x.username,state:normalizeState(x.app_state)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  lessons=training.filter(x=>x.society===soc).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
  box.innerHTML='<small>'+(access.role==='super_admin'?'Super Admin':'Admin da sociedade')+' · '+esc(soc)+'</small><h2>'+({members:'Scouter · Membros',motions:'Banco de Moções',training:'Formações da sociedade'})[tab]+'</h2><div id="adminTools"></div><div id="adminList" class="grid gap-x-4 md:grid-cols-2"></div>';
  if(tab==='training')return trainingPanel();
@@ -5883,7 +5913,7 @@ async function adminTab(tab){
  const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
  tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.filter(x=>isElimStage(x.highestRound)).length+' breaks · '+(speaks.length?(speaks.reduce((a,b)=>a+b,0)/speaks.length).toFixed(2):'—')+' speaks · '+lessons.length+' formações</article><input placeholder="Buscar membro" type="search"><button onclick="adminTab(\'members\')">Atualizar dados</button>';
  const search=tools.querySelector('input');
- search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="inspectMember('+i+')"><h3>'+esc(m.name)+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Inspecionar · Somente leitura →</small></button>':'').join('')||'Nenhum membro encontrado.';
+ search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
  search.oninput();return
  }
  const all=members.flatMap(m=>[...m.state.personalMotions,...[...m.state.tournaments,...m.state.adjudications].flatMap(t=>t.rounds.map(r=>({...r,tournamentName:t.name})))].filter(r=>r.motion).map(r=>({...r,member:m.name,owner:m.id})));
@@ -5897,6 +5927,29 @@ async function adminTab(tab){
  list.innerHTML=filtered.map(card).join('')||'Nenhuma moção encontrada.';draw.disabled=!filtered.length;draw.onclick=()=>result.innerHTML=card(filtered[Math.floor(Math.random()*filtered.length)])};
  tools.oninput()
  }catch(err){console.error(err);if(token===revision)box.textContent='Não foi possível abrir esta aba. Selecione-a novamente para tentar outra vez.'}
+}
+function memberOptions(i){
+ const m=members[i],soc=societyScope();
+ if(!m||!soc)return;
+ if(access?.role!=='super_admin'||m.id===activeAccountId)return inspectMember(i);
+ const dialog=document.createElement('dialog');
+ dialog.className='rounded-2xl border border-gold-500/40 bg-obsidian-900 text-white p-6 backdrop:bg-black/75 w-full max-w-sm';
+ dialog.innerHTML='<h3 class="font-bold text-lg text-gold-200">'+esc(m.name)+'</h3><p class="mb-5 text-sm text-zinc-400">'+esc(m.username)+' · '+esc(soc)+'</p><button class="w-full rounded-xl border border-gold-500/40 p-3 text-sm">Visualizar Scouter</button><button class="mt-3 w-full rounded-xl scouter-btn-primary p-3 text-sm font-bold">Dar Admin</button><button class="mt-3 w-full p-2 text-xs">Cancelar</button>';
+ document.body.append(dialog);
+ dialog.onclose=()=>dialog.remove();
+ const [view,grant,cancel]=dialog.querySelectorAll('button');
+ cancel.onclick=()=>dialog.close();
+ view.onclick=()=>{dialog.close();if(members[i]===m)inspectMember(i)};
+ grant.onclick=()=>{
+ dialog.close();
+ openConfirmModal('Dar Admin','Conceder a '+m.username+' acesso de Admin somente à sociedade '+soc+'?',async()=>{
+ if(societyScope()!==soc||access?.role!=='super_admin')return;
+ const {data,error}=await scouterSupabase.rpc('grant_society_admin',{member_id:m.id,expected_society:soc});
+ if(error||data!==soc)return showToast('Não foi possível conceder acesso. Atualize a lista de membros.','error');
+ showToast(m.username+' agora administra '+soc+'.','success');
+ },'Confirmar');
+ };
+ dialog.showModal();
 }
 function inspectMember(i){
  if(!societyScope()||!members[i])return;
