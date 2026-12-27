@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Scouter</title>
+<meta name="referrer" content="no-referrer"/>
+<script>
+let driveReturn=null;
+if(location.search){
+ const params=new URLSearchParams(location.search);
+ if(params.has('state')&&(params.has('code')||params.has('error'))){driveReturn=params;history.replaceState(null,'','/')}
+}
+</script>
 
   <!-- Fontes: Chakra Petch (Display/HUD), Inter (Interface) e JetBrains Mono (Telemetria/Cronômetro) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -201,6 +209,21 @@
   <div id="mobile-overlay" onclick="toggleMobileMenu(false)" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm lg:hidden"></div>
 
   <!-- ==================== TELA DE LOGIN / PRIMEIRO CADASTRO ==================== -->
+<dialog id="file-view" class="rounded-2xl border border-gold-500/30 bg-obsidian-900 text-white backdrop:bg-black/80" style="width:min(96vw,1050px);max-width:96vw">
+<div class="flex flex-wrap items-center gap-3 p-3 text-xs"><strong id="file-title" class="flex-1 truncate text-gold-200"></strong>
+<button id="pdf-prev">‹ Anterior</button><span id="page-count"></span><button id="pdf-next">Próxima ›</button><button id="pdf-minus" aria-label="Reduzir zoom">−</button><button id="pdf-plus" aria-label="Ampliar">+</button><button onclick="elBy('file-view').close()" class="rounded-xl bg-rubro-700 p-2">Fechar</button></div>
+<div id="file-area" style="height:76vh;overflow:auto;background:#06080d"></div></dialog>
+<section id="privacy" hidden class="scouter-card max-w-2xl mx-auto my-10 rounded-2xl p-7 space-y-4 text-sm leading-relaxed">
+<h1 class="text-2xl text-gold-200">Scouter · Privacidade</h1>
+<p>O Scouter organiza o histórico de debates, adjudicações e treinamentos. Nome, sociedade e pontuação aparecem no Ranking. Administradores podem consultar o desempenho e as moções de membros da sociedade. O perfil de desempenho compartilhado não deve conter informações confidenciais.</p>
+<h2 class="text-lg text-gold-200">Google Drive opcional</h2>
+<p>Ao conectar, o Scouter envia seus discursos, PDFs pessoais e fichamentos à pasta Scouter na sua conta Google. O acesso drive.file permite trabalhar com arquivos criados pelo app ou que você disponibilizar a ele. A sincronização usa o identificador da conta Google e seu e-mail para reconhecer a conexão. Não usamos dados do Google para publicidade nem os vendemos.</p>
+<p>O Supabase mantém o cadastro, o desempenho, as referências privadas dos arquivos, o progresso, os comentários e a autorização de renovação protegida no servidor. O acesso aos arquivos não é concedido aos administradores de sociedades. Seu navegador mantém dados locais, inclusive arquivos pendentes. Use um perfil de navegador privado em computadores compartilhados.</p>
+<h2 class="text-lg text-gold-200">Controle dos seus dados</h2>
+<p>Em Perfil, use Desconectar para interromper o vínculo ativo. Também é possível revogar o acesso nas permissões da conta Google. Os identificadores do vínculo e do catálogo permanecem para reconexão. Remover ou substituir arquivos no Scouter não apaga os originais do Drive. Você pode apagá-los no Drive. Limpe os dados locais do navegador apenas depois de confirmar os envios.</p>
+<p>Para solicitar exclusão de dados ou esclarecer dúvidas, escreva para milton13245768@gmail.com.</p>
+<a class="inline-block text-gold-300 underline" href="/">Voltar ao Scouter</a></section>
+
   <section id="auth-screen" class="no-print relative flex min-h-screen w-full items-center justify-center overflow-hidden px-4 py-10">
     <!-- Retícula decorativa de fundo -->
     <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-35">
@@ -274,6 +297,7 @@
       </form>
 
       <!-- Formulário de Primeiro Cadastro -->
+      <p class="text-center text-xs text-zinc-400 mt-4">Desempenho, discursos e treinamentos de debate · <a href="/?privacidade=1" class="text-gold-300 underline">Privacidade</a></p>
       <form id="form-auth-register" onsubmit="handleRegister(event)" class="mt-5 hidden space-y-3.5">
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Nome completo *</label>
@@ -931,7 +955,7 @@
                 </label>
               </div>
               <div id="viewer-notes-status" class="mt-3"></div>
-              <p class="mt-2.5 text-[11px] text-zinc-500">Armazenado localmente: este PDF ficará disponível apenas neste aparelho e navegador.</p>
+              <p class="mt-2.5 text-[11px] text-zinc-500">Conecte o Drive no perfil para sincronizar seus PDFs. Sem conexão, mantenha esta cópia no navegador.</p>
             </div>
 
             <!-- Seção: Comentários (Máx. 1000 caracteres) -->
@@ -1055,7 +1079,7 @@
                   </label>
                 </div>
               </div>
-              <p id="timer-local-warning" class="mt-2 text-[11px] text-zinc-500">Áudios gravados ficam salvos localmente e só podem ser acessados neste aparelho e navegador.</p>
+              <p id="timer-local-warning" class="mt-2 text-[11px] text-zinc-500">Os áudios são salvos no navegador e enviados ao seu Drive quando conectado pelo perfil.</p>
 
               <!-- Controles Principais do Cronômetro -->
               <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -1189,6 +1213,8 @@
               </form>
             </div>
 
+            <section id="drive-panel" class="scouter-card rounded-2xl p-6 space-y-4 text-xs leading-relaxed"></section>
+            <a href="/?privacidade=1" target="_blank" rel="noopener" class="inline-block text-xs text-gold-300 underline">Privacidade e Google Drive</a>
             <form id="password-form" onsubmit="changePassword(event)" class="scouter-card rounded-2xl p-6 space-y-4">
               <h3 class="font-bold uppercase text-gold-200">Alterar senha</h3>
               <p class="text-xs text-zinc-400">Nome de usuário · <strong id="login-display" class="text-gold-200"></strong></p>
@@ -1720,7 +1746,7 @@
             </div>
             <input id="tr-pdf-file" type="file" accept="application/pdf,.pdf" onchange="handleTrainingPdfFileChange(event)" class="hidden" />
           </label>
-          <p class="mt-1.5 text-[11px] text-zinc-500">Armazenado localmente: este PDF ficará disponível apenas neste aparelho e navegador.</p>
+          <p class="mt-1.5 text-[11px] text-zinc-500">Conecte o Drive no perfil para sincronizar seus PDFs. Sem conexão, mantenha esta cópia no navegador.</p>
         </div>
 
         <!-- Título (puxado automaticamente do YouTube ou do arquivo, editável) -->
@@ -2264,6 +2290,7 @@ base.trainingItems=base.trainingItems.filter(x=>!String(x.id).startsWith('soc_')
     }
 
     function persistState() {
+      trackPrivate();
       if (!activeAccountId) return;
 rememberProgress(appState);
       try {
@@ -2406,7 +2433,7 @@ app_state: cloudState(initialState),
         } catch (err) {}
 
         document.getElementById('form-auth-register').reset();
-        enterAppForAccount({ id: user.id, name, email, society }, initialState);
+        enterAppForAccount({ id: user.id, name, email, society, newAccount:true }, initialState);
         showToast(`Bem-vindo(a), ${name}!`, 'success');
       } catch (err) {
         return setAuthError('Falha de conexão ao criar conta.');
@@ -2501,7 +2528,7 @@ elBy('ranking-search').value='';elBy('ranking-society-filter').value='all';elBy(
       switchView('dashboard');
 setScouterMode('debater');
       renderAll();
-loadAccess(account.id); fetchRemoteRankingRows(); if(!preloadedState) scheduleSupabaseSync(true);
+mediaStart(account.id,!!account.newAccount).catch(()=>showToast("Confira a sincronização no perfil.","info"));loadAccess(account.id); fetchRemoteRankingRows(); if(!preloadedState) scheduleSupabaseSync(true);
 
 
     }
@@ -2563,6 +2590,7 @@ try{const {error}=await scouterSupabase.auth.signOut({scope:'local'});if(error)t
     }
 
     function showAuthScreen() {
+      mediaStop();
       activeAccountId = null;
       const auth = document.getElementById('auth-screen');
       const shell = document.getElementById('app-shell');
@@ -3909,7 +3937,7 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
                               <p class="mt-1.5 text-xs leading-relaxed text-zinc-200">${escapeHtml(r.motion)}</p>
                               ${r.infoslide ? `<p class="mt-1 text-[11px] italic text-zinc-400">Infoslide: ${escapeHtml(r.infoslide)}</p>` : ''}
                               ${(r.tags || []).length ? `<div class="mt-2 flex flex-wrap gap-1">${r.tags.map((tg) => `<span class="rounded bg-obsidian-850 px-2 py-0.5 text-[10px] text-zinc-400">${escapeHtml(tg)}</span>`).join('')}</div>` : ''}
-                              ${rec ? `<p class="mt-2 text-[11px] text-gold-300">🎙️ Áudio vinculado: ${escapeHtml(rec.title)} (${formatDuration(rec.duration)})</p>` : ''}
+                              ${rec ? `<p class="mt-2 text-[11px] text-gold-300">🎙️ Áudio vinculado: ${escapeHtml(rec.title)} (${formatDuration(rec.duration)}) <button onclick="playMedia('${rec.id}',this)">▶ Ouvir</button></p>` : ''}
                             </div>
                             <div class="flex shrink-0 items-center gap-1.5">
                               <button type="button" onclick="openRoundModal('${t.id}', '${r.id}')" class="rounded-lg border border-obsidian-700 px-2 py-1 text-[11px] text-zinc-300 hover:text-white">Editar</button>
@@ -4756,7 +4784,7 @@ const request=timerState.micRequest;
 if(request!==timerState.micRequest){stream.getTracks().forEach(t=>t.stop());return false}
         timerState.mediaStream = stream;
 const chunks=timerState.audioChunks=[];
-        const recorder = new MediaRecorder(stream);
+        const recorder = new MediaRecorder(stream,{audioBitsPerSecond:64000});
         recorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) chunks.push(e.data);
         };
@@ -4887,7 +4915,7 @@ if(recordingOwner!==activeAccountId)return;
         const recId = generateId('rec');
 if(!(await idbPut('audios', recId, blob)))return showToast('Falha ao salvar neste navegador. Verifique o espaço disponível.', 'error');
 if(recordingOwner!==activeAccountId)return;
-        appState.recordings.unshift({
+        mediaChanged('audios',recId);appState.recordings.unshift({
           id: recId,
           title: titleInput || `Discurso ${new Date().toLocaleDateString('pt-BR')}`,
           role: roleVal,
@@ -4897,7 +4925,7 @@ if(recordingOwner!==activeAccountId)return;
         });
         persistState();
         renderRecordingsList();
-        showToast('Discurso salvo localmente (acessível apenas neste aparelho).', 'success');
+        showToast('Discurso salvo. Consulte a sincronização no perfil.', 'success');
       };
 
       if (recorder.state !== 'inactive') recorder.stop();
@@ -4938,6 +4966,7 @@ timerState.micRequest=null;timerState.preciseMs=0;
     }
 
     async function renderRecordingsList() {
+      const currentMedia=media;
       const container = document.getElementById('recordings-list');
       const badge = document.getElementById('recordings-count-badge');
       if (!container) return;
@@ -4946,14 +4975,14 @@ timerState.micRequest=null;timerState.preciseMs=0;
       if (badge) badge.textContent = `${list.length} ${list.length === 1 ? 'áudio' : 'áudios'}`;
 
       if (!list.length) {
-        container.innerHTML = '<div class="rounded-xl border border-dashed border-obsidian-700 p-8 text-center text-xs text-zinc-500">Nenhum discurso gravado neste aparelho ainda.</div>';
+        container.innerHTML = '<div class="rounded-xl border border-dashed border-obsidian-700 p-8 text-center text-xs text-zinc-500">Nenhum discurso gravado ainda.</div>';
         return;
       }
 
       const itemsHtml = await Promise.all(list.map(async (rec) => {
         let url = audioObjectUrls.get(rec.id);
         if (!url) {
-          const blob = await idbGet('audios', rec.id);
+          const blob = await mediaBlob('audios',rec.id,true);
           if (blob) {
             url = URL.createObjectURL(blob);
             audioObjectUrls.set(rec.id, url);
@@ -4965,7 +4994,7 @@ timerState.micRequest=null;timerState.preciseMs=0;
               <div class="min-w-0">
                 <p class="truncate text-xs font-bold text-zinc-100">${escapeHtml(rec.title)}</p>
                 <p class="mt-0.5 font-mono text-[11px] text-zinc-400">
-                  ${rec.role ? `${escapeHtml(rec.role)} • ` : ''}${formatDuration(rec.duration)} • ${formatDateBR(String(rec.createdAt).slice(0, 10))}
+                  ${rec.role ? `${escapeHtml(rec.role)} • ` : ''}${formatDuration(rec.duration)} • ${formatDateBR(String(rec.createdAt).slice(0, 10))} · ${mediaBadge('audios',rec.id)}
                 </p>
               </div>
               <div class="flex shrink-0 items-center gap-1.5">
@@ -4975,18 +5004,18 @@ timerState.micRequest=null;timerState.preciseMs=0;
             </div>
             ${url
               ? `<audio controls src="${url}" class="mt-2.5 h-9 w-full"></audio>`
-              : '<p class="mt-2 text-[11px] text-amber-300/80">Áudio indisponível neste dispositivo (salvo localmente em outro aparelho).</p>'
+              : `<button class="text-xs text-gold-300 mt-2" onclick="playMedia('${rec.id}',this)">▶ Ouvir discurso</button>`
             }
           </div>
         `;
       }));
 
-      container.innerHTML = itemsHtml.join('');
+      if(currentMedia===media)container.innerHTML = itemsHtml.join('');
     }
 
     function confirmDeleteRecording(recId) {
-      openConfirmModal('Excluir Áudio', 'Deseja excluir esta gravação permanentemente?', async () => {
-        await idbDelete('audios', recId);
+      openConfirmModal('Excluir Áudio', 'Remover esta gravação do Scouter? Se já foi enviada ao Drive, a cópia no Drive será preservada.', async () => {
+        mediaChanged('audios',recId,true);await idbDelete('audios', recId);
         if (audioObjectUrls.has(recId)) {
           URL.revokeObjectURL(audioObjectUrls.get(recId));
           audioObjectUrls.delete(recId);
@@ -5163,7 +5192,7 @@ const draw=++trainingDraw;
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gold-500/15 bg-obsidian-950/60 px-4 py-2.5 text-xs">
               <div class="flex items-center gap-2">
                 ${it.kind === 'pdf'
-                  ? `<button type="button" onclick="downloadTrainingPdf('${it.id}')" class="rounded-lg border border-gold-500/40 bg-obsidian-900 px-3 py-1 font-semibold text-gold-200 hover:bg-obsidian-800">Baixar PDF</button>`
+                  ? `${it.fixed ? "" : `<button class="rounded-lg border border-gold-500/40 p-2 text-gold-200 text-xs" onclick="viewPdf('training_pdfs','${it.id}')">Visualizar</button>`} <button type="button" onclick="downloadTrainingPdf('${it.id}')" class="rounded-lg border border-gold-500/40 bg-obsidian-900 px-3 py-1 font-semibold text-gold-200 hover:bg-obsidian-800">Baixar PDF</button>`
                   : `<a href="${escapeHtml(normalizeUrl(it.youtubeUrl))}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-gold-500/40 bg-obsidian-900 px-3 py-1 font-semibold text-gold-200 hover:bg-obsidian-800">Abrir Vídeo</a>`
                 }
                 <button type="button" onclick="openTrainingDetail('${it.id}')" class="rounded-lg border border-obsidian-700 px-2.5 py-1 text-zinc-300 hover:text-white">Anotações</button>
@@ -5188,9 +5217,9 @@ if(draw===trainingDraw){listEl.innerHTML=cards.join('');officialPreviews(listEl)
         window.open(item.externalDownloadUrl, '_blank', 'noopener,noreferrer');
         return;
       }
-      const blob = await idbGet('training_pdfs', item.id);
+      const blob = await mediaBlob('training_pdfs',item.id);
       if (!blob) {
-        showToast('Arquivo PDF não encontrado neste aparelho (armazenamento local).', 'error');
+        showToast('PDF indisponível. Confira a sincronização no perfil.', 'error');
         return;
       }
       const url = URL.createObjectURL(blob);
@@ -5260,7 +5289,7 @@ const subText=item.society?[item.society,item.notes,item.youtubeUrl].filter(Bool
         : '<span class="rounded-xl border border-gold-500/30 bg-obsidian-950 px-3 py-1.5 text-[11px] font-semibold text-gold-300">Material Fixo</span>';
 
       document.getElementById('detail-primary-action').innerHTML = item.kind === 'pdf'
-        ? `<button type="button" onclick="downloadTrainingPdf('${item.id}')" class="scouter-btn-primary rounded-xl px-4 py-2 text-xs font-bold text-white">Baixar PDF</button>`
+        ? `${item.fixed ? "" : `<button class="rounded-lg border border-gold-500/40 p-2 text-gold-200 text-xs" onclick="viewPdf('training_pdfs','${item.id}')">Visualizar</button>`} <button type="button" onclick="downloadTrainingPdf('${item.id}')" class="scouter-btn-primary rounded-xl px-4 py-2 text-xs font-bold text-white">Baixar PDF</button>`
         : `<a href="${escapeHtml(normalizeUrl(item.youtubeUrl))}" target="_blank" rel="noopener noreferrer" class="scouter-btn-primary inline-block rounded-xl px-4 py-2 text-xs font-bold text-white">Abrir no YouTube</a>`;
 
       const compBtn = document.getElementById('detail-toggle-complete-btn');
@@ -5287,48 +5316,28 @@ const subText=item.society?[item.society,item.notes,item.youtubeUrl].filter(Bool
       const box = document.getElementById('viewer-notes-status');
       const lbl = document.getElementById('viewer-notes-upload-label');
       if (!box) return;
-      const blob = await idbGet('training_notes', item.id);
-if(uiState.trainingViewerId!==item.id)return;
-      if (item.notesFileName && blob) {
-        if (lbl) lbl.textContent = 'Substituir anotações (PDF)';
-        const url = URL.createObjectURL(blob);
-        trainingObjectUrls.set(`note_${item.id}`, url);
-        box.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold-500/25 bg-obsidian-950 px-3.5 py-2.5 text-xs">
-            <span class="truncate font-semibold text-zinc-200">${escapeHtml(item.notesFileName)}</span>
-            <div class="flex items-center gap-2">
-              <a href="${url}" download="${escapeHtml(item.notesFileName)}" class="rounded-lg border border-gold-500/40 px-2.5 py-1 font-semibold text-gold-300 hover:bg-obsidian-850">Baixar</a>
-              <button type="button" onclick="removeTrainingNotes('${item.id}')" class="rounded-lg border border-rubro-900 px-2.5 py-1 text-rubro-300 hover:bg-rubro-800 hover:text-white">Remover</button>
-            </div>
-          </div>
-        `;
-      } else if (item.notesFileName) {
-        if (lbl) lbl.textContent = 'Anexar novamente (PDF)';
-        box.innerHTML = '<p class="text-xs text-amber-300/80">Anotação registrada em outro aparelho (salva localmente lá).</p>';
-      } else {
-        if (lbl) lbl.textContent = 'Anexar anotações (PDF)';
-        box.innerHTML = '<p class="text-xs text-zinc-500">Nenhuma anotação em PDF anexada.</p>';
-      }
+      if(lbl)lbl.textContent=item.notesFileName?'Substituir PDF':'Anexar anotações (PDF)';
+      box.innerHTML=item.notesFileName?`<div class="flex flex-wrap gap-3 items-center text-xs"><span class="break-all">${esc(item.notesFileName)} · ${mediaBadge('training_notes',item.id)}</span><button class="text-gold-300" onclick="viewPdf('training_notes','${item.id}')">Visualizar</button><button onclick="viewPdf('training_notes','${item.id}',true)">Baixar</button><button class="text-rubro-300" onclick="removeTrainingNotes('${item.id}')">Remover</button></div>`:'Nenhum fichamento anexado.';
     }
-
     async function handleTrainingNotesUpload(event) {
       const file = event.target.files?.[0];
       event.target.value = '';
       if (!file || !uiState.trainingViewerId) return;
+      if(file.size>20*1048576||!file.size)return showToast('Selecione um PDF de até 20 MB.','error');
       const item = appState.trainingItems.find((x) => x.id === uiState.trainingViewerId);
       if (!item) return;
 
 if(!(await idbPut('training_notes', item.id, file)))return showToast('Falha ao salvar neste navegador. Verifique o espaço disponível.', 'error');
-      item.notesFileName = file.name;
+      mediaChanged('training_notes',item.id);item.notesFileName = file.name;
       persistState();
       await renderTrainingViewerNotes(item);
-      showToast('Anotações anexadas localmente (acessíveis apenas neste aparelho).', 'success');
+      showToast('Fichamento salvo. Confira a sincronização no perfil.', 'success');
     }
 
     async function removeTrainingNotes(itemId) {
       const item = appState.trainingItems.find((x) => x.id === itemId);
       if (!item) return;
-      await idbDelete('training_notes', item.id);
+      mediaChanged('training_notes',item.id,true);await idbDelete('training_notes', item.id);
       item.notesFileName = null;
       persistState();
       await renderTrainingViewerNotes(item);
@@ -5516,6 +5525,7 @@ if(!(await idbPut('training_notes', item.id, file)))return showToast('Falha ao s
 if(id && appState.trainingItems.find(x=>x.id===id)?.fixed)return;
 const owner=activeAccountId;
       if (kind === 'pdf' && uiState.trainingPendingPdfFile) {
+        if(uiState.trainingPendingPdfFile.size>20*1048576||!uiState.trainingPendingPdfFile.size)return showToast('Selecione um PDF de até 20 MB.','error');
 if(!(await idbPut('training_pdfs', itemId, uiState.trainingPendingPdfFile)))return showToast('Falha ao salvar neste navegador. Verifique o espaço disponível.', 'error');
 if(owner!==activeAccountId)return;
         if (uiState.trainingPendingCoverBlob) {
@@ -5543,12 +5553,14 @@ if(owner!==activeAccountId)return;
         createdAt: existing ? existing.createdAt : new Date().toISOString(),
       };
 
+      if(kind==='pdf')mediaChanged('training_pdfs',itemId,false,!!uiState.trainingPendingPdfFile);
+      else if(existing?.kind==='pdf')mediaChanged('training_pdfs',itemId,true);
       if (existing) {
         Object.assign(existing, payload);
         showToast('Item atualizado.', 'success');
       } else {
         appState.trainingItems.unshift(payload);
-        showToast(kind === 'pdf' ? 'PDF salvo localmente (acessível apenas neste aparelho).' : 'Formação adicionada.', 'success');
+        showToast(kind === 'pdf' ? 'PDF salvo. Confira a sincronização no perfil.' : 'Formação adicionada.', 'success');
       }
 
       persistState();
@@ -5564,9 +5576,9 @@ if(owner!==activeAccountId)return;
         return;
       }
       openConfirmModal('Excluir Material', `Deseja remover "${item.title}" da sua biblioteca?`, async () => {
-        await idbDelete('training_pdfs', item.id);
+        mediaChanged('training_pdfs',item.id,true);mediaChanged('progress',item.id,true);await idbDelete('training_pdfs', item.id);
         await idbDelete('training_covers', item.id);
-        await idbDelete('training_notes', item.id);
+        mediaChanged('training_notes',item.id,true);await idbDelete('training_notes', item.id);
         appState.trainingItems = appState.trainingItems.filter((x) => x.id !== item.id);
         persistState();
         if (uiState.trainingViewerId === item.id) closeTrainingDetail(true);
@@ -5591,6 +5603,7 @@ if(owner!==activeAccountId)return;
       finally{btn.disabled=false}
     }
     function renderProfileView() {
+      drivePanel();
       elBy('password-form').reset();
       elBy('login-display').textContent=accountUsername;
       document.getElementById('prof-name').value = appState.profile.name || '';
@@ -5711,6 +5724,8 @@ if(owner!==activeAccountId)return;
         () => {
           const keepProfile = { ...appState.profile };
 
+          for(const x of appState.recordings)mediaChanged('audios',x.id,true);
+          for(const x of appState.trainingItems)for(const k of ['progress','training_notes','training_pdfs'])mediaChanged(k,x.id,true);
           appState = createEmptyState(keepProfile);
 
           persistState();
@@ -5836,7 +5851,7 @@ function rememberProgress(state){
 function cloudState(state){
  rememberProgress(state);
  const {recordings,societyTrainingMeta,trainingItems,profile,...shared}=state;
- return {...shared,profile:{...profile,email:''},trainingItems:trainingItems.filter(x=>!x.society&&(x.fixed||x.kind==='video')).map(x=>({...x,comment:'',notesFileName:null}))}
+ return {...shared,profile:{...profile,email:''},trainingItems:trainingItems.filter(x=>!x.society&&(x.fixed||x.kind==='video')).map(x=>({...x,completed:false,comment:'',notesFileName:null}))}
 }
 function restorePrivate(state,user){
  const local=loadStateForAccount({id:user.id});
@@ -5845,7 +5860,7 @@ function restorePrivate(state,user){
  const merge=(a,b)=>Array.from(new Map([...a,...b].map(x=>[x.id,x])).values());
  state.recordings=merge(state.recordings,local.recordings);
  state.trainingItems=merge(state.trainingItems,local.trainingItems.filter(x=>x.kind==='pdf'&&!x.fixed));
- for(const x of state.trainingItems){const saved=local.trainingItems.find(y=>y.id===x.id);if(saved){x.comment=saved.comment;x.notesFileName=saved.notesFileName}}
+ for(const x of state.trainingItems){const saved=local.trainingItems.find(y=>y.id===x.id);if(saved){x.completed=saved.completed;x.comment=saved.comment;x.notesFileName=saved.notesFileName}}
 }
 function topics(notes){
  try{const parsed=JSON.parse(notes);if(Array.isArray(parsed?.tags))return parsed.tags.map(String)}catch{}
@@ -6048,7 +6063,359 @@ async function officialPreviews(root){
       }
     });
 
+// Integração Drive. Cada sessão tem uma fila e um catálogo próprios.
+let media=null;
+const mediaKinds={audios:'Discursos',training_pdfs:'Treinamentos',training_notes:'Fichamentos'};
+const driveAPI='https://www.googleapis.com/drive/v3/files';
+const mediaKey=(kind,id)=>kind+':'+id;
+function guard(s){if(!s||media!==s||activeAccountId!==s.uid)throw Error('Conta alterada.')}
+function persistQueue(s){
+ guard(s);
+ try{localStorage.setItem(s.key,JSON.stringify({dirty:s.dirty,cache:s.cache,rows:s.rows,at:s.at}))}
+ catch{s.notice='Espaço local insuficiente. Não feche a página antes da sincronização.'}
+}
+function privateInfo(x){return {completed:!!x.completed,comment:String(x.comment||'').slice(0,1000)}}
+function mediaChanged(kind,id,removed=false,binary=true){
+ const s=media;if(!s||s.uid!==activeAccountId)return;
+ const key=mediaKey(kind,id);
+ if(removed&&!s.rows[key]&&!s.dirty[key])return;
+ s.dirty[key]={removed,binary:!removed&&(binary||!!s.dirty[key]?.binary),version:crypto.randomUUID()};
+ delete s.cache[key];persistQueue(s);scheduleMedia()
+}
+function trackPrivate(){
+ const s=media;if(!s||s.uid!==activeAccountId)return;
+ for(const item of appState.trainingItems){
+ const next=JSON.stringify(privateInfo(item));
+ if(s.progress.get(item.id)!==next){
+ if(s.progress.has(item.id)||item.completed||item.comment)mediaChanged('progress',item.id,false,false);
+ s.progress.set(item.id,next)
+ }
+ }
+}
+function scheduleMedia(){
+ const s=media;if(!s)return;
+ clearTimeout(s.timer);s.timer=setTimeout(()=>{if(media===s)syncMedia()},1200);
+ drivePanel()
+}
+async function driveCall(s,op,fields={}){
+ guard(s);
+ const {data,error}=await scouterSupabase.functions.invoke('scouter-drive',{body:{op,owner:s.uid,...fields}});
+ guard(s);
+ if(error||!data)throw Error('Serviço do Drive indisponível. Tente novamente.');
+ if(data.error){if(data.reconnect)s.connected=false;throw Error(data.error)}
+ return data
+}
+async function accessDrive(s){
+ guard(s);
+ if(!s.connected)throw Error('Conecte o Drive no perfil.');
+ if(!s.token||Date.now()>s.until){
+ const data=await driveCall(s,'refresh');
+ s.token=data.access_token;s.until=Date.now()+Math.max(10,data.expires_in-120)*1000
+ }
+ return s.token
+}
+async function driveFetch(s,url,opts={}){
+ const token=await accessDrive(s);guard(s);
+ const r=await fetch(url,{...opts,signal:s.abort.signal,headers:{...opts.headers,Authorization:'Bearer '+token}});
+ guard(s);
+ if(!r.ok){
+ if(r.status===401)s.token=null;
+ const reason=(await r.json().catch(()=>null))?.error?.errors?.[0]?.reason;
+ throw Error(reason==='storageQuotaExceeded'?'Drive cheio. Libere espaço e sincronize novamente.':r.status===404?'Arquivo ou pasta indisponível no Drive. Verifique a lixeira.':r.status===401?'Autorização expirada. Sincronize novamente.':'Falha na transferência. Confira a conexão e o espaço do Drive.')
+ }
+ return r
+}
+async function driveFolder(s,kind){
+ if(s.folders[kind])return s.folders[kind];
+ const parent=kind==='root'?'root':await driveFolder(s,'root');
+ const q="trashed=false and mimeType='application/vnd.google-apps.folder' and '"+parent+"' in parents and appProperties has {key='scouter' and value='"+s.uid+'_'+kind+"'}";
+ const list=await (await driveFetch(s,driveAPI+'?'+new URLSearchParams({q,fields:'files(id)'}))).json();
+ let id=list.files[0]?.id;
+ if(!id){
+ const body=JSON.stringify({name:mediaKinds[kind]||'Scouter',parents:[parent],mimeType:'application/vnd.google-apps.folder',appProperties:{scouter:s.uid+'_'+kind}});
+ id=(await (await driveFetch(s,driveAPI,{method:'POST',headers:{'Content-Type':'application/json'},body})).json()).id
+ }
+ return s.folders[kind]=id
+}
+async function uploadMedia(s,kind,item,blob,job){
+ const folder=await driveFolder(s,kind);
+ const mime=kind==='audios'?(blob.type||item.mimeType||'audio/webm').split(';')[0]:'application/pdf';
+ const name=kind==='audios'?item.title+(/mp4/.test(mime)?'.m4a':/ogg/.test(mime)?'.ogg':'.webm'):kind==='training_notes'?item.notesFileName:item.fileName;
+ const q="trashed=false and appProperties has {key='scouterVersion' and value='"+job.version+"'}";
+ const found=await (await driveFetch(s,driveAPI+'?'+new URLSearchParams({q,fields:'files(id,size)'}))).json();
+ const existing=found.files.find(f=>Number(f.size)===blob.size);
+ if(existing)return existing.id;
+ const start=await driveFetch(s,'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,size',{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':mime,'X-Upload-Content-Length':String(blob.size)},body:JSON.stringify({name,parents:[folder],mimeType:mime,appProperties:{scouterVersion:job.version}})});
+ const loc=start.headers.get('Location');
+ if(!loc||new URL(loc).origin!=='https://www.googleapis.com')throw Error('Não foi possível iniciar o envio.');
+ const uploaded=await (await driveFetch(s,loc,{method:'PUT',headers:{'Content-Type':mime},body:blob})).json();
+ if(!uploaded.id||Number(uploaded.size)!==blob.size)throw Error('Envio incompleto. Tente novamente.');
+ return uploaded.id
+}
+function drivePanel(){
+ const s=media, panel=elBy('drive-panel');if(!panel||!s)return;
+ const files=Object.values(s.rows).filter(r=>!r.removed&&r.drive_id);
+ const size=rows=>(rows.reduce((n,r)=>n+Number(r.bytes),0)/1048576).toLocaleString('pt-BR',{maximumFractionDigits:2})+' MB';
+ const count=Object.keys(s.dirty).length;
+ panel.innerHTML='<h3 class="font-bold uppercase text-gold-200">Armazenamento e sincronização</h3><p class="text-sm">'+(s.connected?'Google Drive conectado · '+esc(s.mail):'Google Drive desconectado')+'</p><p class="font-mono text-lg text-gold-300">'+size(files)+' no Drive</p><div class="grid gap-2 sm:grid-cols-3">'+Object.entries(mediaKinds).map(([k,v])=>{const a=files.filter(f=>f.kind===k);return '<div class="rounded-xl p-3 bg-obsidian-950">'+v+' ('+a.length+')<br>'+size(a)+'</div>'}).join('')+'</div><p role="status" class="text-gold-200">'+esc(s.notice||(s.busy?'Sincronizando…':!navigator.onLine?'Sem conexão':count?count+' pendência(s)':s.at?'Atualizado em '+new Date(s.at).toLocaleString('pt-BR'):'Arquivos locais'))+'</p><p class="text-zinc-400">Ao conectar, você autoriza o envio dos seus áudios, PDFs e fichamentos deste navegador à pasta Scouter do seu Drive. Sincronize os outros aparelhos separadamente. Remover um item do Scouter preserva a cópia no Drive.</p><div class="flex gap-2 flex-wrap"><button class="scouter-btn-primary rounded-xl p-3" onclick="'+(s.connected?'syncMedia(true)':'connectDrive()')+'">'+(s.connected?'Sincronizar agora':'Conectar Google Drive')+'</button>'+(s.connected?'<button class="rounded-xl border border-obsidian-700 p-3" onclick="disconnectDrive()">Desconectar</button>':'')+'</div>';
+ panel.querySelectorAll('button').forEach(b=>b.disabled=!!s.busy)
+}
+
+
+async function connectDrive(){
+ const s=media;
+ try{
+ if(!navigator.onLine)throw Error('Conecte-se à internet para autorizar o Drive.');
+ if(timerState.running||timerState.mediaRecorder)throw Error('Encerre o cronômetro antes de conectar.');
+ const info=await driveCall(s,'status');
+ const verifier=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
+ const state=crypto.randomUUID();
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+ const challenge=btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+ guard(s);
+ sessionStorage.setItem('scouterGoogle',JSON.stringify({state,verifier,uid:s.uid,at:Date.now()}));
+ await syncStateToSupabase();guard(s);
+ location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:info.client_id,redirect_uri:location.origin+'/',response_type:'code',scope:'https://www.googleapis.com/auth/drive.file',state,access_type:'offline',prompt:'consent select_account',code_challenge:challenge,code_challenge_method:'S256'}))
+ }catch(e){showToast(e.message,'error')}
+}
+function disconnectDrive(){
+ const s=media;
+ openConfirmModal('Desconectar Google Drive','A sincronização será pausada em todos os aparelhos. Os arquivos continuarão no Drive. Para reconectar, use a mesma conta Google.',async()=>{
+ try{guard(s);if(s.busy)return showToast('Aguarde o fim da sincronização.','info');
+ await driveCall(s,'disconnect');s.connected=false;s.token=null;s.notice='Drive desconectado.';drivePanel()
+ }catch(e){showToast(e.message,'error')}
+ },'Desconectar')
+}
+function mediaStop(){
+ if(media){clearTimeout(media.timer);media.abort.abort();media.token=null;media=null}
+ elBy('drive-panel').replaceChildren();elBy('file-view').close()
+}
+async function mediaStart(uid,registration){
+ mediaStop();
+ const key='scouter_media_v1_'+uid;
+ let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ const s=media={key,uid,abort:new AbortController(),folders:{},dirty:saved.dirty||{},cache:saved.cache||{},rows:saved.rows||{},at:saved.at,progress:new Map(appState.trainingItems.map(x=>[x.id,JSON.stringify(privateInfo(x))]))};
+ if(registration)openConfirmModal('Seus arquivos em outros aparelhos','Conecte seu Google Drive pelo perfil para sincronizar áudios e PDFs. Você também pode configurar depois.',()=>switchView('profile'),'Abrir perfil');
+ if(driveReturn){
+ const params=driveReturn;driveReturn=null;
+ switchView('profile');
+ try{
+ const session=JSON.parse(sessionStorage.getItem('scouterGoogle'));sessionStorage.removeItem('scouterGoogle');
+ if(!session||session.uid!==uid||session.state!==params.get('state')||Date.now()-session.at>1200000||!params.get('code'))throw Error('Conexão cancelada ou expirada.');
+ s.busy=true;drivePanel();
+ const result=await driveCall(s,'connect',{code:params.get('code'),verifier:session.verifier});
+ s.token=result.access_token;s.until=Date.now()+(result.expires_in-120)*1000;
+ showToast('Google Drive conectado.','success')
+ }catch(e){if(s===media){s.notice=e.message;showToast(e.message,'error');drivePanel()}return}
+ finally{s.busy=false;drivePanel()}
+ }
+ if(media===s)syncMedia()
+}
+function mediaItem(kind,id){
+ return (kind==='audios'?appState.recordings:appState.trainingItems).find(x=>x.id===id)
+}
+function mergeMedia(s,r){
+ const id=r.id.slice(r.kind.length+1), kind=r.kind,meta=r.meta;
+ if(!/^[a-zA-Z0-9_-]+$/.test(id)||s.dirty[r.id])return;
+ const item=mediaItem(kind,id);
+ if(kind==='progress'||kind==='training_notes'){
+ const patch=kind==='progress'?privateInfo(r.removed?{}:meta):{notesFileName:r.removed?null:String(meta.fileName||'Fichamento.pdf')};
+ if(item)Object.assign(item,patch);
+ if(id.startsWith('soc_'))appState.societyTrainingMeta[id]={...appState.societyTrainingMeta[id],...patch};
+ if(kind==='progress')s.progress.set(id,JSON.stringify(patch));
+ return
+ }
+ if(item?.fixed||item?.kind==='video')return;
+ const list=kind==='audios'?appState.recordings:appState.trainingItems;
+ if(r.removed){if(item)list.splice(list.indexOf(item),1);return}
+ const common={id,title:String(meta.title||'Arquivo'),createdAt:String(meta.createdAt||r.updated_at)};
+ const next=kind==='audios'?{...common,role:String(meta.role||''),mimeType:String(meta.mimeType||''),duration:Number(meta.duration)||0}:{...common,kind:'pdf',fileName:String(meta.fileName||'Arquivo.pdf'),fixed:false,tags:Array.isArray(meta.tags)?meta.tags.map(String):[]};
+ if(item)Object.assign(item,next);else list.unshift({...next,completed:false,comment:'',notesFileName:null})
+}
+function discoverMedia(s){
+ const add=(kind,id,binary=true)=>{
+ const k=mediaKey(kind,id);
+ if(!s.rows[k]&&!s.dirty[k])s.dirty[k]={version:crypto.randomUUID(),binary,removed:false}
+ };
+ for(const x of appState.recordings)add('audios',x.id);
+ for(const x of appState.trainingItems){
+ if(x.kind==='pdf'&&!x.fixed)add('training_pdfs',x.id);
+ if(x.notesFileName)add('training_notes',x.id);
+ if(x.completed||x.comment)add('progress',x.id,false)
+ }
+ for(const [id,x] of Object.entries(appState.societyTrainingMeta||{})){
+ if(x.notesFileName)add('training_notes',id);
+ if(x.completed||x.comment)add('progress',id,false)
+ }
+ persistQueue(s)
+}
+async function sendRow(s,key,job){
+ const [kind,id]=key.split(':'),old=s.rows[key],x=mediaItem(kind,id)||appState.societyTrainingMeta[id];
+ if(!x&&!job.removed)return;
+ const row={owner_id:s.uid,id:key,kind,version:job.version,removed:job.removed,updated_at:new Date().toISOString(),bytes:0,drive_id:null,meta:{}};
+ if(!job.removed){
+ if(kind==='progress')row.meta=privateInfo(x);
+ else{
+ row.meta=kind==='training_notes'?{fileName:x.notesFileName}:{title:x.title,createdAt:x.createdAt,role:x.role,duration:x.duration,mimeType:x.mimeType,fileName:x.fileName,tags:x.tags};
+ if(job.binary||!old?.drive_id){
+ if(!s.connected)return;
+ const blob=await idbGet(kind,id);guard(s);
+ if(!blob?.size)throw Error('Há arquivos disponíveis somente no aparelho de origem. Sincronize nele.');
+ row.drive_id=await uploadMedia(s,kind,x,blob,job);row.bytes=blob.size
+ }else{row.drive_id=old.drive_id;row.bytes=old.bytes}
+ }
+ }
+ guard(s);if(s.dirty[key]!==job)return;
+ const table=scouterSupabase.from('scouter_files');
+ const op=old?table.update(row).eq('owner_id',s.uid).eq('id',key).eq('version',old.version):table.insert(row);
+ const {data,error}=await op.select('version').maybeSingle();guard(s);
+ if(error||!data)throw Error('Catálogo alterado. Sincronize novamente.');
+ s.rows[key]=row;
+ if(s.dirty[key]===job){
+ delete s.dirty[key];
+ if(row.drive_id&&job.binary)(s.verified??=new Set()).add(row.drive_id);
+ if(row.drive_id&&(job.binary||s.cache[key]))s.cache[key]={at:Date.now(),bytes:row.bytes,drive_id:row.drive_id}
+ }
+ persistQueue(s)
+}
+async function syncMedia(manual=false){
+ const s=media;if(!s)return;
+ if(s.busy){s.again=true;return}
+ s.busy=true;s.notice='';drivePanel();
+ try{
+ if(!navigator.onLine)throw Error('Sem internet. Os envios serão retomados ao reconectar.');
+ const status=await driveCall(s,'status');guard(s);
+ s.connected=status.connected;s.mail=status.mail;s.folders={};
+ if(!s.connected)s.token=null;s.verified=new Set();
+ const rows=await pages(()=>scouterSupabase.from('scouter_files').select('*').eq('owner_id',s.uid));
+ guard(s);appState.societyTrainingMeta??={};
+ let changed=false;
+ for(const r of rows){
+ const old=s.rows[r.id],job=s.dirty[r.id];
+ if(job?.version===r.version)delete s.dirty[r.id];
+ if(job&&job.version!==r.version&&old?.version!==r.version&&job.binary&&r.drive_id&&r.drive_id!==old?.drive_id){
+ // Arquivo substituído em dois aparelhos. Preserve ambas as versões no Drive.
+ s.notice='Há duas versões do arquivo. Verifique a pasta Scouter no Drive.'
+ }
+ if(old?.version!==r.version){
+ changed=true;
+ if(old?.drive_id!==r.drive_id&&!job){delete s.cache[r.id];if(r.kind==='audios')clearAudioUrlCache()}
+ }
+ s.rows[r.id]=r
+ }
+ for(const r of rows.sort((a,b)=>Number(['progress','training_notes'].includes(a.kind))-Number(['progress','training_notes'].includes(b.kind))))mergeMedia(s,r);
+ discoverMedia(s);
+ try{localStorage.setItem(accountStateKey(s.uid),JSON.stringify(appState))}catch{}
+ if(changed||manual){
+ if(uiState.activeView==='timer'&&!Array.from(elBy('recordings-list').querySelectorAll('audio')).some(a=>!a.paused))renderRecordingsList();
+ if(uiState.activeView==='training'&&!uiState.trainingViewerId)renderTrainingView();
+ if(uiState.activeView==='tournaments')renderTournamentsView()
+ }
+ for(const [k,job] of Object.entries(s.dirty)){
+ guard(s);
+ try{await sendRow(s,k,job)}catch(e){guard(s);s.notice=e.message;if(!navigator.onLine)break}
+ }
+ guard(s);if(!s.notice&&s.connected&&!Object.keys(s.dirty).length)s.at=Date.now();
+ if(s.connected&&s.notice)showToast('Sincronização pendente. Confira o perfil.','info');
+ if(!s.connected&&!s.notice)s.notice='Arquivos neste aparelho. Conecte o Drive para sincronizá-los.';
+ await trimMedia(s);persistQueue(s);
+ if(uiState.activeView==='timer'&&!Array.from(elBy('recordings-list').querySelectorAll('audio')).some(a=>!a.paused))renderRecordingsList()
+ }catch(e){if(s===media)s.notice=e.message||'Sincronização pendente.'}
+ finally{if(s===media){s.busy=false;drivePanel();if(s.again){s.again=false;scheduleMedia()}if(manual)showToast(s.notice||'Sincronização concluída.',s.notice?'info':'success')}}
+}
+async function trimMedia(s){
+ let total=Object.values(s.cache).reduce((n,c)=>n+c.bytes,0);
+ for(const [key,c] of Object.entries(s.cache).sort((a,b)=>a[1].at-b[1].at)){
+ if(total<=100*1048576)break;
+ guard(s);
+ if(!s.connected||s.dirty[key]||s.rows[key]?.drive_id!==c.drive_id)continue;
+ if(!s.verified?.has(c.drive_id)){
+ try{
+ const remote=await (await driveFetch(s,driveAPI+'/'+c.drive_id+'?fields=size,trashed')).json();
+ if(remote.trashed||Number(remote.size)!==c.bytes)continue
+ }catch{continue}
+ }
+ guard(s);if(s.dirty[key])continue;
+ const [kind,id]=key.split(':');
+ await idbDelete(kind,id);guard(s);if(s.cache[key]===c)delete s.cache[key];total-=c.bytes
+ }
+}
+async function mediaBlob(kind,id,local=false){
+ const s=media;if(!s)return null;
+ const k=mediaKey(kind,id),r=s.rows[k];
+ try{
+ if(s.dirty[k]?.removed||(!s.dirty[k]&&r?.removed))return null;
+ if(!r?.drive_id||s.dirty[k]?.binary||s.cache[k]?.drive_id===r.drive_id){
+ const file=await idbGet(kind,id);guard(s);
+ if(file){if(s.cache[k])s.cache[k].at=Date.now();return file}
+ }
+ if(local||!r?.drive_id)return null;
+ const response=await driveFetch(s,driveAPI+'/'+r.drive_id+'?alt=media');
+ const blob=await response.blob();guard(s);
+ if(r!==s.rows[k]||s.dirty[k]?.binary||blob.size!==r.bytes)throw Error('Arquivo alterado. Sincronize novamente.');
+ if(await idbPut(kind,id,blob)){
+ guard(s);(s.verified??=new Set()).add(r.drive_id);s.cache[k]={at:Date.now(),bytes:blob.size,drive_id:r.drive_id};persistQueue(s);await trimMedia(s)
+ }
+ guard(s);return blob
+ }catch(e){if(!local&&media===s)showToast(e.message,'error');return null}
+}
+window.addEventListener('online',()=>syncMedia());
+window.addEventListener('offline',drivePanel);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&media&&Date.now()-(media.at||0)>60000)syncMedia()});
+
+
+function mediaBadge(kind,id){
+ const k=mediaKey(kind,id);
+ return media?.dirty[k]?(media.connected?'Envio pendente':'Local'):media?.rows[k]?.drive_id?'Drive':'Local'
+}
+async function playMedia(id,button){
+ button.disabled=true;
+ const file=await mediaBlob('audios',id);
+ button.disabled=false;
+ if(!file||!button.isConnected)return;
+ const url=audioObjectUrls.get(id)||URL.createObjectURL(file);audioObjectUrls.set(id,url);
+ const player=document.createElement('audio');player.controls=true;player.src=url;player.className='mt-2 w-full h-9';
+ const download=document.createElement('a');download.href=url;download.download=mediaItem('audios',id).title+(/mp4/.test(file.type)?'.m4a':/ogg/.test(file.type)?'.ogg':'.webm');download.textContent='Baixar áudio';
+ button.replaceWith(player,download);
+ player.play().catch(()=>showToast('Use o botão de reprodução do áudio.','info'))
+}
+async function viewPdf(kind,id,download=false){
+ const item=mediaItem(kind,id);
+ if(!item)return;
+ const s=media,dialog=elBy('file-view'),area=elBy('file-area');
+ const name=(kind==='training_notes'?item.notesFileName:item.fileName)||item.title;
+ if(!download){elBy('file-title').textContent=name;area.textContent='Abrindo documento…';dialog.showModal()}
+ try{
+ const blob=await mediaBlob(kind,id);guard(s);
+ if(!blob)throw Error('PDF indisponível. Confira a sincronização e a conexão com o Drive.');
+ if(download){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return
+ }
+ if(!dialog.open)return;
+ const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise;
+ if(!dialog.open||s!==media){await pdf.destroy();return}
+ let page=1,scale=1,seq=0;
+ const render=async()=>{
+ const tick=++seq;
+ elBy('page-count').textContent=page+' / '+pdf.numPages;
+ elBy('pdf-prev').disabled=page===1;elBy('pdf-next').disabled=page===pdf.numPages;
+ const p=await pdf.getPage(page),width=Math.max(200,area.clientWidth-18);
+ const factor=Math.min(2,window.devicePixelRatio||1);
+ const vp=p.getViewport({scale:Math.min(width*factor*scale/p.getViewport({scale:1}).width,4)});
+ if(vp.width*vp.height>20000000)throw Error('Página muito grande. Reduza o zoom.');
+ const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='max-width:none;margin:auto;width:'+vp.width/factor+'px';
+ await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+ if(seq===tick&&dialog.open){area.replaceChildren(c);area.scrollTop=0}
+ };
+ for(const [key,delta,z] of [['prev',-1,0],['next',1,0],['minus',0,-.25],['plus',0,.25]])elBy('pdf-'+key).onclick=()=>{page=Math.min(pdf.numPages,Math.max(1,page+delta));scale=Math.max(.5,Math.min(3,scale+z));render().catch(()=>showToast('Falha ao mostrar a página.','error'))};
+ dialog.onclose=()=>{seq++;area.replaceChildren();pdf.destroy();dialog.onclose=null};
+ await render()
+ }catch(e){if(s===media){if(!download)area.textContent='Não foi possível abrir este PDF. Confira a conexão ou baixe o documento.';showToast(e.message,'error')}}
+}
+
+
     window.onload = function () {
+      if(new URLSearchParams(location.search).has('privacidade')){elBy('auth-screen').style.display='none';elBy('privacy').hidden=false;return}
       initApp();
     };
   </script>
