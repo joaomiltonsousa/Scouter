@@ -61,6 +61,10 @@ function bankRows(ms,home,prefix){
  }
  return [...ms.values()].slice(0,100).map(m=>({...m,source:sources.get(norm(m.label))||'',category:category(m.label)||null}));
 }
+function speakerSize(rows){
+ const ranked=rows.filter(r=>text(r.name?.text)&&parseInt(r.Rk?.text)>0);
+ return ranked.length||null;
+}
 async function load(query){
  const root=rootOf(query.url),prefix=new URL(root).pathname,adj=query.mode==='adj';
  async function get(path){
@@ -77,6 +81,15 @@ async function load(query){
  const [home,page]=await Promise.all([get(''),get(adj?'participants/list/':'tab/speaker/')]);
  const title=text(home.match(/<title>([^<]*)/i)?.[1]).replace(/^.*?\|\s*(Welcome to|Bem-vind[oa] a[oà]?)?\s*/i,'');
  const people=table(page,adj?'adjcore':'team');
+ if(query.mode==='counts'){
+   const totals={Open:speakerSize(people)};
+   for(const [,href,label] of home.matchAll(/<a[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)){
+     const path=href.slice(prefix.length),key=category(path+text(label));
+     if(!href.startsWith(prefix)||!/^tab\/speaker\/[\w-]+\/$/.test(path)||!key||key in totals)continue;
+     try{totals[key]=speakerSize(table(await get(path),'team'))}catch{}
+   }
+   return {totals};
+ }
  const choices=people.map((p,i)=>({i,name:text(p.name.text),team:text((adj?p.institution:p.team)?.text)})).filter(p=>p.name);
  if(query.pick==null)return {root,title,choices};
  const person=choices.find(p=>String(p.i)===query.pick);
@@ -96,13 +109,13 @@ async function load(query){
    const names=row.team.popover?.content?.map(c=>text(c.text).split(/,\s*/)).find(a=>a.some(s=>norm(s)===norm(name)))||[];
    result.partner=names.filter(n=>norm(n)!==norm(name)).join(', ');
    for(const s of text(row.category?.text).split(','))if(category(s))attended.add(category(s));
-   result.results.Open={rank:parseInt(row.Rk?.text)||null};
+   result.results.Open={speakerTotal:speakerSize(people),rank:parseInt(row.Rk?.text)||null};
    for(const [path,label] of [...entries].filter(([p])=>/^tab\/speaker\/[\w-]+\/$/.test(p)).slice(0,6)){
      const key=category(path+label);
      if(!key||key==='Open')continue;
      try{
-       const r=table(await get(path),'team').find(r=>text(r.name.text)===name&&text(r.team.text)===team);
-       if(r){attended.add(key);result.results[key]={rank:parseInt(r.Rk?.text)||null}}
+       const speakers=table(await get(path),'team'),r=speakers.find(r=>text(r.name.text)===name&&text(r.team.text)===team);
+       if(r){attended.add(key);result.results[key]={speakerTotal:speakerSize(speakers),rank:parseInt(r.Rk?.text)||null}}
      }catch{warnings.add('Tabela de '+key+' indisponível.')}
    }
  }else{
