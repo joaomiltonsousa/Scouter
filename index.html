@@ -5910,10 +5910,17 @@ async function adminTab(tab){
  if(tab==='training')return trainingPanel();
  const tools=elBy('adminTools'),list=elBy('adminList');
  if(tab==='members'){
+ if(access?.role==='super_admin'){
+   const {data,error}=await scouterSupabase.rpc('society_admin_ids',{expected_society:soc});
+   if(token!==revision)return;
+   if(error)throw error;
+   const admins=new Set(data);
+   members.forEach(m=>m.isAdmin=admins.has(m.id));
+ }
  const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
  tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.filter(x=>isElimStage(x.highestRound)).length+' breaks · '+(speaks.length?(speaks.reduce((a,b)=>a+b,0)/speaks.length).toFixed(2):'—')+' speaks · '+lessons.length+' formações</article><input placeholder="Buscar membro" type="search"><button onclick="adminTab(\'members\')">Atualizar dados</button>';
  const search=tools.querySelector('input');
- search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
+ search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
  search.oninput();return
  }
  const all=members.flatMap(m=>[...m.state.personalMotions,...[...m.state.tournaments,...m.state.adjudications].flatMap(t=>t.rounds.map(r=>({...r,tournamentName:t.name})))].filter(r=>r.motion).map(r=>({...r,member:m.name,owner:m.id})));
@@ -5938,16 +5945,28 @@ function memberOptions(i){
  document.body.append(dialog);
  dialog.onclose=()=>dialog.remove();
  const [view,grant,cancel]=dialog.querySelectorAll('button');
+ const revoke=m.isAdmin===true;
+ const action=revoke?'Retirar Admin':'Dar Admin';
+ grant.textContent=action;
  cancel.onclick=()=>dialog.close();
  view.onclick=()=>{dialog.close();if(members[i]===m)inspectMember(i)};
  grant.onclick=()=>{
  dialog.close();
- openConfirmModal('Dar Admin','Conceder a '+m.username+' acesso de Admin somente à sociedade '+soc+'?',async()=>{
- if(societyScope()!==soc||access?.role!=='super_admin')return;
- const {data,error}=await scouterSupabase.rpc('grant_society_admin',{member_id:m.id,expected_society:soc});
- if(error||data!==soc)return showToast('Não foi possível conceder acesso. Atualize a lista de membros.','error');
- showToast(m.username+' agora administra '+soc+'.','success');
- },'Confirmar');
+ const message=revoke?'Retirar de '+m.username+' o acesso de Admin de '+soc+'? A conta e os dados pessoais serão mantidos.':'Conceder a '+m.username+' acesso de Admin somente à sociedade '+soc+'?';
+ openConfirmModal(action,message,async()=>{
+   if(societyScope()!==soc||access?.role!=='super_admin'||members[i]!==m)return;
+   const token=revision, search=elBy('adminTools').querySelector('input');
+   try{
+     const {data,error}=await scouterSupabase.rpc(revoke?'revoke_society_admin':'grant_society_admin',{member_id:m.id,expected_society:soc});
+     if(error||data!==soc)throw error;
+     m.isAdmin=!revoke;
+     if(token===revision)search.oninput();
+     showToast(m.username+(revoke?' deixou de administrar ':' agora administra ')+soc+'.','success');
+   }catch{
+     showToast('Não foi possível confirmar a alteração. Confira a lista de membros.','error');
+     if(token===revision)adminTab('members');
+   }
+ },action);
  };
  dialog.showModal();
 }
