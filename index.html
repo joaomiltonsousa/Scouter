@@ -479,6 +479,10 @@ if(location.search){
       <!-- Barra de Filtros Combináveis -->
       <section id="filter-panel" class="no-print hidden border-b border-gold-500/20 bg-obsidian-900/95 px-4 py-4 backdrop-blur-md sm:px-6 lg:px-8"><div id="adj-filter-panel" hidden class="mx-auto max-w-7xl grid gap-3 sm:grid-cols-3 text-xs text-gold-200"><label>Campeonato<select id="adj-cup-filter" onchange="renderDashboard()" class="mt-1 w-full rounded-xl border border-obsidian-700 bg-obsidian-950 p-2 text-white"></select></label><label>Ano<select id="adj-year-filter" onchange="renderDashboard()" class="mt-1 w-full rounded-xl border border-obsidian-700 bg-obsidian-950 p-2 text-white"></select></label><label>Função<select id="adj-role-filter" onchange="renderDashboard()" class="mt-1 w-full rounded-xl border border-obsidian-700 bg-obsidian-950 p-2 text-white"></select></label><button onclick="resetFilters()" class="text-left font-semibold text-gold-300">Limpar filtros</button></div>
         <div id="debate-filter-panel" class="mx-auto max-w-7xl space-y-3.5">
+<div id="bp-range" class="text-xs text-gold-200">
+<div class="bp-dates"><fieldset><label>Data inicial<input id="bp-start" type="date" onchange="renderDashboard()"></label><label>Data final<input id="bp-end" type="date" onchange="renderDashboard()"></label></fieldset>
+<details><summary class="cursor-pointer py-2">Excluir campeonatos da análise</summary><div class="max-h-36 overflow-auto text-zinc-300" id="bp-omit" onchange="renderDashboard()"></div></details></div>
+<p id="bp-range-error" class="text-rubro-300"></p></div>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
             <div>
               <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-gold-400/80">Campeonato</label>
@@ -587,6 +591,36 @@ if(location.search){
           <!-- PAINEL DE DEBATEDOR -->
           <div id="scouter-debater-panel" class="space-y-6">
 
+<style>
+.bp-tabs,.evo-controls,.bp-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bp-tabs{border-bottom:1px solid #382e28;gap:clamp(8px,2vw,26px)}
+.bp-tabs button{font-size:clamp(11px,2vw,14px);font-weight:600;color:#a1a1aa;padding:9px 2px;border-bottom:2px solid transparent}
+.bp-tabs button[aria-pressed=true]{color:#f5e4bc;border-color:#d62839}
+.bp-table{overflow-x:auto;font-size:12px;margin-top:14px;font-variant-numeric:tabular-nums}
+.bp-table table{min-width:100%;text-align:right;white-space:nowrap}
+.bp-table td,.bp-table th{padding:10px 12px;border-bottom:1px solid #232c40}
+.bp-table th{color:#d7b574;background:#090d17;font-size:11px}
+.bp-table tr>:first-child,#personal-themes tr>:nth-child(2){text-align:left}
+.bp-table tr:hover{background:#161d2c}
+.bp-table tr:last-child td{border:0}
+.bp-card{min-width:0}
+.bp-card select,.bp-card input,.bp-quick button,.evo-controls select{background:#090d17;border:1px solid #46392a;color:#f5e4bc;padding:7px 10px;border-radius:11px;font-size:12px;color-scheme:dark;max-width:100%}
+.evo-controls select{width:min(262px,100%);height:36px;font-size:12px}
+#evo-card{container-type:inline-size}
+@container (min-width:415px){.evo-controls select{width:min(262px,calc(100% - 216px))}}
+#bp-omit label{display:block;padding:4px 0}
+.bp-dates input{color-scheme:dark;background:#090d17;padding:7px;border:1px solid #46392a;border-radius:9px}
+.evo-controls button{white-space:nowrap}
+.bp-quick{margin-top:12px}
+.bp-quick button:hover{border-color:#d7b574}
+.bp-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin:18px 0 8px}
+.bp-dates fieldset{min-width:0;color:#ebd197;font-size:12px;display:flex;flex-wrap:wrap;gap:10px}
+.bp-dates label{flex:1;color:#aaa;min-width:130px}
+.bp-dates input{display:block;width:100%;margin-top:4px}
+.bp-dates legend{margin-bottom:8px;font-weight:600}
+</style>
+<nav class="bp-tabs" aria-label="Análise de debate"><button id="nav-overview" onclick="viewAnalysis('overview')">Visão geral</button><button id="nav-performance" onclick="viewAnalysis('performance')">Desempenho</button><button id="nav-evolution" onclick="viewAnalysis('evolution')">Evolução</button></nav>
+<section id="section-overview" class="space-y-5">
           <!-- KPI Grid Principal -->
           <div id="kpi-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
 
@@ -615,29 +649,23 @@ if(location.search){
               </div>
             </div>
           </div>
-
-          <!-- Linha de Gráficos 1: Evolução de Speaks + Bancadas -->
-          <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <!-- Evolução de Speaker Points -->
-            <div class="scouter-card rounded-2xl p-5 lg:col-span-7">
-              <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+<div class="grid gap-4 lg:grid-cols-12"><div id="evo-preview" class="min-w-0 lg:col-span-7">            <div id="evo-card" class="scouter-card rounded-2xl p-5 ">
+              <div class="mb-3 space-y-3">
                 <div>
                   <h3 class="text-sm font-bold uppercase tracking-wider text-gold-200">Evolução de Speaker Points</h3>
                   <p id="evo-chart-subtitle" class="mt-0.5 text-xs text-zinc-400"></p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <select id="evo-tournament-select" onchange="setSelectedEvoTournament(this.value)" class="hidden max-w-[210px] rounded-xl border border-gold-500/25 bg-obsidian-950 px-2.5 py-1.5 text-[11px] text-zinc-100 focus:outline-none"></select>
+                <div class="evo-controls">
+<select id="evo-metric" aria-label="Métrica por campeonato" class="rounded-xl border border-gold-500/30 bg-obsidian-950 px-3 py-2 text-gold-200" onchange="renderDashboard()"><option value="mean">Média de speaks</option><option value="rank">Posição no Top Speaker</option><option value="relative">Posição relativa (%)</option></select>                  <select id="evo-tournament-select" aria-label="Campeonato das rodadas" onchange="setSelectedEvoTournament(this.value)" class="hidden max-w-[210px] rounded-xl border border-gold-500/25 bg-obsidian-950 px-2.5 py-1.5 text-[11px] text-zinc-100 focus:outline-none"></select>
                   <div class="flex rounded-xl border border-gold-500/20 bg-obsidian-950 p-0.5 text-[11px]">
                     <button onclick="setEvolutionMode('tournament')" id="evo-btn-tournament" class="rounded-lg px-2.5 py-1 font-semibold transition">Por Campeonato</button>
                     <button onclick="setEvolutionMode('round')" id="evo-btn-round" class="rounded-lg px-2.5 py-1 font-semibold transition">Por Rodada</button>
                   </div>
                 </div>
               </div>
-              <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs"><select id="evo-metric" aria-label="Métrica por campeonato" class="rounded-xl border border-gold-500/30 bg-obsidian-950 px-3 py-2 text-gold-200" onchange="renderDashboard()"><option value="mean">Média de speaks</option><option value="rank">Posição no Top Speaker</option></select><div id="evo-legend" class="flex flex-wrap gap-3"></div></div>
+<div id="evo-legend" class="flex flex-wrap gap-3 text-xs mb-2"></div>
               <div id="chart-evolution" class="h-64 w-full overflow-x-auto"></div>
-            </div>
-
-            <!-- Desempenho por Bancada -->
+            </div></div>            <!-- Desempenho por Bancada -->
             <div class="scouter-card rounded-2xl p-5 lg:col-span-5">
               <div class="mb-4 flex items-center justify-between">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-gold-200">Bancadas</h3>
@@ -645,7 +673,11 @@ if(location.search){
               <div id="bench-breakdown" class="space-y-3"></div>
             </div>
           </div>
-
+</section>
+<section hidden id="section-performance" class="space-y-5">
+<article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Nível das salas</h3><p class="text-xs text-zinc-400 mt-2">Saldo antes da rodada em relação a 2 pontos por classificatória. É uma estimativa da trajetória da dupla, sem medir a força dos adversários.</p><div class="bp-table" id="room-levels"></div></article>
+<article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Funções agrupadas</h3><p class="text-xs text-zinc-400 mt-2">DP indica o desvio padrão dos speaks. As funções usam a posição de fala registrada.</p><div class="bp-table" id="group-roles"></div></article>
+<article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Classificação pessoal por tema</h3><div class="bp-quick text-xs"><label>Ordenar por <select id="theme-order" onchange="renderDashboard()"><option value="sp">Média de speaks</option><option value="pts">Pontos por rodada</option><option value="th">Top Half</option></select></label><span class="text-zinc-400">Mínimo de 5 classificatórias por tema</span></div><div class="bp-table" id="personal-themes"></div></article>
           <!-- Linha de Gráficos 2: Posição de Fala + Tipos de Moção -->
           <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <!-- Desempenho por Posição de Fala -->
@@ -701,6 +733,10 @@ if(location.search){
               </div>
             </div>
           </div>
+</section>
+<section hidden id="section-evolution" class="space-y-5"><div id="evo-main"></div>
+<article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Comparar períodos</h3><div class="bp-quick"><button onclick="periodPreset('semester');renderDashboard()">Semestres do último ano registrado</button><button onclick="periodPreset('year');renderDashboard()">Últimos dois anos</button></div><div class="bp-dates"><fieldset><legend>Período A</legend><label>De<input type="date" id="a-from" onchange="renderDashboard()"></label><label>Até<input type="date" id="a-to" onchange="renderDashboard()"></label></fieldset><fieldset><legend>Período B</legend><label>De<input type="date" id="b-from" onchange="renderDashboard()"></label><label>Até<input type="date" id="b-to" onchange="renderDashboard()"></label></fieldset></div><p class="text-xs text-zinc-400" id="period-note"></p><div class="bp-table" id="period-results"></div></article>
+</section>
           </div>
 
           <!-- PAINEL DE ADJUDICAÇÃO -->
@@ -2096,7 +2132,7 @@ function resultsOf(t){
    const x=t.results?.[name];
    if(!x||!Object.hasOwn(STAGE_RANK,x.highestRound))return [];
    const pos=Number(x.topSpeakerPos);
-   return [{name,highestRound:x.highestRound,speakerRank:!pos&&Number.isSafeInteger(x.speakerRank)&&x.speakerRank>10?x.speakerRank:null,topSpeakerPos:Number.isInteger(pos)&&pos>=1&&pos<=10?pos:null}]
+   return [{name,highestRound:x.highestRound,speakerTotal:Number.isSafeInteger(x.speakerTotal)&&x.speakerTotal>0?x.speakerTotal:null,speakerRank:!pos&&Number.isSafeInteger(x.speakerRank)&&x.speakerRank>10?x.speakerRank:null,topSpeakerPos:Number.isInteger(pos)&&pos>=1&&pos<=10?pos:null}]
  })
 }
 function resultText(t,x){
@@ -2126,7 +2162,7 @@ function renderCategoryForm(t={}){
    group.innerHTML=(open?'<strong class="text-gold-200">Open · categoria aberta</strong>':
      '<label class="text-gold-200 text-sm">Participou da categoria '+name+'? *<select required id="include-'+name+'" '+style+'><option value="">Selecione</option><option value="yes">Sim</option><option value="no">Não</option></select></label>')+
      '<fieldset class="grid gap-3 sm:grid-cols-2 mt-2 text-xs text-zinc-300"><label>Fase mais avançada da dupla *<select required aria-label="Fase '+name+'" id="stage-'+name+'" '+style+'><option value="">Selecione a fase</option>'+elBy('stage-options').innerHTML+'</select></label>'+
-     '<label>Top Speaker individual *<select required aria-label="Top Speaker '+name+'" id="speaker-'+name+'" '+style+'><option value="">Selecione</option><option value="0">Fora do Top 10</option>'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'º lugar</option>').join('')+'</select></label><label hidden>Posição geral em '+name+' (opcional)<input id="rank-'+name+'" type="number" min="11" step="1" placeholder="11º em diante" '+style+'></label></fieldset>';
+     '<label>Top Speaker individual *<select required aria-label="Top Speaker '+name+'" id="speaker-'+name+'" '+style+'><option value="">Selecione</option><option value="0">Fora do Top 10</option>'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'º lugar</option>').join('')+'</select></label><label hidden>Posição geral em '+name+' (opcional)<input id="rank-'+name+'" type="number" min="11" step="1" placeholder="11º em diante" '+style+'></label><label>Classificados em '+name+' (opcional)<input id="total-'+name+'" type="number" min="1" step="1" placeholder="Total no Top Speaker" '+style+'></label></fieldset>';
    box.append(group);
    if(!open){
      const choice=elBy('include-'+name);
@@ -2137,7 +2173,7 @@ function renderCategoryForm(t={}){
    elBy('stage-'+name).onchange=applyBreakRule;
    elBy('speaker-'+name).value=result?String(result.topSpeakerPos||0):'';
    const sp=elBy('speaker-'+name),rank=elBy('rank-'+name);
-   rank.value=result?.speakerRank||'';
+   rank.value=result?.speakerRank||'';elBy('total-'+name).value=result?.speakerTotal||'';
    sp.onchange=()=>{rank.disabled=rank.parentElement.hidden=sp.value!=='0'};
    sp.onchange()
  }
@@ -2185,6 +2221,7 @@ function adjScope(){
 }
 function displayFilters(){
  const adj=uiState.activeView==='dashboard'&&uiState.scouterMode==='adjudication';
+ elBy('bp-range').hidden=adj||uiState.activeView!=='dashboard';
  elBy('adj-filter-panel').hidden=!adj;
  elBy('debate-filter-panel').hidden=adj;
  elBy('category-wrap').hidden=adj;
@@ -2979,6 +3016,11 @@ loadAssigned(activeAccountId);
       if (!tSel || !pSel || !tagSel) return;
 
       const prevT = uiState.filters.tournament;
+      const omitted=new Set(Array.from(document.querySelectorAll('#bp-omit input:checked'),x=>x.value));
+      elBy('bp-omit').replaceChildren(...analytics().tournaments.map(t=>{
+        const l=document.createElement('label'),c=document.createElement('input');
+        c.type='checkbox';c.value=t.id;c.checked=omitted.has(t.id);l.append(c,' '+t.name+' · '+formatDateBR(t.date));return l
+      }));
       const prevP = uiState.filters.partner;
       const prevTag = uiState.filters.tag;
 
@@ -3041,6 +3083,8 @@ elBy('motionSearch').value=elBy('filter-search').value;
     }
 
     function resetFilters(silent = false) {
+      document.querySelectorAll('#bp-omit input').forEach(x=>x.checked=false);elBy('bp-range-error').textContent='';
+      periodAccount=null;
       uiState.filters = {
         tournament: 'all',
         partner: 'all',
@@ -3058,7 +3102,7 @@ elBy('motionSearch').value=elBy('filter-search').value;
         'filter-motion-type': 'all',
         'filter-tag': 'all',
         'filter-search': '',
-'motionSearch':'','adj-cup-filter':'','adj-year-filter':'','adj-role-filter':'','category-filter':'all',
+'bp-start':'','bp-end':'','motionSearch':'','adj-cup-filter':'','adj-year-filter':'','adj-role-filter':'','category-filter':'all',
       };
       Object.entries(ids).forEach(([id, val]) => {
         const el = document.getElementById(id);
@@ -3082,6 +3126,7 @@ elBy('motionSearch').value=elBy('filter-search').value;
       if (f.tag !== 'all') count++;
       if (f.search) count++;
 if(uiState.activeView==='dashboard'){if(uiState.scouterMode==='adjudication')count=adjFilterIds.filter(id=>elBy(id).value).length;else if(elBy('category-filter').value&&elBy('category-filter').value!=='all')count++}else if(uiState.activeView!=='motions')count=0;
+      if(uiState.activeView==='dashboard'&&uiState.scouterMode==='debater')count+=Number(!!elBy('bp-start').value)+Number(!!elBy('bp-end').value)+document.querySelectorAll('#bp-omit input:checked').length;
       const ind = document.getElementById('active-filter-indicator');
       const txt = document.getElementById('active-filter-count');
       if (!ind || !txt) return;
@@ -3126,7 +3171,11 @@ if(uiState.activeView==='dashboard'){if(uiState.scouterMode==='adjudication')cou
       const f = uiState.filters;
       const hasRoundFilter = f.bench !== 'all' || f.role !== 'all' || f.motionType !== 'all' || f.tag !== 'all' || Boolean(f.search);
 
+      const start=elBy('bp-start').value,end=elBy('bp-end').value;
+      const omitted=new Set(Array.from(document.querySelectorAll('#bp-omit input:checked'),x=>x.value));
+      elBy('bp-range-error').textContent=start&&end&&start>end?'A data inicial deve ser anterior ou igual à data final.':'';
       const tournaments = analytics().tournaments.filter((t) => {
+        if(omitted.has(t.id)||start&&t.date<start||end&&t.date>end)return false;
         if (f.tournament !== 'all' && t.id !== f.tournament) return false;
         if (f.partner !== 'all' && (t.partner || '').trim() !== f.partner) return false;
         if (hasRoundFilter) {
@@ -3209,7 +3258,109 @@ if(uiState.activeView==='dashboard'){if(uiState.scouterMode==='adjudication')cou
       renderDashboard();
     }
 
-    function renderDashboard() {
+    
+let analysisView='overview',periodAccount;
+const analysisEl=id=>document.getElementById(id);
+function viewAnalysis(view){analysisView=view;renderDashboard()}
+function setAnalysisLayout(){
+ for(const key of ['overview','performance','evolution']){
+   analysisEl('section-'+key).hidden=key!==analysisView;
+   analysisEl('nav-'+key).setAttribute('aria-pressed',key===analysisView);
+ }
+ const card=analysisEl('evo-card'),slot=analysisEl(analysisView==='evolution'?'evo-main':'evo-preview');
+ if(card.parentElement!==slot)slot.append(card);
+}
+function roomTrajectory(cup){
+ const order=cup.rounds.filter(r=>r.phase!=='outround').map((r,i)=>({r,num:Number(tabFold(r.label).match(/^(?:(?:rodada|round|r)\s*[-.#:]?\s*)?(\d+)(?:\b|[a-z]$)/)?.[1])||i+1}));
+ order.sort((a,b)=>a.num-b.num);
+ const levels=new Map();let saldo=0,complete=true;
+ order.forEach(({r,num},i)=>{
+   if(num!==i+1||order[i+1]?.num===num)complete=false;
+   levels.set(r.id,!complete?null:i===0?'R1':saldo);
+   if(![1,2,3,4].includes(r.placement))complete=false;
+   else saldo+=4-r.placement-2;
+ });
+ return levels;
+}
+const asNumber=(v,k=2)=>v==null?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:k,maximumFractionDigits:k});
+function roundStats(rows){
+ const marks=rows.map(r=>r.speaks).filter(Number.isFinite),places=rows.map(r=>r.placement).filter(n=>n>=1&&n<=4);
+ const mean=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:null;
+ return {n:rows.length,marks:marks.length,sp:mean(marks),pts:mean(places.map(n=>4-n)),th:mean(places.map(n=>n<=2?100:0)),first:mean(places.map(n=>n===1?100:0)),sd:marks.length>1?calcStdDev(marks):null}
+}
+const pctBP=n=>n==null?'—':asNumber(n,1)+'%';
+function analyticsTable(id,header,rows,empty='Nenhuma classificatória para os filtros selecionados.'){
+ analysisEl(id).innerHTML=rows.length?'<table><thead><tr>'+header.map(x=>'<th>'+escapeHtml(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+escapeHtml(String(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="py-6 text-center text-zinc-400">'+empty+'</p>'
+}
+function renderPerformance(cups,rows){
+ const levels=new Map(cups.map(t=>[t.id,roomTrajectory(t)])),buckets=new Map(),topics=new Map();
+ for(const r of rows){
+   const key=levels.get(r.tournamentId).get(r.id);
+   if(!buckets.has(key))buckets.set(key,[]);
+   buckets.get(key).push(r);
+   for(const tag of new Set((r.tags||[]).map(s=>s.trim()).filter(Boolean))){
+     const k=tabFold(tag);
+     if(!topics.has(k))topics.set(k,{tag,rows:[]});
+     topics.get(k).rows.push(r);
+   }
+ }
+ const headers=['Rodadas','Speaks','Pts/rod.','Top Half','1º lugar','DP'];
+ const values=s=>[s.n,asNumber(s.sp),asNumber(s.pts),pctBP(s.th),pctBP(s.first),asNumber(s.sd)];
+ const sortKey=k=>k==='R1'?Infinity:k??-Infinity;
+ analyticsTable('room-levels',['Saldo',...headers],[...buckets].sort(([a],[b])=>sortKey(b)-sortKey(a)).map(([k,rs])=>[k==='R1'?'Rodada 1':k==null?'Histórico incompleto':(k>0?'+':'')+k,...values(roundStats(rs))]));
+ const groups=[['Primeira casa','1G 1O'],['Segunda casa','2G 2O'],['Governo','1G 2G'],['Oposição','1O 2O'],['Abertura','PM LO'],['Adjuntos','AG AO'],['Extensão','EG EO'],['Whip','WG WO'],['Primeiro discurso','PM LO EG EO'],['Segundo discurso','AG AO WG WO']];
+ analyticsTable('group-roles',['Função',...headers],groups.map(([title,codes],i)=>[title+' · '+codes.split(' ').join(' / '),...values(roundStats(rows.filter(r=>codes.split(' ').includes(i<4?r.bench:r.role))))]));
+ const metric=analysisEl('theme-order').value;
+ const leaderboard=[...topics.values()].map(x=>({tag:x.tag,...roundStats(x.rows)})).filter(s=>s.n>=5&&(metric!=='sp'||s.marks>=5)&&s[metric]!=null).sort((a,b)=>b[metric]-a[metric]||b.n-a.n||a.tag.localeCompare(b.tag,'pt-BR'));
+ let pos=0;
+ analyticsTable('personal-themes',['Pos.','Tema',...headers],leaderboard.map((s,i)=>{
+   if(!i||s[metric]!==leaderboard[i-1][metric])pos=i+1;
+   return [pos+'º',s.tag,...values(s)]
+ }),'Nenhum tema atingiu cinco rodadas com dados para esta métrica nos filtros atuais.');
+}
+const periodIds=['a-from','a-to','b-from','b-to'];
+function periodPreset(mode){
+ const dates=[...new Set(analytics().tournaments.map(t=>t.date).filter(Boolean))].sort(),end=dates.at(-1)||new Date().toISOString().slice(0,10),yr=Number(end.slice(0,4));
+ const mid=Math.floor(dates.length/2);
+ const vals=mode==='split'&&dates[0]!==end?[dates[0],dates[mid-1],dates[mid],end]:mode==='year'?[yr-1+'-01-01',yr-1+'-12-31',yr+'-01-01',yr+'-12-31']:[yr+'-01-01',yr+'-06-30',yr+'-07-01',yr+'-12-31'];
+ periodIds.forEach((id,i)=>analysisEl(id).value=vals[i]);
+}
+function renderPeriods(tournaments,rounds){
+ const owner=inspectionUser?.id||activeAccountId;
+ if(periodAccount!==owner){periodAccount=owner;periodPreset('split')}
+ const dates=periodIds.map(id=>analysisEl(id).value);
+ const [a,b,c,d]=dates;
+ if(dates.some(x=>!x)||a>b||c>d){
+   analysisEl('period-results').textContent='Informe os dois intervalos com o início antes ou no mesmo dia do fim.';return
+ }
+ const stats=(from,to)=>{
+   const cups=tournaments.filter(t=>t.date>=from&&t.date<=to);
+   const rs=roundStats(rounds.filter(r=>r.tournamentDate>=from&&r.tournamentDate<=to));
+   const br=cups.filter(t=>t.awards.some(x=>isElimStage(x.highestRound))).length;
+   return [cups.length,rs.n,rs.sp,rs.pts,rs.th,rs.first,br,cups.length?br*100/cups.length:null,cups.flatMap(t=>t.awards).filter(r=>r.topSpeakerPos).length]
+ };
+ const x=stats(a,b),y=stats(c,d);
+ analyticsTable('period-results',['Indicador','Período A','Período B','Variação B − A'],['Campeonatos','Classificatórias','Média de speaks','Pontos por rodada','Top Half','Primeiros lugares','Breaks','Porcentagem de break','Top 10 Speaker'].map((label,i)=>{
+   const pc=[4,5,7].includes(i),digits=pc?1:[2,3].includes(i)?2:0,format=n=>pc?pctBP(n):asNumber(n,digits);
+   const diff=x[i]==null||y[i]==null?null:y[i]-x[i];
+   return [label,format(x[i]),format(y[i]),diff===null?'—':(diff>0?'+':'')+asNumber(diff,digits)+(pc?' p.p.':'')]
+ }));
+ analysisEl('period-note').textContent=a<=d&&c<=b?'Os períodos se sobrepõem. Um campeonato pode aparecer nos dois.':'Os dois períodos respeitam os filtros ativos e incluem as datas de início e fim.'
+}
+const countCache=new Map();
+async function loadSpeakerCounts(roots){
+ for(const url of roots){
+   if(countCache.has(url))continue;
+   countCache.set(url,null);
+   try{
+     const response=await fetch('/api/tabby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'counts',url}),signal:AbortSignal.timeout(25000)});
+     countCache.set(url,(await response.json()).totals||{})
+   }catch{countCache.set(url,{})}
+ }
+ if(uiState.activeView==='dashboard'&&analysisEl('evo-metric').value==='relative')renderDashboard()
+}
+
+function renderDashboard() {
 displayFilters();
       if (uiState.scouterMode === 'adjudication') {
         renderAdjudicationDashboard();
@@ -3218,10 +3369,13 @@ displayFilters();
 
 const data=getFilteredData(),{tournaments,inrounds,outrounds,circuitCups}=categorySummary(data.tournaments,data.rounds);updateActiveFilterIndicator();
 
+      setAnalysisLayout();
+      if(analysisView==='performance')renderPerformance(circuitCups,inrounds);
+      if(analysisView==='evolution')renderPeriods(tournaments,inrounds);
       renderDebaterKPIs(tournaments, inrounds);
       renderOutroundsPanel(tournaments, outrounds);
       renderPlacementsChart(inrounds);
-      renderEvolutionChart(circuitCups, inrounds,tournaments);
+      if(analysisView!=='performance')renderEvolutionChart(circuitCups, inrounds,tournaments);
       renderBenchBreakdown(inrounds);
       renderRoleChart(inrounds);
       renderMotionTypeBreakdown(inrounds);
@@ -3387,41 +3541,54 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
 
     function renderPositionChart(container,cups,subtitle){
       const palette={Open:'#ebc67d',Novice:'#72d6cc',ESL:'#94baff',EFL:'#fc8898'};
-      const rows=cups.map(t=>({t,items:t.awards.filter(a=>a.topSpeakerPos||a.speakerRank)}))
-        .filter(row=>row.items.length).sort((a,b)=>a.t.date.localeCompare(b.t.date));
-      subtitle.textContent='Posição no Top Speaker por campeonato';
+      const relative=analysisEl('evo-metric').value==='relative';
+      const raw=a=>a.topSpeakerPos||a.speakerRank;
+      const rank=a=>relative?100*raw(a)/a.total:raw(a);
+      const formatRank=n=>relative?asNumber(n,1)+'%':n+'º';
+      const missing=new Set();let skipped=0;
+      const rows=cups.map(t=>{
+        const url=tabRoot(t.tabbyUrl);
+        const items=t.awards.filter(raw).map(a=>({...a,total:a.speakerTotal||countCache.get(url)?.[a.name]})).filter(a=>{
+          if(!relative||a.total>=raw(a))return true;
+          skipped++;if(url&&!countCache.get(url))missing.add(url);return false
+        });
+        return {t,items}
+      }).filter(row=>row.items.length).sort((a,b)=>a.t.date.localeCompare(b.t.date));
+      const queue=[...missing].filter(u=>!countCache.has(u));
+      if(queue.length)loadSpeakerCounts(queue);
+      subtitle.textContent=relative?'Posição ÷ classificados da categoria · menor é melhor':'Posição no Top Speaker por campeonato';
       const legend=elBy('evo-legend');
+      if(relative&&skipped)legend.textContent=missing.size?'Consultando classificações públicas…':'Faltam totais de classificados em '+skipped+' resultado(s). Edite o campeonato para completar.';
       if(!rows.length||!window.d3){
-        container.innerHTML='<p class="py-16 text-center text-sm text-zinc-400">Nenhuma posição informada para os filtros selecionados.</p>';
+        container.innerHTML='<p class="py-16 text-center text-sm text-zinc-400">'+(relative?'Para calcular a posição relativa, informe a colocação e o total de classificados.':'Nenhuma posição informada para os filtros selecionados.')+'</p>';
         return;
       }
-      const rank=a=>a.topSpeakerPos||a.speakerRank;
-      const max=Math.max(2,...rows.flatMap(row=>row.items.map(rank)));
+      const max=relative?100:Math.max(2,...rows.flatMap(row=>row.items.map(rank)));
       const width=Math.max(container.clientWidth||500,rows.length*118+48);
       const svg=d3.select(container).append('svg').attr('width',width).attr('height',235).attr('role','img').attr('aria-label',subtitle.textContent);
       const x=d3.scalePoint().domain(rows.map((_,i)=>i)).range([52,width-14]).padding(.55);
-      const y=d3.scaleLinear().domain([1,max]).range([22,192]);
-      const ticks=[...new Set([1,...y.ticks(5).filter(n=>Number.isInteger(n)&&n>1&&n<max*.95),max])];
-      svg.append('g').attr('transform','translate(48,0)').call(d3.axisLeft(y).tickValues(ticks).tickFormat(n=>n+'º').tickSize(64-width).tickPadding(7)).call(g=>g.selectAll('line').attr('stroke','#353342'));
+      const y=d3.scaleLinear().domain([relative?0:1,max]).range([22,192]);
+      const ticks=relative?[0,20,40,60,80,100]:[...new Set([1,...y.ticks(5).filter(n=>Number.isInteger(n)&&n>1&&n<max*.95),max])];
+      svg.append('g').attr('transform','translate(48,0)').call(d3.axisLeft(y).tickValues(ticks).tickFormat(n=>relative?n+'%':n+'º').tickSize(64-width).tickPadding(7)).call(g=>g.selectAll('line').attr('stroke','#353342'));
       svg.append('g').attr('transform','translate(0,205)').call(d3.axisBottom(x).tickSize(0).tickFormat(i=>{const s=rows[i].t.name;return s.length>16?s.slice(0,15)+'…':s}));
       svg.selectAll('.domain').remove();svg.selectAll('text').attr('fill','#cbd5e1');
       for(const [name,color] of Object.entries(palette)){
-        const pts=rows.flatMap(({t,items},i)=>items.filter(a=>a.name===name).map(a=>({i,t,n:rank(a)})));
+        const pts=rows.flatMap(({t,items},i)=>items.filter(a=>a.name===name).map(a=>({i,t,n:rank(a),a})));
         if(!pts.length)continue;
         const key=document.createElement('span');key.textContent='● '+name;key.style.color=color;legend.append(key);
         svg.append('path').attr('d',d3.line().x(d=>x(d.i)).y(d=>y(d.n))(pts)).attr('fill','none').attr('stroke',color).attr('stroke-width',2);
         for(const p of pts){
-          const info=p.t.name+' · '+formatDateBR(p.t.date)+' · '+categoryLabel(p.t.circuit,name)+' · '+p.n+'º';
+          const info=p.t.name+' · '+formatDateBR(p.t.date)+' · '+categoryLabel(p.t.circuit,name)+' · '+formatRank(p.n)+(relative?' ('+raw(p.a)+'º de '+p.a.total+')':'');
           const pt=svg.append('g').attr('transform','translate('+x(p.i)+','+y(p.n)+')').attr('aria-label',info)
             .on('mousemove',e=>showTooltip(e,escapeHtml(info))).on('mouseleave',hideTooltip);
           pt.append('circle').attr('r',5).attr('fill',color).attr('stroke','#0b0e16');
         }
       }
       rows.forEach(({items},i)=>{
-        let last=-20;
+        let last=-30;
         for(const a of items.slice().sort((a,b)=>rank(a)-rank(b))){
-          const at=y(rank(a)),dy=at-last<16?16:-10;
-          svg.append('text').attr('x',x(i)).attr('y',at+dy).attr('fill',palette[a.name]).attr('text-anchor','middle').attr('font-size',11).attr('paint-order','stroke').attr('stroke','#101521').attr('stroke-width',3).text(rank(a)+'º');
+          const at=y(rank(a)),dy=Math.max(-10,last+14-at);
+          svg.append('text').attr('x',x(i)).attr('y',at+dy).attr('fill',palette[a.name]).attr('text-anchor','middle').attr('font-size',11).attr('paint-order','stroke').attr('stroke','#101521').attr('stroke-width',3).text(formatRank(rank(a)));
           last=at+dy;
         }
       });
@@ -3447,7 +3614,7 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
       container.innerHTML = '';
       const metric=elBy('evo-metric');
       metric.hidden=isRound;elBy('evo-legend').replaceChildren();
-      if(!isRound&&metric.value==='rank'){
+      if(!isRound&&metric.value!=='mean'){
         sel.classList.add('hidden');return renderPositionChart(container,awardCups,subtitle)
       }
       const sortedT = tournaments.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -4405,7 +4572,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
           field('circuit').value=data.circuit||data.meta.circuit;
           const results={};
           for(const [key,r] of Object.entries(data.results)){
-            results[key]={highestRound:r.highestRound||(data.rounds.length?'Classificatórias':''),topSpeakerPos:r.rank<=10?r.rank:null,speakerRank:r.rank>10?r.rank:null};
+            results[key]={highestRound:r.highestRound||(data.rounds.length?'Classificatórias':''),topSpeakerPos:r.rank<=10?r.rank:null,speakerRank:r.rank>10?r.rank:null,speakerTotal:r.speakerTotal||null};
           }
           renderCategoryForm({results});
           for(const key of categories(data.circuit))if(results[key]&&!data.results[key].rank){const sp=elBy('speaker-'+key);sp.value='';sp.onchange()}
@@ -4413,6 +4580,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       }
       if(!old)populate();
       else if(!adj)for(const [key,r] of Object.entries(data.results)){
+        const total=elBy('total-'+key);if(total&&!total.value&&r.speakerTotal)total.value=r.speakerTotal;
         const input=elBy('rank-'+key);
         if(input&&!input.disabled&&!input.value&&r.rank>10)input.value=r.rank;
       }
@@ -4550,7 +4718,9 @@ for(const name of categories(circuit)){
  const value=elBy('rank-'+name).value;
  const speakerRank=!topSpeakerPos&&value?Number(value):null;
  if(speakerRank!==null&&(!Number.isSafeInteger(speakerRank)||speakerRank<11))return showToast('Informe uma posição inteira a partir do 11º lugar.','error');
- results[name]={highestRound,topSpeakerPos,speakerRank}
+ const speakerTotal=Number(elBy('total-'+name).value)||null;
+ if(speakerTotal!==null&&(!Number.isSafeInteger(speakerTotal)||speakerTotal<Math.max(1,topSpeakerPos||speakerRank||1)))return showToast('Confira o total de classificados em '+name+'. Ele deve ser igual ou superior à posição informada.','error');
+ results[name]={highestRound,topSpeakerPos,speakerRank,speakerTotal}
 }
 if(!elBy('t-name').value.trim()||!elBy('t-partner').value.trim())return showToast('Informe campeonato e dupla.','error');
 const breaks=Object.keys(results).filter(name=>isElimStage(results[name].highestRound));
@@ -6536,6 +6706,7 @@ async function loadAssigned(uid){
  }catch(err){showToast('Não foi possível atualizar as formações.','error')}
 }
 function resetAdmin(){
+ analysisView='overview';periodAccount=null;elBy('evo-metric').value='mean';
  access=null;adminMode=false;inspectionUser=null;members=[];lessons=[];revision++;assignmentSeq++;
  elBy('inspection').hidden=elBy('adminNav').hidden=elBy('modeBtn').hidden=true;elBy('rank-admin').hidden=true;cachedRemoteRankingRows=[];elBy('ranking-table-body').replaceChildren();
  elBy('view-admin').replaceChildren();elBy('modeBtn').textContent='Painel Admin';
@@ -6643,7 +6814,7 @@ function memberOptions(i){
 }
 function inspectMember(i){
  if(!societyScope()||!members[i])return;
- inspectionUser=members[i];elBy('inspection').hidden=false;elBy('inspectName').textContent=inspectionUser.name+' · '+societyScope();
+ analysisView='overview';periodAccount=null;inspectionUser=members[i];elBy('inspection').hidden=false;elBy('inspectName').textContent=inspectionUser.name+' · '+societyScope();
  resetFilters(true);populateFilterOptions();switchView('dashboard');setScouterMode('debater')
 }
 
