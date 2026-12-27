@@ -26,7 +26,7 @@ function motions(html){
    const label=text(section.split('</span>')[0]);
    const motion=text(section.match(/<h4[^>]*>([\s\S]*?)(?:<small|<\/h4>|<span)/)?.[1]);
    const infoslide=text(section.match(/<div class="modal-body lead">([\s\S]*?)<\/div>/)?.[1]);
-   if(motion)result.set(norm(label),{motion,infoslide});
+   if(motion)result.set(norm(label),{label,motion,infoslide});
  }
  return result;
 }
@@ -53,6 +53,14 @@ function judge(cell,name){
 }
 const sides={'Opening Government':'1G','Opening Opposition':'1O','Closing Government':'2G','Closing Opposition':'2O',OG:'1G',OO:'1O',CG:'2G',CO:'2O'};
 const codes={PM:'PM',DPM:'AG',LO:'LO',DLO:'AO',MG:'EG',GW:'WG',MO:'EO',OW:'WO'};
+function bankRows(ms,home,prefix){
+ const sources=new Map();
+ for(const [,href,label] of home.matchAll(/<a[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)){
+   if(href.startsWith(prefix)&&/^results\/round\/\d+\/$/.test(href.slice(prefix.length)))
+     sources.set(norm(text(label)),href.slice(prefix.length).split('/')[2]);
+ }
+ return [...ms.values()].slice(0,100).map(m=>({...m,source:sources.get(norm(m.label))||'',category:category(m.label)||null}));
+}
 async function load(query){
  const root=rootOf(query.url),prefix=new URL(root).pathname,adj=query.mode==='adj';
  async function get(path){
@@ -61,6 +69,10 @@ async function load(query){
    let size=0,parts=[];
    for await(const part of res.body){size+=part.length;if(size>5000000)throw Error('Limite de tamanho');parts.push(part)}
    return Buffer.concat(parts).toString('utf8');
+ }
+ if(query.mode==='motions'){
+   const [page,home]=await Promise.all([get('motions/statistics/'),get('').catch(()=>'')]);
+   return {root,bank:bankRows(motions(page),home,prefix)};
  }
  const [home,page]=await Promise.all([get(''),get(adj?'participants/list/':'tab/speaker/')]);
  const title=text(home.match(/<title>([^<]*)/i)?.[1]).replace(/^.*?\|\s*(Welcome to|Bem-vind[oa] a[oà]?)?\s*/i,'');
@@ -100,6 +112,7 @@ async function load(query){
  }
  let ms=new Map();
  try{ms=motions(await get('motions/statistics/'))}catch{warnings.add('Moções não publicadas.')}
+ result.bank=bankRows(ms,home,prefix);
  const totals=new Map(),sizes=[],rounds=await pool(order,async([path,label])=>{
   const stage=elim(label),key=label.replace(/^(?:Round|Rodada)\s*/i,'R');
   const r={source:path.split('/')[2],label,...ms.get(norm(label))};
