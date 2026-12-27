@@ -6155,7 +6155,11 @@ async function uploadMedia(s,kind,item,blob,job){
 function drivePanel(){
  const s=media, panel=elBy('drive-panel');if(!panel||!s)return;
  const files=Object.values(s.rows).filter(r=>!r.removed&&r.drive_id);
- const size=rows=>(rows.reduce((n,r)=>n+Number(r.bytes),0)/1048576).toLocaleString('pt-BR',{maximumFractionDigits:2})+' MB';
+ const size=rows=>{
+   const bytes=rows.reduce((n,r)=>n+Number(r.bytes),0);
+   const unit=bytes>=1048576?1048576:bytes>=1024?1024:1;
+   return (bytes/unit).toLocaleString('pt-BR',{maximumFractionDigits:2})+(unit===1?' bytes':unit===1024?' KiB':' MiB')
+ };
  const count=Object.keys(s.dirty).length;
  panel.innerHTML='<h3 class="font-bold uppercase text-gold-200">Armazenamento e sincronização</h3><p class="text-sm">'+(s.connected?'Google Drive conectado · '+esc(s.mail):'Google Drive desconectado')+'</p><p class="font-mono text-lg text-gold-300">'+size(files)+' no Drive</p><div class="grid gap-2 sm:grid-cols-3">'+Object.entries(mediaKinds).map(([k,v])=>{const a=files.filter(f=>f.kind===k);return '<div class="rounded-xl p-3 bg-obsidian-950">'+v+' ('+a.length+')<br>'+size(a)+'</div>'}).join('')+'</div><p role="status" class="text-gold-200">'+esc(s.notice||(s.busy?'Sincronizando…':!navigator.onLine?'Sem conexão':count?count+' pendência(s)':s.at?'Atualizado em '+new Date(s.at).toLocaleString('pt-BR'):'Arquivos locais'))+'</p><p class="text-zinc-400">Ao conectar, você autoriza o envio dos seus áudios, PDFs e fichamentos deste navegador à pasta Scouter do seu Drive. Sincronize os outros aparelhos separadamente. Remover um item do Scouter preserva a cópia no Drive.</p><div class="flex gap-2 flex-wrap"><button class="scouter-btn-primary rounded-xl p-3" onclick="'+(s.connected?'syncMedia(true)':'connectDrive()')+'">'+(s.connected?'Sincronizar agora':'Conectar Google Drive')+'</button>'+(s.connected?'<button class="rounded-xl border border-obsidian-700 p-3" onclick="disconnectDrive()">Desconectar</button>':'')+'</div>';
  panel.querySelectorAll('button').forEach(b=>b.disabled=!!s.busy)
@@ -6222,7 +6226,7 @@ async function testPersonalDrive(s){
      guard(s);
      // A próxima abertura destes exemplos usa a cópia do Drive.
      delete s.cache[key];persistQueue(s);
-     results.push(mediaKinds[kind]+' ('+bytes.length+' bytes)')
+     results.push(mediaKinds[kind]+' ('+blob.size+' bytes)')
    }
    s.testResult='Conteúdo idêntico após baixar do Drive — '+results.join(', ')+'.'
  }catch(e){s.testResult=e.message}
