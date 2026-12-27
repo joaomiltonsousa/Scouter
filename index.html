@@ -413,9 +413,6 @@ if(location.search){
           Scouter
         </button>
 
-
-
-
         <button data-nav="tournaments" onclick="switchView('tournaments')" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0110 0v1a3 3 0 01-3 3h-4a3 3 0 01-3-3v-1zm10-4h2a2 2 0 012 2v1a3 3 0 01-3 3h-1M7 8H5a2 2 0 00-2 2v1a3 3 0 003 3h1"/></svg>
           Debate
@@ -488,8 +485,8 @@ if(location.search){
       </div>
 
       <!-- Barra de Filtros Combináveis -->
-      <section id="filter-panel" class="no-print hidden border-b border-gold-500/20 bg-obsidian-900/95 px-4 py-4 backdrop-blur-md sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-7xl space-y-3.5">
+      <section id="filter-panel" class="no-print hidden border-b border-gold-500/20 bg-obsidian-900/95 px-4 py-4 backdrop-blur-md sm:px-6 lg:px-8"><div id="adj-filter-panel" hidden class="mx-auto max-w-7xl grid gap-3 sm:grid-cols-3 text-xs text-gold-200"><label>Campeonato<select id="adj-cup-filter" onchange="renderDashboard()" class="mt-1 w-full rounded-xl border border-obsidian-700 bg-obsidian-950 p-2 text-white"></select></label><label>Ano<select id="adj-year-filter" onchange="renderDashboard()" class="mt-1 w-full rounded-xl border border-obsidian-700 bg-obsidian-950 p-2 text-white"></select></label><label>Função<select id="adj-role-filter" onchange="renderDashboard()" class="mt-1 w-full rounded-xl border border-obsidian-700 bg-obsidian-950 p-2 text-white"></select></label><button onclick="resetFilters()" class="text-left font-semibold text-gold-300">Limpar filtros</button></div>
+        <div id="debate-filter-panel" class="mx-auto max-w-7xl space-y-3.5">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
             <div>
               <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-gold-400/80">Campeonato</label>
@@ -580,9 +577,9 @@ if(location.search){
 <section id="view-admin" class="hidden controls"></section>
         <div id="view-dashboard" class="space-y-6">
 <div id="inspection" hidden class="controls scouter-card p-4 rounded-2xl"><button onclick="adminTab('members')">← Membros</button> <strong id="inspectName"></strong> · Somente leitura</div>
-<div id="adjFilters" class="controls" hidden><input type="search" id="adjQuery" placeholder="Filtrar por campeonato, ano ou função" oninput="renderDashboard()"></div>
+
           <!-- Alternador Debatedor / Adjudicação -->
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3"><div id="category-wrap" class="flex flex-wrap items-center gap-3"><label class="text-xs font-semibold text-gold-200">Categoria <select id="category-filter" onchange="renderDashboard()" class="ml-1 rounded-xl border border-gold-500/30 bg-obsidian-900 px-3 py-2.5 text-gold-200"></select></label><span class="text-xs text-zinc-400" id="category-note"></span></div>
             <div class="inline-flex rounded-xl border border-gold-500/25 bg-obsidian-900/90 p-1 text-xs shadow-inner">
               <button type="button" id="scouter-tab-debater" onclick="setScouterMode('debater')" class="rounded-lg px-4 py-2 font-semibold transition">Debatedor</button>
               <button type="button" id="scouter-tab-adjudication" onclick="setScouterMode('adjudication')" class="rounded-lg px-4 py-2 font-semibold transition">Adjudicação</button>
@@ -591,12 +588,7 @@ if(location.search){
 
           <!-- PAINEL DE DEBATEDOR -->
           <div id="scouter-debater-panel" class="space-y-6">
-<section class="scouter-card rounded-2xl p-4">
- <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="text-sm uppercase font-bold text-gold-200">Conquistas por categoria</h3>
- <label class="text-xs text-zinc-400">Detalhar <select id="category-filter" onchange="renderDashboard()" class="rounded-xl bg-obsidian-950 border border-gold-500/30 text-gold-200 p-2"></select></label></div>
- <div id="category-table" class="overflow-x-auto"><table class="mt-3 w-full text-left text-xs"><thead class="text-gold-300"><tr><th class="p-3">Circuito · Categoria</th><th class="p-3">Torneios</th><th class="p-3">Breaks</th><th class="p-3">Finais</th><th class="p-3">Títulos</th><th class="p-3">Top 10 Speaker</th><th class="p-3">Melhor posição</th></tr></thead><tbody id="category-body"></tbody></table></div>
- <p class="text-xs text-zinc-400 mt-2" id="category-note"></p>
-</section>
+
           <!-- KPI Grid Principal -->
           <div id="kpi-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
 
@@ -607,7 +599,7 @@ if(location.search){
               <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="h-2.5 w-2.5 rounded-full bg-rubro-500 shadow-[0_0_8px_#d62839]"></span>
-                  <h3 class="text-sm font-bold uppercase tracking-wider text-gold-200">Eliminatórias</h3>
+                  <h3 class="text-sm font-bold uppercase tracking-wider text-gold-200">Conquistas</h3>
                 </div>
                 <span id="outrounds-total-badge" class="rounded-lg border border-gold-500/25 bg-obsidian-950/90 px-2.5 py-1 font-mono text-xs font-semibold text-gold-300">0 rodadas</span>
               </div>
@@ -1308,7 +1300,7 @@ if(location.search){
 <label class="block text-sm text-gold-200">Circuito *
 <select id="t-circuit" required onchange="renderCategoryForm()" class="block w-full rounded-xl p-3 mt-1 bg-obsidian-850 border border-obsidian-700 text-white">
 <option value="">Selecione o circuito</option><option value="BR">Brasil</option><option value="EN">Inglês</option></select></label>
-<p class="text-xs text-zinc-400">Registre o resultado Open e marque as categorias protegidas em que participou. Você pode receber Top Speaker em mais de uma categoria. Para prêmio individual sem break, escolha Classificatórias.</p>
+<p class="text-xs text-zinc-400" id="break-rule"></p>
 <template id="stage-options">              <option value="Classificatórias">Classificatórias</option>
               <option value="Pré-Oitavas">Pré-Oitavas (PDO)</option>
               <option value="Oitavas">Oitavas de Final</option>
@@ -1317,24 +1309,6 @@ if(location.search){
               <option value="Semi">Semifinal</option>
               <option value="Final">Final (Vice / Finalista)</option>
               <option value="Campeão">Campeão (Título)</option></template><div class="space-y-3" id="category-fields"></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         <div class="flex items-center justify-end gap-3 border-t border-gold-500/15 pt-4">
           <button type="button" onclick="closeModal('modal-tournament')" class="rounded-xl border border-obsidian-700 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:border-gold-500/40 hover:text-white">Cancelar</button>
@@ -1529,15 +1503,15 @@ if(location.search){
             <input id="adj-tabby" type="text" placeholder="https://campeonato.calicotab.com/..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
           </div>
           <div>
-            <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Quantidade de Salas</label>
-            <input id="adj-rooms" type="number" min="1" max="500" placeholder="Ex.: 12" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+            <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Quantidade de Salas *</label>
+            <input id="adj-rooms" type="number" required min="1" max="500" placeholder="Ex.: 12" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Função no Campeonato *</label>
-            <select id="adj-role" onchange="handleAdjRoleChange()" required class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none">
+            <select id="adj-role" onchange="handleAdjRoleChange()" required class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none"><option value="">Selecione a função</option>
               <option value="Juiz">Juiz</option>
               <option value="CA">CA (Chefia de Adjudicação)</option>
               <option value="DCA">DCA (Adjunto de Adjudicação)</option>
@@ -1546,7 +1520,7 @@ if(location.search){
           </div>
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Rodada Mais Avançada Julgando *</label>
-            <select id="adj-highest" onchange="handleAdjHighestChange()" required class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none">
+            <select id="adj-highest" onchange="handleAdjHighestChange()" required class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none"><option value="">Selecione a fase</option>
               <option value="Classificatórias">Classificatórias</option>
               <option value="Pré-Oitavas">Pré-Oitavas (PDO)</option>
               <option value="Oitavas">Oitavas de Final</option>
@@ -1560,7 +1534,7 @@ if(location.search){
 
         <!-- Premiação Individual (apenas quando Função = Juiz) -->
         <div id="adj-awards-wrapper" class="rounded-xl border border-obsidian-800 bg-obsidian-850/60 p-4">
-          <p class="mb-2.5 text-xs font-semibold text-zinc-300">Premiação Individual (selecione todas que se aplicam)</p>
+          <p class="mb-2.5 text-xs font-semibold text-zinc-300">Premiação Individual * (selecione todas que se aplicam)</p>
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2.5 text-xs text-zinc-200 transition hover:border-rubro-700">
               <input id="adj-award-break" type="checkbox" onchange="handleAdjBreakToggle()" class="h-4 w-4 rounded border-obsidian-600 bg-obsidian-900 accent-rubro-600" />
@@ -1574,7 +1548,7 @@ if(location.search){
               <input id="adj-award-revelacao" type="checkbox" class="h-4 w-4 rounded border-obsidian-600 bg-obsidian-900 accent-rubro-600" />
               <span class="font-semibold">Juiz Revelação</span>
             </label>
-          </div>
+          </div><label class="block text-xs mt-3"><input type="checkbox" id="adj-none" class="accent-rubro-600"> Sem premiação</label>
         </div>
 
         <!-- Detalhamento Obrigatório das Rodadas no Painel -->
@@ -1582,23 +1556,23 @@ if(location.search){
           <div class="flex items-center justify-between gap-2">
             <p class="text-xs font-semibold text-zinc-200">Detalhamento das Rodadas Classificatórias no Painel *</p>
             <span class="text-[11px] text-zinc-500">Obrigatório</span>
-          </div>
+          </div><p class="text-xs text-zinc-400">Informe zero nas funções que não exerceu.</p>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
               <label class="mb-1 block text-[11px] font-semibold text-zinc-400">Chair</label>
-              <input id="adj-prelim-chair" type="number" min="0" max="50" step="1" required value="0" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+              <input id="adj-prelim-chair" type="number" min="0" max="50" step="1" required placeholder="0" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-sm text-white focus:border-rubro-600 focus:outline-none" />
             </div>
             <div>
               <label class="mb-1 block text-[11px] font-semibold text-zinc-400">Wing</label>
-              <input id="adj-prelim-wing" type="number" min="0" max="50" step="1" required value="0" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+              <input id="adj-prelim-wing" type="number" min="0" max="50" step="1" required placeholder="0" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-sm text-white focus:border-rubro-600 focus:outline-none" />
             </div>
             <div>
               <label class="mb-1 block text-[11px] font-semibold text-zinc-400">Trainee</label>
-              <input id="adj-prelim-trainee" type="number" min="0" max="50" step="1" required value="0" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+              <input id="adj-prelim-trainee" type="number" min="0" max="50" step="1" required placeholder="0" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-sm text-white focus:border-rubro-600 focus:outline-none" />
             </div>
             <div>
               <label class="mb-1 block text-[11px] font-semibold text-zinc-400">Não julguei</label>
-              <input id="adj-prelim-nj" type="number" min="0" max="50" step="1" required value="0" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+              <input id="adj-prelim-nj" type="number" min="0" max="50" step="1" required placeholder="0" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-sm text-white focus:border-rubro-600 focus:outline-none" />
             </div>
           </div>
 
@@ -2090,60 +2064,92 @@ function resultsOf(t){
 function resultText(t,x){
  return categoryLabel(t.circuit,x.name)+' · '+x.highestRound+(x.topSpeakerPos?' · '+x.topSpeakerPos+'º Top Speaker':'')
 }
+function applyBreakRule(){
+ const names=categories(elBy('t-circuit').value);
+ const participating=names.filter(name=>name==='Open'||elBy('include-'+name).value==='yes');
+ const winner=participating.find(name=>isElimStage(elBy('stage-'+name).value));
+ for(const name of names){
+   const sel=elBy('stage-'+name),active=participating.includes(name),locked=!!winner&&winner!==name;
+   sel.closest('fieldset').hidden=!active;
+   sel.closest('fieldset').disabled=!active;
+   if(locked)sel.value='Classificatórias';
+   sel.disabled=locked;
+ }
+ elBy('break-rule').textContent=winner?'Break em '+winner+'. As demais categorias ficam em Classificatórias. Para mudar, selecione Classificatórias em '+winner+'.':'Só uma categoria pode ter eliminatórias. O Top Speaker é independente em cada categoria.'
+}
 function renderCategoryForm(t={}){
  const box=elBy('category-fields'),c=elBy('t-circuit').value;
  box.replaceChildren();
+ const style='class="mt-1 block w-full rounded-lg bg-obsidian-800 p-2 text-xs text-zinc-100"';
  for(const name of categories(c)){
    const result=t.results?.[name],open=name==='Open';
    const group=document.createElement('div');
    group.className='rounded-xl border border-gold-500/25 bg-obsidian-950/60 p-3';
    group.innerHTML=(open?'<strong class="text-gold-200">Open · categoria aberta</strong>':
-     '<label class="text-gold-200 cursor-pointer"><input type="checkbox" class="accent-rubro-600" id="include-'+name+'"> Participei da categoria '+name+'</label>')+
-     '<fieldset class="grid gap-3 sm:grid-cols-2 mt-2 text-xs text-zinc-300"><label>Fase mais avançada da dupla *<select required aria-label="Fase '+name+'" id="stage-'+name+'" class="mt-1 block w-full rounded-lg bg-obsidian-800 p-2"><option value="">Selecione a fase</option>'+elBy('stage-options').innerHTML+'</select></label>'+
-     '<label>Top Speaker individual (opcional)<input aria-label="Top Speaker '+name+'" type="number" step="1" min="1" max="10" placeholder="1 a 10" id="speaker-'+name+'" class="mt-1 block w-full rounded-lg bg-obsidian-800 p-2"></label></fieldset>';
+     '<label class="text-gold-200 text-sm">Participou da categoria '+name+'? *<select required id="include-'+name+'" '+style+'><option value="">Selecione</option><option value="yes">Sim</option><option value="no">Não</option></select></label>')+
+     '<fieldset class="grid gap-3 sm:grid-cols-2 mt-2 text-xs text-zinc-300"><label>Fase mais avançada da dupla *<select required aria-label="Fase '+name+'" id="stage-'+name+'" '+style+'><option value="">Selecione a fase</option>'+elBy('stage-options').innerHTML+'</select></label>'+
+     '<label>Top Speaker individual *<select required aria-label="Top Speaker '+name+'" id="speaker-'+name+'" '+style+'><option value="">Selecione</option><option value="0">Fora do Top 10</option>'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'º lugar</option>').join('')+'</select></label></fieldset>';
    box.append(group);
    if(!open){
-     const check=elBy('include-'+name),fields=group.querySelector('fieldset');
-     check.checked=!!result;
-     check.onchange=()=>{fields.hidden=fields.disabled=!check.checked};
-     check.onchange()
+     const choice=elBy('include-'+name);
+     choice.value=result?'yes':t.id?'no':'';
+     choice.onchange=applyBreakRule
    }
    elBy('stage-'+name).value=result?.highestRound||'';
-   elBy('speaker-'+name).value=result?.topSpeakerPos||''
+   elBy('stage-'+name).onchange=applyBreakRule;
+   elBy('speaker-'+name).value=result?String(result.topSpeakerPos||0):''
  }
+ applyBreakRule()
 }
-function roundCategories(selected){
+function breakCategory(t){return resultsOf(t).find(x=>isElimStage(x.highestRound))?.name}
+function roundCategories(){
  const t=appState.tournaments.find(t=>t.id===elBy('r-tournament-id').value);
- const sel=elBy('round-category'),items=t?resultsOf(t):[];
- sel.replaceChildren(new Option('Selecione a categoria',''),...items.map(x=>new Option(categoryLabel(t.circuit,x.name),x.name)));
- sel.value=selected|| (items.length===1?items[0].name:'')
+ const sel=elBy('round-category'),winner=t&&breakCategory(t);
+ sel.replaceChildren(winner?new Option(categoryLabel(t.circuit,winner),winner):new Option('Informe o break no campeonato antes de adicionar a eliminatória',''))
 }
 function categorySummary(tournaments,rounds){
  const select=elBy('category-filter'),prev=select.value;
- const groups=new Map();
- for(const t of tournaments)for(const x of resultsOf(t)){
-   const label=categoryLabel(t.circuit,x.name);
-   if(!groups.has(label))groups.set(label,[]);
-   groups.get(label).push(x)
- }
- select.replaceChildren(new Option('Todas as categorias','all'),...Array.from(groups.keys()).sort().map(k=>new Option(k,k)));
- select.value=groups.has(prev)?prev:'all';
- const selected=select.value,all=selected==='all';
- const body=elBy('category-body');
- body.replaceChildren();
- for(const [label,items] of groups){
-   const row=body.insertRow(),spk=items.map(x=>x.topSpeakerPos).filter(Boolean);
-   row.className='border-t border-obsidian-700 '+(label===selected?'bg-rubro-950/70 text-gold-200':'');
-   for(const value of [label,items.length,items.filter(x=>isElimStage(x.highestRound)).length,items.filter(x=>['Final','Campeão'].includes(x.highestRound)).length,items.filter(x=>x.highestRound==='Campeão').length,spk.length,spk.length?Math.min(...spk)+'º':'—']){
-     const cell=row.insertCell();cell.textContent=value;cell.className='p-3 whitespace-nowrap'
-   }
- }
- elBy('category-table').hidden=!groups.size;
- elBy('category-note').textContent=!groups.size?'Cadastre um campeonato em Debate para acompanhar suas conquistas.':all?'Cada campeonato e cada classificatória contam uma vez. As conquistas são somadas por categoria.':'Detalhes de '+selected+'. As classificatórias são compartilhadas pelas categorias do campeonato.';
- const cups=tournaments.map(t=>({...t,awards:resultsOf(t).filter(x=>all||categoryLabel(t.circuit,x.name)===selected)})).filter(t=>t.awards.length);
- const ids=new Map(cups.map(t=>[t.id,t]));
- return {tournaments:cups,rounds:rounds.filter(r=>ids.has(r.tournamentId)&&(all||r.phase!=='outround'||categoryLabel(ids.get(r.tournamentId).circuit,r.category)===selected))}
+ const available=new Map();
+ for(const t of analytics().tournaments)for(const x of resultsOf(t))
+   available.set(categoryLabel(t.circuit,x.name),{circuit:t.circuit,name:x.name});
+ select.replaceChildren(new Option('Geral','all'),...Array.from(available.keys()).sort().map(k=>new Option(k,k)));
+ const filter=available.get(prev);
+ select.value=filter?prev:'all';
+ elBy('category-note').textContent=filter?'Conquistas de '+prev+'. Classificatórias e duplas de todo o circuito '+(filter.circuit==='BR'?'brasileiro.':'em inglês.'):'Todos os circuitos · cada campeonato conta uma vez.';
+ return splitResults(tournaments,rounds,filter)
 }
+function splitResults(tournaments,rounds,filter){
+ const circuitCups=tournaments.filter(t=>!filter||t.circuit===filter.circuit);
+ const cups=circuitCups.map(t=>({...t,awards:resultsOf(t).filter(x=>!filter||x.name===filter.name)})).filter(t=>t.awards.length);
+ const ids=new Set(circuitCups.map(t=>t.id)),awardIds=new Set(cups.map(t=>t.id));
+ return {tournaments:cups,circuitCups:circuitCups.map(t=>({...t,awards:resultsOf(t)})),
+   inrounds:rounds.filter(r=>r.phase!=='outround'&&ids.has(r.tournamentId)),
+   outrounds:rounds.filter(r=>r.phase==='outround'&&awardIds.has(r.tournamentId)&&(!filter||r.category===filter.name))}
+}
+const adjFilterIds=['adj-cup-filter','adj-year-filter','adj-role-filter'];
+function adjScope(){
+ const items=analytics().adjudications;
+ const values=[items.map(a=>[a.id,a.name+' · '+getYearFromDate(a.date)]),
+   items.map(a=>[getYearFromDate(a.date),getYearFromDate(a.date)]),items.map(a=>[a.role,a.role])];
+ const selected=adjFilterIds.map((id,i)=>{
+    const sel=elBy(id),previous=sel.value,choices=new Map(values[i].filter(([key])=>key));
+    sel.replaceChildren(new Option(['Todos os campeonatos','Todos os anos','Todas as funções'][i],''),
+     ...Array.from(choices).sort((a,b)=>i===1?b[0].localeCompare(a[0]):a[1].localeCompare(b[1],'pt-BR')).map(([value,label])=>new Option(label,value)));
+    sel.value=choices.has(previous)?previous:'';
+    return sel.value
+ });
+ updateActiveFilterIndicator();
+ const [cup,year,role]=selected;
+ return items.filter(a=>(!cup||a.id===cup)&&(!year||getYearFromDate(a.date)===year)&&(!role||a.role===role))
+}
+function displayFilters(){
+ const adj=uiState.activeView==='dashboard'&&uiState.scouterMode==='adjudication';
+ elBy('adj-filter-panel').hidden=!adj;
+ elBy('debate-filter-panel').hidden=adj;
+ elBy('category-wrap').hidden=adj;
+ updateActiveFilterIndicator()
+}
+
     const STAGE_RANK = {
       'Classificatórias': 0,
       'Pré-Oitavas': 1,
@@ -2598,7 +2604,7 @@ appState.trainingItems=appState.trainingItems.filter(x=>!String(x.id).startsWith
       uiState.activeView = 'dashboard';
       uiState.scouterMode = 'debater';
       uiState.trainingTagFilter = 'all';
-elBy('adjQuery').value='';
+
 elBy('ranking-search').value='';elBy('ranking-society-filter').value='all';elBy('timer-speech-title').value='';elBy('training-search').value='';elBy('motionEditor').open=false;
       resetFilters(true);
 
@@ -2857,7 +2863,7 @@ if(adminMode && !['admin','ranking'].includes(viewName)&&!(inspectionUser&&viewN
         const panel = document.getElementById('filter-panel');
         if (panel) panel.classList.add('hidden');
       }
-
+displayFilters();
       if (viewName === 'training') {
         closeTrainingDetail(true);
 loadAssigned(activeAccountId);
@@ -3004,7 +3010,7 @@ elBy('motionSearch').value=elBy('filter-search').value;
         'filter-motion-type': 'all',
         'filter-tag': 'all',
         'filter-search': '',
-'motionSearch':'','adjQuery':'',
+'motionSearch':'','adj-cup-filter':'','adj-year-filter':'','adj-role-filter':'','category-filter':'all',
       };
       Object.entries(ids).forEach(([id, val]) => {
         const el = document.getElementById(id);
@@ -3027,7 +3033,7 @@ elBy('motionSearch').value=elBy('filter-search').value;
       if (f.motionType !== 'all') count++;
       if (f.tag !== 'all') count++;
       if (f.search) count++;
-
+if(uiState.activeView==='dashboard'){if(uiState.scouterMode==='adjudication')count=adjFilterIds.filter(id=>elBy(id).value).length;else if(elBy('category-filter').value&&elBy('category-filter').value!=='all')count++}else if(uiState.activeView!=='motions')count=0;
       const ind = document.getElementById('active-filter-indicator');
       const txt = document.getElementById('active-filter-count');
       if (!ind || !txt) return;
@@ -3151,25 +3157,23 @@ elBy('motionSearch').value=elBy('filter-search').value;
     }
 
     function renderDashboard() {
-elBy('adjFilters').hidden=uiState.scouterMode!=='adjudication';
+displayFilters();
       if (uiState.scouterMode === 'adjudication') {
         renderAdjudicationDashboard();
         return;
       }
 
-const data=getFilteredData(),{tournaments,rounds}=categorySummary(data.tournaments,data.rounds);
-      const inrounds = rounds.filter((r) => r.phase !== 'outround');
-      const outrounds = rounds.filter((r) => r.phase === 'outround');
+const data=getFilteredData(),{tournaments,inrounds,outrounds,circuitCups}=categorySummary(data.tournaments,data.rounds);updateActiveFilterIndicator();
 
       renderDebaterKPIs(tournaments, inrounds);
       renderOutroundsPanel(tournaments, outrounds);
       renderPlacementsChart(inrounds);
-      renderEvolutionChart(tournaments, inrounds);
+      renderEvolutionChart(circuitCups, inrounds);
       renderBenchBreakdown(inrounds);
       renderRoleChart(inrounds);
       renderMotionTypeBreakdown(inrounds);
       renderTagsBreakdown(inrounds);
-      renderPartnersTable(tournaments, inrounds);
+      renderPartnersTable(circuitCups, inrounds);
     }
 
     function renderDebaterKPIs(tournaments, inrounds) {
@@ -3189,6 +3193,16 @@ const data=getFilteredData(),{tournaments,rounds}=categorySummary(data.tournamen
 const awards=tournaments.flatMap(t=>t.awards),breaksCount=awards.filter(x=>isElimStage(x.highestRound)).length;
       const titlesCount = awards.filter((t) => t.highestRound === 'Campeão').length;
       const topSpeakers = awards.filter((t) => t.topSpeakerPos && t.topSpeakerPos <= 10).length;
+const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).length;
+      const byCategory=new Map();
+      let openAwards=0;
+      for(const t of tournaments)for(const a of t.awards){
+        if(!a.topSpeakerPos)continue;
+        if(a.name==='Open')openAwards++;
+        const label=categoryLabel(t.circuit,a.name);
+        byCategory.set(label,(byCategory.get(label)||0)+1);
+      }
+      const general=elBy('category-filter').value==='all';
       const bestTopSpk = awards
         .map((t) => t.topSpeakerPos)
         .filter((v) => v && v >= 1 && v <= 10)
@@ -3212,8 +3226,9 @@ const awards=tournaments.flatMap(t=>t.awards),breaksCount=awards.filter(x=>isEli
         </div>
         <div class="scouter-card rounded-2xl p-5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-gold-400/75">Top 10 Speaker</p>
-          <p class="mt-2 font-display text-3xl font-bold text-gold-300">${topSpeakers}</p>
-          <p class="mt-1.5 text-xs text-zinc-400">${bestTopSpk ? `Melhor marca: ${bestTopSpk}º lugar` : 'Nenhuma premiação ainda'}</p>
+          <p class="mt-2 text-sm text-zinc-200"><strong class="font-display text-3xl text-gold-300">${topSpeakers}</strong> ${topSpeakers===1?'premiação':'premiações'} em ${speakerCups} ${speakerCups===1?'torneio':'torneios'}</p>
+          <p class="mt-1.5 text-xs text-zinc-400">${general?'<strong class="text-gold-200">'+openAwards+' Open</strong> · ':''}${bestTopSpk?'Melhor marca de '+bestTopSpk+'º lugar':'Sem premiação'}</p>
+          ${general&&byCategory.size?'<details class="mt-2 text-xs text-zinc-300"><summary class="cursor-pointer text-gold-300">Premiações por categoria</summary>'+Array.from(byCategory,([label,n])=>'<div class="flex justify-between mt-2"><span>'+escapeHtml(label)+'</span><strong>'+n+'</strong></div>').join('')+'</details>':''}
         </div>
       `;
     }
@@ -3662,7 +3677,7 @@ const awards=tournaments.flatMap(t=>t.awards),breaksCount=awards.filter(x=>isEli
     }
 
     function renderAdjudicationDashboard() {
-const list=analytics().adjudications.filter(x=>[x.name,x.date,x.role,x.highestRound].join(' ').toLowerCase().includes(elBy('adjQuery').value.toLowerCase()));
+const list=adjScope();
       const kpiGrid = document.getElementById('adj-kpi-grid');
       const roleBreak = document.getElementById('adj-roles-breakdown');
       const tbody = document.getElementById('adj-history-table-body');
@@ -4081,12 +4096,20 @@ elBy('t-circuit').value=t.circuit||'';renderCategoryForm(t);
 const circuit=elBy('t-circuit').value,results={};
 if(!categories(circuit).length)return showToast('Selecione o circuito.','error');
 for(const name of categories(circuit)){
- if(name!=='Open'&&!elBy('include-'+name).checked)continue;
+ if(name!=='Open'&&elBy('include-'+name).value!=='yes')continue;
  const highestRound=elBy('stage-'+name).value,topSpeakerPos=Number(elBy('speaker-'+name).value)||null;
- if(!Object.hasOwn(STAGE_RANK,highestRound))return showToast('Informe a fase de '+name,'error');
+ if(!Object.hasOwn(STAGE_RANK,highestRound))return showToast('Informe a fase de '+name,'error');if(!elBy('speaker-'+name).value)return showToast('Informe o Top Speaker de '+name,'error');
  results[name]={highestRound,topSpeakerPos}
 }
-if(appState.tournaments.find(t=>t.id===id)?.rounds?.some(r=>r.phase==='outround'&&!Object.hasOwn(results,r.category)))return showToast('Reclassifique as eliminatórias vinculadas antes de remover uma categoria.','error');
+if(!elBy('t-name').value.trim()||!elBy('t-partner').value.trim())return showToast('Informe campeonato e dupla.','error');
+const breaks=Object.keys(results).filter(name=>isElimStage(results[name].highestRound));
+if(breaks.length>1)return showToast('Escolha apenas uma categoria para as eliminatórias.','error');
+const current=appState.tournaments.find(t=>t.id===id);
+if(current?.rounds?.some(r=>r.phase==='outround'&&r.category!==breaks[0])){
+ if(!breaks.length)return showToast('Há eliminatórias cadastradas. Corrija essas rodadas antes de remover o break.','error');
+ if(!confirm('Transferir as eliminatórias já cadastradas para '+breaks[0]+'?'))return;
+ for(const r of current.rounds)if(r.phase==='outround')r.category=breaks[0]
+}
 
 
       const payload = {
@@ -4263,7 +4286,7 @@ tSel.onchange=()=>roundCategories();roundCategories(rObj?.category);
       let outroundResult = null;
 
       if (phase === 'outround') {
-        outroundStage = document.getElementById('r-outround-stage').value;
+        outroundStage = document.getElementById('r-outround-stage').value;if(!breakCategory(t)||breakCategory(t)!==elBy('round-category').value)return showToast('Informe o break no campeonato antes de cadastrar a eliminatória.','error');
         outroundResult = document.getElementById('r-outround-result').value;
         label = outroundStage;
       } else {
@@ -4416,7 +4439,7 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
     function handleAdjRoleChange() {
       const role = document.getElementById('adj-role').value;
       const wrap = document.getElementById('adj-awards-wrapper');
-      if (wrap) wrap.classList.toggle('hidden', role !== 'Juiz');
+      if (wrap) wrap.classList.toggle('hidden', role !== 'Juiz');syncAwards();
     }
 
     function handleAdjHighestChange() {
@@ -4424,27 +4447,31 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
       const isElim = isElimStage(highest);
       const wrap = document.getElementById('adj-elim-wrapper');
       if (wrap) wrap.classList.toggle('hidden', !isElim);
-      if (isElim) {
-        if (document.getElementById('adj-role').value === 'Juiz') {
-          document.getElementById('adj-award-break').checked = true;
-        }
-        if (!uiState.adjModalElimRounds.length) {
-          addAdjModalElimRow(highest, 'Wing');
-        }
-      }
-    }
-
-    function handleAdjBreakToggle() {}
+if(isElim){
+ if(!uiState.adjModalElimRounds.length)addAdjModalElimRow(highest,'');
+ else if(uiState.adjModalElimRounds.length===1)uiState.adjModalElimRounds[0].stage=highest;
+}
+renderAdjModalElimRows();syncAwards()
+}
+function syncAwards(){
+ const automatic=isElimStage(elBy('adj-highest').value);
+ const none=elBy('adj-none'),br=elBy('adj-award-break');
+ br.disabled=none.disabled=automatic;
+ if(automatic){none.checked=false;br.checked=true}
+ else if(br.dataset.auto==='true')br.checked=false;
+ br.dataset.auto=String(automatic)
+}
+function handleAdjBreakToggle(){}
 
     function renderAdjModalElimRows() {
       const container = document.getElementById('adj-elim-rows');
       if (!container) return;
-      container.innerHTML = uiState.adjModalElimRounds.map((row, idx) => `
+      container.innerHTML = (isElimStage(elBy("adj-highest").value)?uiState.adjModalElimRounds:[]).map((row, idx) => `
         <div class="grid grid-cols-12 items-center gap-2">
-          <select onchange="uiState.adjModalElimRounds[${idx}].stage=this.value" class="col-span-5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-2.5 py-2 text-xs text-white">
+          <select required onchange="uiState.adjModalElimRounds[${idx}].stage=this.value" class="col-span-5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-2.5 py-2 text-xs text-white"><option value="">Selecione</option>
             ${OUTROUND_STAGE_LIST.map((st) => `<option value="${st}" ${row.stage === st ? 'selected' : ''}>${st}</option>`).join('')}
           </select>
-          <select onchange="uiState.adjModalElimRounds[${idx}].panelRole=this.value" class="col-span-5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-2.5 py-2 text-xs text-white">
+          <select required onchange="uiState.adjModalElimRounds[${idx}].panelRole=this.value" class="col-span-5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-2.5 py-2 text-xs text-white"><option value="">Selecione</option>
             ${ADJ_PANEL_ROLES.map((pr) => `<option value="${pr}" ${row.panelRole === pr ? 'selected' : ''}>${pr}</option>`).join('')}
           </select>
           <button type="button" onclick="removeAdjModalElimRow(${idx})" class="col-span-2 rounded-lg border border-rubro-900 py-2 text-xs text-rubro-300 hover:bg-rubro-800 hover:text-white">×</button>
@@ -4452,7 +4479,7 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
       `).join('');
     }
 
-    function addAdjModalElimRow(stage = 'Quartas', panelRole = 'Wing') {
+    function addAdjModalElimRow(stage = '', panelRole = '') {
       uiState.adjModalElimRounds.push({ stage, panelRole });
       renderAdjModalElimRows();
     }
@@ -4465,6 +4492,12 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
     function openAdjudicationModal(editId = null) {
       document.getElementById('form-adjudication').reset();
       document.getElementById('adj-id').value = '';
+elBy('adj-award-break').dataset.auto='';
+const none=elBy('adj-none'),awardsBox=elBy('adj-awards-wrapper');
+awardsBox.onchange=e=>{
+ if(e.target===none&&none.checked)awardsBox.querySelectorAll('input:not(#adj-none)').forEach(x=>x.checked=false);
+ else if(e.target.checked)none.checked=false;
+};
       uiState.adjModalElimRounds = [];
       if (editId) {
         const a = appState.adjudications.find((x) => x.id === editId);
@@ -4479,7 +4512,7 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
         document.getElementById('adj-highest').value = a.highestRound || 'Classificatórias';
         document.getElementById('adj-award-break').checked = (a.awards || []).includes('Break');
         document.getElementById('adj-award-destaque').checked = (a.awards || []).includes('Juiz Destaque');
-        document.getElementById('adj-award-revelacao').checked = (a.awards || []).includes('Juiz Revelação');
+        document.getElementById('adj-award-revelacao').checked = (a.awards || []).includes('Juiz Revelação');none.checked=!(a.awards||[]).length;
         const ps = a.panelSummary || { Chair: 0, Wing: 0, Trainee: 0, 'Não julguei': 0 };
         document.getElementById('adj-prelim-chair').value = ps.Chair || 0;
         document.getElementById('adj-prelim-wing').value = ps.Wing || 0;
@@ -4502,10 +4535,12 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
       const role = document.getElementById('adj-role').value;
       const highestRound = document.getElementById('adj-highest').value;
       const awards = [];
+if(!elBy('adj-name').value.trim())return showToast('Informe o nome do campeonato.','error');
+if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===highestRound)||uiState.adjModalElimRounds.some(x=>STAGE_RANK[x.stage]>STAGE_RANK[highestRound]||!x.panelRole)))return showToast('Detalhe as eliminatórias até a fase mais avançada indicada.','error');
       if (role === 'Juiz') {
         if (document.getElementById('adj-award-break').checked || isElimStage(highestRound)) awards.push('Break');
         if (document.getElementById('adj-award-destaque').checked) awards.push('Juiz Destaque');
-        if (document.getElementById('adj-award-revelacao').checked) awards.push('Juiz Revelação');
+        if (document.getElementById('adj-award-revelacao').checked) awards.push('Juiz Revelação');if(!awards.length&&!elBy('adj-none').checked)return showToast('Indique a premiação ou marque Sem premiação.','error');
       }
 
       const payload = {
@@ -5997,7 +6032,7 @@ async function loadAccess(uid){
 }
 function toggleAdmin(on=!adminMode){
  if(!access)return;
- elBy('adjQuery').value='';adminMode=on;inspectionUser=null;revision++;resetFilters(true);elBy('inspection').hidden=true;
+ adminMode=on;inspectionUser=null;revision++;resetFilters(true);elBy('inspection').hidden=true;
  elBy('modeBtn').textContent=on?'Modo Debatedor':'Painel Admin';elBy('adminNav').hidden=!on;
  document.querySelectorAll('.nav-btn').forEach(b=>b.hidden=on);
  if(on)return adminTab('members');
@@ -6083,7 +6118,7 @@ function memberOptions(i){
 }
 function inspectMember(i){
  if(!societyScope()||!members[i])return;
- elBy('adjQuery').value='';inspectionUser=members[i];elBy('inspection').hidden=false;elBy('inspectName').textContent=inspectionUser.name+' · '+societyScope();
+ inspectionUser=members[i];elBy('inspection').hidden=false;elBy('inspectName').textContent=inspectionUser.name+' · '+societyScope();
  resetFilters(true);populateFilterOptions();switchView('dashboard');setScouterMode('debater')
 }
 
