@@ -821,6 +821,7 @@ if(location.search){
                 <option value="tophalf-desc">Maior Top Half</option>
               </select>
             </div>
+            <button onclick="tabStart(false)" class="rounded-xl border border-gold-500/50 bg-obsidian-950 px-4 py-2 text-xs font-semibold text-gold-200 hover:bg-obsidian-800">Importar do Tabbycat</button>
             <button onclick="openTournamentModal()" class="scouter-btn-primary flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
               Adicionar Campeonato
@@ -850,6 +851,7 @@ if(location.search){
                 <option value="rooms-desc">Mais salas</option>
               </select>
             </div>
+            <button onclick="tabStart(true)" class="rounded-xl border border-gold-500/50 bg-obsidian-950 px-4 py-2 text-xs font-semibold text-gold-200 hover:bg-obsidian-800">Importar do Tabbycat</button>
             <button onclick="openAdjudicationModal()" class="scouter-btn-primary flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
               Adicionar Campeonato
@@ -1257,6 +1259,26 @@ if(location.search){
   </div>
 
   <!-- ==================== MODAL: CAMPEONATO ==================== -->
+<style>
+#tab-dialog{color:#eee;background:#0b0e16;border:1px solid #9a753c;border-radius:18px;padding:22px;width:min(92vw,530px);margin:auto}
+#tab-dialog::backdrop{background:#000c}
+.tab-field{display:block;width:100%;padding:10px;border:1px solid #354059;border-radius:10px;background:#101521;color:#fff;font-size:13px;margin-top:5px}
+.tab-review summary{cursor:pointer;padding:10px 0;color:#ebd197;font-weight:600}
+.tab-review details{border-top:1px solid #354059}
+.tab-review input[type=checkbox]{accent-color:#b81d2b}
+.tab-review label{display:block;margin:6px 0}
+</style>
+<dialog id="tab-dialog">
+<form id="tab-search" class="space-y-4 text-xs text-zinc-300">
+<div class="flex justify-between items-center"><h3 class="text-lg font-bold text-gold-200">Importar do Tabbycat</h3><button type="button" onclick="this.closest('dialog').close()" aria-label="Fechar importação" class="text-xl px-2">×</button></div>
+<p id="tab-kind"></p>
+<label class="block">Link público do torneio no CalicoTab<input class="tab-field" id="tab-url" type="url" required placeholder="https://torneio.calicotab.com/torneio/"></label>
+<div id="tab-choice" hidden><strong class="text-gold-300" id="tab-title"></strong>
+<label class="block mt-3">Buscar por nome ou equipe<input id="tab-name" class="tab-field" type="search" placeholder="Nome usado no campeonato"></label>
+<label class="block mt-3">Confirmar participante<select id="tab-person" class="tab-field"></select></label></div>
+<p id="tab-status" role="status" class="text-gold-300"></p>
+<button class="scouter-btn-primary w-full p-3 rounded-xl text-white font-bold disabled:opacity-50" id="tab-go">Buscar participantes</button>
+</form></dialog>
   <div id="modal-tournament" class="no-print fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-md">
     <div class="scouter-card max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl shadow-2xl">
       <div class="sticky top-0 z-10 flex items-center justify-between border-b border-gold-500/20 bg-obsidian-900/95 px-6 py-4 backdrop-blur">
@@ -1310,6 +1332,7 @@ if(location.search){
               <option value="Final">Final (Vice / Finalista)</option>
               <option value="Campeão">Campeão (Título)</option></template><div class="space-y-3" id="category-fields"></div>
 
+        <section class="tab-review space-y-3 text-xs text-zinc-300" id="t-review"></section>
         <div class="flex items-center justify-end gap-3 border-t border-gold-500/15 pt-4">
           <button type="button" onclick="closeModal('modal-tournament')" class="rounded-xl border border-obsidian-700 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:border-gold-500/40 hover:text-white">Cancelar</button>
           <button type="submit" class="scouter-btn-primary rounded-xl px-5 py-2.5 text-xs font-bold text-white">Salvar Campeonato</button>
@@ -1588,6 +1611,7 @@ if(location.search){
           </div>
         </div>
 
+        <section class="tab-review space-y-3 text-xs text-zinc-300" id="adj-review"></section>
         <div class="flex items-center justify-end gap-3 border-t border-gold-500/15 pt-4">
           <button type="button" onclick="closeModal('modal-adjudication')" class="rounded-xl border border-obsidian-700 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:border-gold-500/40 hover:text-white">Cancelar</button>
           <button type="submit" class="scouter-btn-primary rounded-xl px-5 py-2.5 text-xs font-bold text-white">Salvar Campeonato</button>
@@ -2185,7 +2209,7 @@ function displayFilters(){
       if (/^(ecp\b|thp\b|esta casa prefere|this house prefers)/.test(raw)) return 'Prefere';
       if (/^(ec,\s*como|esta casa,\s*como|th,\s*as\b|this house,\s*as\b|como\s+)/.test(raw)) return 'Ator';
       if (/^(ths\b|tho\b|esta casa apoia|esta casa se op[oõ]e|this house supports|this house opposes)/.test(raw)) return 'Apoia/Opõe';
-      if (/^(eca\b|thbt\b|esta casa acredita|esta casa considera|this house believes)/.test(raw)) return 'Análise';
+      if (/^(ecaq?\b|thbt\b|esta casa acredita|esta casa considera|this house believes)/.test(raw)) return 'Análise';
       if (/^(ecf\b|thw\b|esta casa (faria|proibiria|obrigaria|criaria|implementaria|legalizaria|eliminaria|substituiria|tributaria|aboliria|exigiria|permitiria)|this house would)/.test(raw)) return 'Política';
       if (/\blamenta\b|\bregrets\b/.test(raw)) return 'Lamenta';
       if (/\bprefere\b|\bprefers\b/.test(raw)) return 'Prefere';
@@ -2270,6 +2294,7 @@ base.societyTrainingMeta=raw.societyTrainingMeta||{};
         circuit:categories(t.circuit).length?t.circuit:null, results:Object.fromEntries(resultsOf(t).map(({name,...r})=>[name,r])),
 
         rounds: Array.isArray(t.rounds) ? t.rounds.map((r) => ({
+          tabRound:r.tabRound,
           id: r.id || generateId('r'),
           phase: r.phase === 'outround' ? 'outround' : 'inround',
           label: r.label || 'Rodada',
@@ -2278,7 +2303,7 @@ base.societyTrainingMeta=raw.societyTrainingMeta||{};
           outroundStage: r.outroundStage || null, category:r.phase==='outround'?r.category:null,
           outroundResult: r.outroundResult || null,
           bench: BENCH_ROLES[r.bench] ? r.bench : '1G',
-          role: normalizeRole(r.role || 'PM'),
+          role: r.role==='Não informada'?'Não informada':normalizeRole(r.role || 'PM'),
           ironPerson: Boolean(r.ironPerson),
           motion: r.motion || '',
           infoslide: r.infoslide || '',
@@ -2316,7 +2341,8 @@ a={...a,panelSummary:a.panelSummary||a.prelimPanel,elimPanelRounds:a.elimPanelRo
             panelRole: ADJ_PANEL_ROLES.includes((e.panelRole||e.role)) ? (e.panelRole||e.role) : 'Wing',
           })) : [],
           rounds: Array.isArray(a.rounds) ? a.rounds.map((r) => ({
-            id: r.id || generateId('ar'),
+            tabRound:r.tabRound,
+          id: r.id || generateId('ar'),
             label: r.label || 'Rodada',
             panelRole: ADJ_PANEL_ROLES.includes(r.panelRole) ? r.panelRole : 'Wing',
             motion: r.motion || '',
@@ -2683,6 +2709,7 @@ try{const {error}=await scouterSupabase.auth.signOut({scope:'local'});if(error)t
     }
 
     function showAuthScreen() {
+      elBy('tab-dialog')?.close();tabRequest=null;tabReview=null;
       mediaStop();
       activeAccountId = null;
       const auth = document.getElementById('auth-screen');
@@ -4010,6 +4037,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
               <div class="flex flex-wrap items-center gap-2">
                 ${t.tabbyUrl ? `<a href="${escapeHtml(normalizeUrl(t.tabbyUrl))}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-obsidian-700 bg-obsidian-950 px-2.5 py-1.5 text-[11px] font-semibold text-gold-300 hover:border-gold-500/50">Tabbycat</a>` : ''}
                 <button type="button" onclick="openRoundModal('${t.id}')" class="rounded-lg border border-gold-500/40 bg-obsidian-950 px-3 py-1.5 text-xs font-semibold text-gold-200 hover:bg-obsidian-850">+ Rodada</button>
+                      <button type="button" onclick="tabStart(false,'${t.id}')" class="rounded-lg border border-gold-500/40 px-2 py-1 text-xs text-gold-200">Atualizar pelo Tabbycat</button>
                 <button type="button" onclick="openTournamentModal('${t.id}')" class="rounded-lg border border-obsidian-700 bg-obsidian-950 px-2.5 py-1.5 text-xs text-zinc-300 hover:text-white">Editar</button>
                 <button type="button" onclick="confirmDeleteTournament('${t.id}')" class="rounded-lg border border-rubro-800/70 bg-rubro-950/40 px-2.5 py-1.5 text-xs text-rubro-300 hover:bg-rubro-800 hover:text-white">Excluir</button>
               </div>
@@ -4061,7 +4089,187 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       renderTournamentsView();
     }
 
+
+    // Importação pública. A consulta só prepara o formulário. Salvar confirma as alterações.
+    let tabRequest, tabReview;
+    const tabFold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+    function tabRoot(raw){
+      try{
+        const u=new URL(raw.trim()), slug=u.pathname.split('/')[1];
+        if(u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&/^[a-z0-9-]+\.calicotab\.com$/.test(u.hostname)&&/^[\w-]{1,100}$/.test(slug))return u.origin+'/'+slug+'/';
+      }catch{}
+      return '';
+    }
+    function tabStart(adj,id){
+      if(!activeAccountId||adminMode||inspectionUser)return;
+      const list=adj?appState.adjudications:appState.tournaments;
+      const existing=list.find(t=>t.id===id);
+      const d=elBy('tab-dialog'),url=elBy('tab-url'),go=elBy('tab-go'),choice=elBy('tab-choice'),person=elBy('tab-person'),status=elBy('tab-status'),search=elBy('tab-name');
+      elBy('tab-kind').textContent=adj?'Adjudicação':'Debate';
+      url.value=existing?.tabbyUrl||'';
+      const start=()=>{
+        tabRequest={account:activeAccountId,existing,adj,list};
+        choice.hidden=true;person.required=false;status.textContent='';go.disabled=false;go.textContent='Buscar participantes';
+      };
+      start();
+      url.oninput=start;
+      d.onclose=()=>{tabRequest=null};
+      elBy('tab-search').onsubmit=async e=>{
+        e.preventDefault();
+        const task=tabRequest,root=tabRoot(url.value);
+        if(!root){status.textContent='Use um link público HTTPS do CalicoTab com o nome ou código do torneio.';return}
+        if(existing&&tabRoot(existing.tabbyUrl)&&tabRoot(existing.tabbyUrl)!==root){status.textContent='O link pertence a outro campeonato.';return}
+        const matches=list.filter(t=>tabRoot(t.tabbyUrl)===root);
+        if(matches.length>1||matches.some(t=>t!==existing)&&existing){status.textContent='Mais de um registro para este link. Confira os cadastros.';return}
+        const old=existing||matches[0];
+        const q={url:root,mode:adj?'adj':'deb'};
+        if(task.choices){
+          const who=task.choices.find(p=>String(p.i)===person.value);
+          if(!who)return;
+          Object.assign(q,{pick:String(who.i),name:who.name,team:who.team});
+        }
+        status.textContent=task.choices?'Consultando rodadas e moções…':'Buscando participantes…';go.disabled=true;
+        try{
+          const res=await fetch('/api/tabby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(60000)});
+          const data=await res.json();
+          if(task!==tabRequest||!d.open||task.account!==activeAccountId)return;
+          if(!res.ok)throw Error();
+          if(data.choices){
+            task.choices=data.choices;
+            elBy('tab-title').textContent=data.title;
+            choice.hidden=false;person.required=true;
+            const refresh=()=>{
+              const words=tabFold(search.value).split(/\s+/);
+              const found=task.choices.filter(p=>words.every(s=>tabFold(p.name+' '+p.team).includes(s)));
+              person.replaceChildren(new Option('Selecione o participante',''),...found.map(p=>new Option(p.name+' · '+p.team,String(p.i))));
+              if(found.length===1)person.value=String(found[0].i);
+              status.textContent=(old?'Atualizar cadastro existente. ':'')+(found.length?'Confira o nome e a equipe antes de continuar.':'Nenhuma correspondência. Busque pelo sobrenome ou pela equipe.');
+            };
+            search.value=appState.profile.name||'';
+            if(!task.choices.some(p=>tabFold(p.name)===tabFold(search.value)))search.value=search.value.trim().split(/\s+/).pop();
+            search.oninput=refresh;refresh();go.textContent='Revisar resultados';return;
+          }
+          const target=old||list.find(t=>tabFold(t.name)===tabFold(data.title));
+          if(target&&!old&&!confirm('Já existe um campeonato com este nome. Revisar como atualização de '+target.name+' ('+formatDateBR(target.date)+')?')){status.textContent='Importação interrompida para evitar duplicação.';return}
+          if(target&&tabRoot(target.tabbyUrl)&&tabRoot(target.tabbyUrl)!==root){status.textContent='Mesmo nome com outro link. Confira o cadastro antes de importar.';return}
+          tabFill(data,adj,target);d.close();
+        }catch{if(task===tabRequest)status.textContent='Não foi possível consultar as tabelas públicas. Confira o link, a modalidade ou tente novamente.'}
+        finally{if(task===tabRequest)go.disabled=false}
+      };
+      d.showModal();
+    }
+    function tabReset(adj){
+      tabReview=null;
+      const pre=adj?'adj':'t';
+      elBy(pre+'-review').replaceChildren();
+      elBy(pre+'-tabby').readOnly=false;
+    }
+    function tabFill(data,adj,old){
+      if(adj)openAdjudicationModal(old?.id);else openTournamentModal(old?.id);
+      const pre=adj?'adj':'t', field=k=>elBy(pre+'-'+k);
+      const box=field('review');
+      field('tabby').value=data.root;field('tabby').readOnly=true;
+      const state=tabReview={old,data,adj,account:activeAccountId,items:[]};
+      const rank=k=>STAGE_RANK[k]||0;
+      function populate(){
+        field('name').value=old?.name||data.title;
+        field('date').value=old?.date||'';
+        field('rooms').value=data.rooms||old?.rooms||'';
+        if(adj){
+          field('role').value=data.role||old?.role||'';
+          for(const [key,id] of [['Chair','chair'],['Wing','wing'],['Trainee','trainee'],['Não julguei','nj']])field('prelim-'+id).value=data.panelSummary[key];
+          uiState.adjModalElimRounds=data.elimPanelRounds.map(r=>({...r}));
+          field('highest').value=data.elimPanelRounds.map(r=>r.stage).sort((a,b)=>rank(b)-rank(a))[0]||(data.rounds.length?'Classificatórias':'');
+          handleAdjRoleChange();handleAdjHighestChange();
+        }else{
+          field('partner').value=data.partner||old?.partner||'';
+          field('circuit').value=data.circuit;
+          const results={};
+          for(const [key,r] of Object.entries(data.results)){
+            results[key]={highestRound:r.highestRound||(data.rounds.length?'Classificatórias':''),topSpeakerPos:r.rank<=10?r.rank:null};
+          }
+          renderCategoryForm({results});
+          for(const key of categories(data.circuit))if(results[key]&&!data.results[key].rank)elBy('speaker-'+key).value='';
+        }
+      }
+      if(!old)populate();
+      const msg=(value,cls='text-zinc-300')=>{const p=document.createElement('p');p.className=cls;p.textContent=value;box.append(p)};
+      msg(data.person.name+' · '+data.person.team+' · '+data.rounds.length+' rodadas localizadas','text-gold-200 font-bold');
+      if(data.sizes.length>1)msg('Salas por tabela publicada: '+data.sizes.join(', ')+'. Confirme o total do torneio.');
+      if(!adj)msg(Object.entries(data.results).map(([k,r])=>k+' · '+(r.highestRound||'sem eliminatória identificada')+' · '+(r.rank?r.rank+'º individual':'posição pendente')).join(' / '));
+      else msg((data.role||'Função a confirmar')+' · '+data.panelSummary.Chair+' Chair · '+data.panelSummary.Wing+' Wing · '+data.panelSummary.Trainee+' Trainee · '+data.elimPanelRounds.length+' eliminatórias');
+      for(const m of data.warnings)msg(m,'text-gold-300');
+      if(old){
+        msg('Dados atuais preservados. Marque apenas as rodadas que deseja substituir. Os áudios vinculados serão mantidos.');
+        const btn=document.createElement('button');btn.type='button';btn.className='text-gold-200 underline';btn.textContent='Preencher também os campos do campeonato com os dados publicados';
+        btn.onclick=()=>{populate();btn.disabled=true;btn.textContent='Revise os campos acima antes de salvar'};box.append(btn);
+      }
+      const labelKey=s=>tabFold(s).replace(/^(?:round|rodada|r)\s*(?=\d)/,'');
+      const used=new Set();
+      for(const r of data.rounds){
+        const prev=old?.rounds.find(x=>x.tabRound===r.source)||old?.rounds.find(x=>!x.tabRound&&!used.has(x)&&
+          (labelKey(x.label)===labelKey(r.label)||r.motion&&tabFold(x.motion)===tabFold(r.motion)||r.outroundStage&&r.outroundStage===x.outroundStage));
+        if(prev)used.add(prev);
+        const item=document.createElement('div');
+        const head=document.createElement('label'),include=document.createElement('input');include.type='checkbox';include.checked=!prev&&!!r.motion;
+        head.append(include,' '+(prev?'Substituir ':'Incluir ')+r.label+' · '+(adj?r.panelRole:r.bench+' · '+(r.outroundResult||r.placement+'º · '+r.speaks+' spk')));
+        const details=document.createElement('details'),sum=document.createElement('summary');
+        sum.textContent=adj?'Moção e infoslide':'Posição, resultado e moção · '+(r.role||'fala não informada');
+        details.append(sum);item.append(head,details);box.append(item);
+        const input=(label,val,opts)=>{
+          const l=document.createElement('label'),el=document.createElement(opts?'select':'textarea');
+          if(opts)for(const v of opts)el.add(new Option(v,v));
+          el.className='tab-field';el.value=val||'';l.append(label,el);details.append(l);return el
+        };
+        let role,bench,placement,speaks,iron;
+        if(!adj){
+          bench=input('Bancada',r.bench,Object.keys(BENCH_ROLES));
+          role=input('Posição de fala',null,[]);
+          bench.onchange=()=>role.replaceChildren(...['Não informada',...BENCH_ROLES[bench.value].map(x=>x.code)].map(v=>new Option(v,v)));
+          bench.onchange();if(r.role)role.value=r.role;
+          if(r.phase==='inround'){
+            placement=input('Colocação',r.placement,[1,2,3,4]);
+            speaks=input('Speaker points',r.speaks,Array.from({length:51},(_,i)=>i+50));
+          }
+          iron=document.createElement('input');iron.type='checkbox';iron.checked=!!r.ironPerson;
+          const label=document.createElement('label');label.append(iron,' Iron Person');details.append(label);
+        }
+        const motion=input('Moção',r.motion),info=input('Infoslide',r.infoslide);
+        state.items.push({r,prev,include,role,bench,placement,speaks,iron,motion,info,details});
+      }
+      const confirmLabel=document.createElement('label'),ok=document.createElement('input');
+      ok.required=true;ok.type='checkbox';confirmLabel.append(ok,' Revisei os dados do participante, as conquistas e as rodadas selecionadas.');box.append(confirmLabel);
+      elBy('modal-'+(adj?'adjudication':'tournament')).firstElementChild.scrollTop=0;
+    }
+    function tabMerge(adj,id,url,meta){
+      const root=tabRoot(url),list=adj?appState.adjudications:appState.tournaments;
+      if(root&&list.some(t=>t.id!==id&&tabRoot(t.tabbyUrl)===root))return showToast('Este link já está cadastrado. Use Atualizar pelo Tabbycat.','error'),false;
+      const st=tabReview;
+      if(!st)return true;
+      if(st.account!==activeAccountId||st.adj!==adj||st.data.root!==root||(st.old?.id||'')!==id)return false;
+      const rounds=(st.old?.rounds||[]).slice();
+      for(const x of st.items){
+        if(!x.include.checked)continue;
+        const r=x.r,motion=x.motion.value.trim(),infoslide=x.info.value.trim();
+        if(!motion){x.details.open=true;x.motion.focus();showToast('Preencha a moção ou desmarque a rodada.','error');return false}
+        const row={...x.prev,id:x.prev?.id||generateId(adj?'ar':'r'),tabRound:r.source,label:r.label,motion,infoslide,
+          motionType:detectMotionType(motion),tags:detectMotionTags(motion,infoslide)};
+        if(adj)row.panelRole=r.panelRole;
+        else{
+          if(r.category&&(breakCategory(meta)!==r.category||STAGE_RANK[meta.results[r.category].highestRound]<STAGE_RANK[r.outroundStage]||
+             r.outroundStage==='Final'&&((r.outroundResult==='Campeão')!==(meta.results[r.category].highestRound==='Campeão')))){
+            showToast('Confira a fase e o break de '+r.category+' ou desmarque a eliminatória.','error');return false;
+          }
+          Object.assign(row,{phase:r.phase,bench:x.bench.value,role:x.role.value||'Não informada',ironPerson:x.iron.checked,
+            placement:Number(x.placement?.value)||null,speaks:Number(x.speaks?.value)||null,
+            outroundStage:r.outroundStage||null,outroundResult:r.outroundResult||null,category:r.category||null});
+        }
+        if(x.prev)rounds[rounds.indexOf(x.prev)]=row;else rounds.push(row);
+      }
+      meta.rounds=rounds;return true;
+    }
     function openTournamentModal(editId = null) {
+      tabReset(false);
       document.getElementById('form-tournament').reset();
       document.getElementById('t-id').value = '';
       if (editId) {
@@ -4103,10 +4311,11 @@ if(!elBy('t-name').value.trim()||!elBy('t-partner').value.trim())return showToas
 const breaks=Object.keys(results).filter(name=>isElimStage(results[name].highestRound));
 if(breaks.length>1)return showToast('Escolha apenas uma categoria para as eliminatórias.','error');
 const current=appState.tournaments.find(t=>t.id===id);
-if(current?.rounds?.some(r=>r.phase==='outround'&&r.category!==breaks[0])){
+const transferBreak=current?.rounds?.some(r=>r.phase==='outround'&&r.category!==breaks[0]);
+if(transferBreak){
  if(!breaks.length)return showToast('Há eliminatórias cadastradas. Corrija essas rodadas antes de remover o break.','error');
  if(!confirm('Transferir as eliminatórias já cadastradas para '+breaks[0]+'?'))return;
- for(const r of current.rounds)if(r.phase==='outround')r.category=breaks[0]
+
 }
 
 
@@ -4120,12 +4329,14 @@ circuit,results,
 
       };
 
+      if(!tabMerge(false,id,payload.tabbyUrl,payload))return;
+      if(transferBreak)for(const r of payload.rounds||current.rounds)if(r.phase==='outround')r.category=breaks[0];
       if (id) {
         const idx = appState.tournaments.findIndex((t) => t.id === id);
         if (idx >= 0) appState.tournaments[idx] = { ...appState.tournaments[idx], ...payload };
         showToast('Campeonato atualizado.', 'success');
       } else {
-        const newT = { id: generateId('t'), ...payload, rounds: [] };
+        const newT = { id: generateId('t'), rounds: [], ...payload };
         appState.tournaments.unshift(newT);
         uiState.expandedTournaments[newT.id] = true;
         showToast('Campeonato adicionado.', 'success');
@@ -4177,6 +4388,7 @@ circuit,results,
       const sel = document.getElementById('r-role');
       const list = BENCH_ROLES[bench] || BENCH_ROLES['1G'];
       sel.innerHTML = list.map((r) => `<option value="${r.code}">${r.name}</option>`).join('');
+      if(selectedRole==='Não informada'){sel.add(new Option(selectedRole,selectedRole));sel.value=selectedRole}
       if (selectedRole && list.some((r) => r.code === selectedRole)) sel.value = selectedRole;
     }
 
@@ -4319,7 +4531,7 @@ tSel.onchange=()=>roundCategories();roundCategories(rObj?.category);
       t.rounds = t.rounds || [];
       if (rId) {
         const idx = t.rounds.findIndex((x) => x.id === rId);
-        if (idx >= 0) t.rounds[idx] = payload;
+        if (idx >= 0) t.rounds[idx] = {...t.rounds[idx],...payload};
 else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId);t.rounds.push(payload)}
         showToast('Rodada atualizada.', 'success');
       } else {
@@ -4393,6 +4605,7 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
               <div class="flex flex-wrap items-center gap-2">
                 ${a.tabbyUrl ? `<a href="${escapeHtml(normalizeUrl(a.tabbyUrl))}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-obsidian-700 bg-obsidian-950 px-2.5 py-1.5 text-[11px] font-semibold text-gold-300">Tabbycat</a>` : ''}
                 <button type="button" onclick="openAdjRoundModal('${a.id}')" class="rounded-lg border border-gold-500/40 bg-obsidian-950 px-3 py-1.5 text-xs font-semibold text-gold-200 hover:bg-obsidian-850">+ Moção/Rodada</button>
+                      <button type="button" onclick="tabStart(true,'${a.id}')" class="rounded-lg border border-gold-500/40 px-2 py-1 text-xs text-gold-200">Atualizar pelo Tabbycat</button>
                 <button type="button" onclick="openAdjudicationModal('${a.id}')" class="rounded-lg border border-obsidian-700 bg-obsidian-950 px-2.5 py-1.5 text-xs text-zinc-300 hover:text-white">Editar</button>
                 <button type="button" onclick="confirmDeleteAdjudication('${a.id}')" class="rounded-lg border border-rubro-800/70 bg-rubro-950/40 px-2.5 py-1.5 text-xs text-rubro-300 hover:bg-rubro-800 hover:text-white">Excluir</button>
               </div>
@@ -4488,6 +4701,7 @@ function handleAdjBreakToggle(){}
     }
 
     function openAdjudicationModal(editId = null) {
+      tabReset(true);
       document.getElementById('form-adjudication').reset();
       document.getElementById('adj-id').value = '';
 elBy('adj-award-break').dataset.auto='';
@@ -4558,12 +4772,13 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
         elimPanelRounds: isElimStage(highestRound) ? uiState.adjModalElimRounds.slice() : [],
       };
 
+      if(!tabMerge(true,id,payload.tabbyUrl,payload))return;
       if (id) {
         const idx = appState.adjudications.findIndex((x) => x.id === id);
         if (idx >= 0) appState.adjudications[idx] = { ...appState.adjudications[idx], ...payload };
         showToast('Campeonato de adjudicação atualizado.', 'success');
       } else {
-        const item = { id: generateId('adj'), ...payload, rounds: [] };
+        const item = { id: generateId('adj'), rounds: [], ...payload };
         appState.adjudications.unshift(item);
         uiState.expandedAdjudications[item.id] = true;
         showToast('Campeonato de adjudicação salvo.', 'success');
@@ -4667,7 +4882,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
       adj.rounds = adj.rounds || [];
       if (rId) {
         const idx = adj.rounds.findIndex((x) => x.id === rId);
-        if (idx >= 0) adj.rounds[idx] = payload;
+        if (idx >= 0) adj.rounds[idx] = {...adj.rounds[idx],...payload};
 else {for(const c of appState.adjudications)c.rounds=c.rounds.filter(r=>r.id!==rId);adj.rounds.push(payload)}
       } else {
         adj.rounds.push(payload);
