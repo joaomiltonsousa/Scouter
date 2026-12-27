@@ -215,7 +215,7 @@ if(location.search){
 <div id="file-area" style="height:76vh;overflow:auto;background:#06080d"></div></dialog>
 <section id="privacy" hidden class="scouter-card max-w-2xl mx-auto my-10 rounded-2xl p-7 space-y-4 text-sm leading-relaxed">
 <h1 class="text-2xl text-gold-200">Scouter · Privacidade</h1>
-<p>O Scouter organiza o histórico de debates, adjudicações e treinamentos. Nome, sociedade e pontuação aparecem no Ranking. Administradores podem consultar o desempenho e as moções de membros da sociedade. O perfil de desempenho compartilhado não deve conter informações confidenciais.</p>
+<p>Se sua sociedade tiver administradores, eles serão membros dela e poderão consultar seu nome, desempenho, conquistas e moções. O Super Admin pode consultar esses dados em todas as sociedades. Seus áudios, PDFs e fichamentos permanecem privados. Somente o Super Admin tem acesso à classificação geral do circuito brasileiro na categoria Open.</p>
 <h2 class="text-lg text-gold-200">Google Drive opcional</h2>
 <p>Ao conectar, o Scouter envia seus discursos, PDFs pessoais e fichamentos à pasta Scouter na sua conta Google. O acesso drive.file permite trabalhar com arquivos criados pelo app ou que você disponibilizar a ele. A sincronização usa o identificador da conta Google e seu e-mail para reconhecer a conexão. Não usamos dados do Google para publicidade nem os vendemos.</p>
 <p>O Supabase mantém o cadastro, o desempenho, as referências privadas dos arquivos, o progresso, os comentários e a autorização de renovação protegida no servidor. O acesso aos arquivos não é concedido aos administradores de sociedades. Seu navegador mantém dados locais, inclusive arquivos pendentes. Use um perfil de navegador privado em computadores compartilhados.</p>
@@ -337,6 +337,7 @@ if(location.search){
             <input id="reg-password-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
           </div>
         </div>
+<p class="rounded-xl border border-gold-500/30 bg-obsidian-950 p-3 text-xs leading-relaxed text-zinc-300"><strong class="text-gold-200">Quem pode ver seus dados?</strong><br>Se sua sociedade tiver administradores, eles serão membros dela e poderão consultar seu nome, desempenho, conquistas e moções. O Super Admin pode consultar esses dados em todas as sociedades. Seus áudios, PDFs e fichamentos permanecem privados.</p>
         <button type="submit" class="scouter-btn-primary mt-1 w-full rounded-xl px-4 py-2.5 text-sm font-bold tracking-wide text-white">
           Criar Conta e Entrar
         </button>
@@ -406,15 +407,15 @@ if(location.search){
       <nav class="flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
 <button hidden id="modeBtn" class="scouter-btn-primary w-full rounded-xl p-3 text-sm" onclick="toggleAdmin()">Painel Admin</button>
 <div hidden id="adminNav" class="controls"><select aria-label="Sociedade" id="adminSoc" onchange="adminTab('members')"></select>
-<button onclick="adminTab('members')">Scouter · Membros</button><button onclick="adminTab('motions')">Banco de Moções</button><button onclick="adminTab('ranking')">Ranking</button><button onclick="adminTab('training')">Treinamento</button></div>
+<button onclick="adminTab('members')">Scouter · Membros</button><button onclick="adminTab('motions')">Banco de Moções</button><button hidden id="rank-admin" onclick="adminTab('ranking')">Ranking</button><button onclick="adminTab('training')">Treinamento</button></div>
         <button data-nav="dashboard" onclick="switchView('dashboard')" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/></svg>
           Scouter
         </button>
-        <button data-nav="ranking" onclick="switchView('ranking')" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 17v4m-8-8v8m4-12v12M5 21h14"/></svg>
-          Ranking
-        </button>
+
+
+
+
         <button data-nav="tournaments" onclick="switchView('tournaments')" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0110 0v1a3 3 0 01-3 3h-4a3 3 0 01-3-3v-1zm10-4h2a2 2 0 012 2v1a3 3 0 01-3 3h-1M7 8H5a2 2 0 00-2 2v1a3 3 0 003 3h1"/></svg>
           Debate
@@ -590,6 +591,12 @@ if(location.search){
 
           <!-- PAINEL DE DEBATEDOR -->
           <div id="scouter-debater-panel" class="space-y-6">
+<section class="scouter-card rounded-2xl p-4">
+ <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="text-sm uppercase font-bold text-gold-200">Conquistas por categoria</h3>
+ <label class="text-xs text-zinc-400">Detalhar <select id="category-filter" onchange="renderDashboard()" class="rounded-xl bg-obsidian-950 border border-gold-500/30 text-gold-200 p-2"></select></label></div>
+ <div id="category-table" class="overflow-x-auto"><table class="mt-3 w-full text-left text-xs"><thead class="text-gold-300"><tr><th class="p-3">Circuito · Categoria</th><th class="p-3">Torneios</th><th class="p-3">Breaks</th><th class="p-3">Finais</th><th class="p-3">Títulos</th><th class="p-3">Top 10 Speaker</th><th class="p-3">Melhor posição</th></tr></thead><tbody id="category-body"></tbody></table></div>
+ <p class="text-xs text-zinc-400 mt-2" id="category-note"></p>
+</section>
           <!-- KPI Grid Principal -->
           <div id="kpi-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
 
@@ -758,7 +765,7 @@ if(location.search){
         <!-- ==================== VIEW 1.5: RANKING ==================== -->
         <div id="view-ranking" class="hidden space-y-5">
 
-          <div id="ranking-content-panel" class="space-y-5">
+          <div id="ranking-content-panel" class="space-y-5"><p class="text-sm text-gold-200">Brasil · Open — acesso exclusivo do Super Admin. A pontuação considera apenas resultados Open de torneios do circuito brasileiro a partir de 2027.</p>
             <!-- Resumo da Posição do Usuário -->
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div class="scouter-card rounded-2xl p-5">
@@ -1298,25 +1305,36 @@ if(location.search){
           </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Rodada Mais Avançada *</label>
-            <select id="t-highest" required class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none">
-              <option value="Classificatórias">Classificatórias</option>
+<label class="block text-sm text-gold-200">Circuito *
+<select id="t-circuit" required onchange="renderCategoryForm()" class="block w-full rounded-xl p-3 mt-1 bg-obsidian-850 border border-obsidian-700 text-white">
+<option value="">Selecione o circuito</option><option value="BR">Brasil</option><option value="EN">Inglês</option></select></label>
+<p class="text-xs text-zinc-400">Registre o resultado Open e marque as categorias protegidas em que participou. Você pode receber Top Speaker em mais de uma categoria. Para prêmio individual sem break, escolha Classificatórias.</p>
+<template id="stage-options">              <option value="Classificatórias">Classificatórias</option>
               <option value="Pré-Oitavas">Pré-Oitavas (PDO)</option>
               <option value="Oitavas">Oitavas de Final</option>
               <option value="Quartas">Quartas de Final</option>
               <option value="Pré-Semi">Pré-Semifinal</option>
               <option value="Semi">Semifinal</option>
               <option value="Final">Final (Vice / Finalista)</option>
-              <option value="Campeão">Campeão (Título)</option>
-            </select>
-          </div>
-          <div>
-            <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Posição no Top Speaker (1 a 10 — opcional)</label>
-            <input id="t-top-speaker" type="number" min="1" max="10" step="1" placeholder="Ex.: 1 (em branco = fora)" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
-          </div>
-        </div>
+              <option value="Campeão">Campeão (Título)</option></template><div class="space-y-3" id="category-fields"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         <div class="flex items-center justify-end gap-3 border-t border-gold-500/15 pt-4">
           <button type="button" onclick="closeModal('modal-tournament')" class="rounded-xl border border-obsidian-700 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:border-gold-500/40 hover:text-white">Cancelar</button>
@@ -1377,7 +1395,7 @@ if(location.search){
         </div>
 
         <!-- Campos de Eliminatória -->
-        <div id="outround-fields" class="hidden grid-cols-1 gap-4 sm:grid-cols-2">
+        <div id="outround-fields" class="hidden grid-cols-1 gap-4 sm:grid-cols-2"><label class="sm:col-span-2 text-xs text-gold-200">Categoria da eliminatória *<select id="round-category" class="mt-1 w-full p-3 bg-obsidian-850 rounded-xl"></select></label>
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Fase Eliminatória *</label>
             <select id="r-outround-stage" onchange="updateOutroundResultOptions()" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none">
@@ -2058,6 +2076,74 @@ personalMotions: [],
       return Math.sqrt(variance);
     }
 
+const circuits={BR:['Open','Novice'],EN:['Open','ESL','EFL']};
+function categories(c){return Object.hasOwn(circuits,c)?circuits[c]:[]}
+function categoryLabel(c,name){return (c==='BR'?'Brasil':'Inglês')+' · '+name}
+function resultsOf(t){
+ return categories(t.circuit).flatMap(name=>{
+   const x=t.results?.[name];
+   if(!x||!Object.hasOwn(STAGE_RANK,x.highestRound))return [];
+   const pos=Number(x.topSpeakerPos);
+   return [{name,highestRound:x.highestRound,topSpeakerPos:Number.isInteger(pos)&&pos>=1&&pos<=10?pos:null}]
+ })
+}
+function resultText(t,x){
+ return categoryLabel(t.circuit,x.name)+' · '+x.highestRound+(x.topSpeakerPos?' · '+x.topSpeakerPos+'º Top Speaker':'')
+}
+function renderCategoryForm(t={}){
+ const box=elBy('category-fields'),c=elBy('t-circuit').value;
+ box.replaceChildren();
+ for(const name of categories(c)){
+   const result=t.results?.[name],open=name==='Open';
+   const group=document.createElement('div');
+   group.className='rounded-xl border border-gold-500/25 bg-obsidian-950/60 p-3';
+   group.innerHTML=(open?'<strong class="text-gold-200">Open · categoria aberta</strong>':
+     '<label class="text-gold-200 cursor-pointer"><input type="checkbox" class="accent-rubro-600" id="include-'+name+'"> Participei da categoria '+name+'</label>')+
+     '<fieldset class="grid gap-3 sm:grid-cols-2 mt-2 text-xs text-zinc-300"><label>Fase mais avançada da dupla *<select required aria-label="Fase '+name+'" id="stage-'+name+'" class="mt-1 block w-full rounded-lg bg-obsidian-800 p-2"><option value="">Selecione a fase</option>'+elBy('stage-options').innerHTML+'</select></label>'+
+     '<label>Top Speaker individual (opcional)<input aria-label="Top Speaker '+name+'" type="number" step="1" min="1" max="10" placeholder="1 a 10" id="speaker-'+name+'" class="mt-1 block w-full rounded-lg bg-obsidian-800 p-2"></label></fieldset>';
+   box.append(group);
+   if(!open){
+     const check=elBy('include-'+name),fields=group.querySelector('fieldset');
+     check.checked=!!result;
+     check.onchange=()=>{fields.hidden=fields.disabled=!check.checked};
+     check.onchange()
+   }
+   elBy('stage-'+name).value=result?.highestRound||'';
+   elBy('speaker-'+name).value=result?.topSpeakerPos||''
+ }
+}
+function roundCategories(selected){
+ const t=appState.tournaments.find(t=>t.id===elBy('r-tournament-id').value);
+ const sel=elBy('round-category'),items=t?resultsOf(t):[];
+ sel.replaceChildren(new Option('Selecione a categoria',''),...items.map(x=>new Option(categoryLabel(t.circuit,x.name),x.name)));
+ sel.value=selected|| (items.length===1?items[0].name:'')
+}
+function categorySummary(tournaments,rounds){
+ const select=elBy('category-filter'),prev=select.value;
+ const groups=new Map();
+ for(const t of tournaments)for(const x of resultsOf(t)){
+   const label=categoryLabel(t.circuit,x.name);
+   if(!groups.has(label))groups.set(label,[]);
+   groups.get(label).push(x)
+ }
+ select.replaceChildren(new Option('Todas as categorias','all'),...Array.from(groups.keys()).sort().map(k=>new Option(k,k)));
+ select.value=groups.has(prev)?prev:'all';
+ const selected=select.value,all=selected==='all';
+ const body=elBy('category-body');
+ body.replaceChildren();
+ for(const [label,items] of groups){
+   const row=body.insertRow(),spk=items.map(x=>x.topSpeakerPos).filter(Boolean);
+   row.className='border-t border-obsidian-700 '+(label===selected?'bg-rubro-950/70 text-gold-200':'');
+   for(const value of [label,items.length,items.filter(x=>isElimStage(x.highestRound)).length,items.filter(x=>['Final','Campeão'].includes(x.highestRound)).length,items.filter(x=>x.highestRound==='Campeão').length,spk.length,spk.length?Math.min(...spk)+'º':'—']){
+     const cell=row.insertCell();cell.textContent=value;cell.className='p-3 whitespace-nowrap'
+   }
+ }
+ elBy('category-table').hidden=!groups.size;
+ elBy('category-note').textContent=!groups.size?'Cadastre um campeonato em Debate para acompanhar suas conquistas.':all?'Cada campeonato e cada classificatória contam uma vez. As conquistas são somadas por categoria.':'Detalhes de '+selected+'. As classificatórias são compartilhadas pelas categorias do campeonato.';
+ const cups=tournaments.map(t=>({...t,awards:resultsOf(t).filter(x=>all||categoryLabel(t.circuit,x.name)===selected)})).filter(t=>t.awards.length);
+ const ids=new Map(cups.map(t=>[t.id,t]));
+ return {tournaments:cups,rounds:rounds.filter(r=>ids.has(r.tournamentId)&&(all||r.phase!=='outround'||categoryLabel(ids.get(r.tournamentId).circuit,r.category)===selected))}
+}
     const STAGE_RANK = {
       'Classificatórias': 0,
       'Pré-Oitavas': 1,
@@ -2175,15 +2261,15 @@ base.societyTrainingMeta=raw.societyTrainingMeta||{};
         tabbyUrl: t.tabbyUrl || t.tabby || '',
         partner: t.partner || '',
         rooms: t.rooms ? Number(t.rooms) : null,
-        highestRound: t.highestRound || 'Classificatórias',
-topSpeakerPos:Number(t.topSpeakerPos ?? t.topSpeaker)||null,
+        circuit:categories(t.circuit).length?t.circuit:null, results:Object.fromEntries(resultsOf(t).map(({name,...r})=>[name,r])),
+
         rounds: Array.isArray(t.rounds) ? t.rounds.map((r) => ({
           id: r.id || generateId('r'),
           phase: r.phase === 'outround' ? 'outround' : 'inround',
           label: r.label || 'Rodada',
           placement: r.phase === 'outround' ? null : (Number(r.placement) || 1),
           speaks: r.phase === 'outround' ? null : (r.speaks != null ? Math.round(Number(r.speaks)) : null),
-          outroundStage: r.outroundStage || null,
+          outroundStage: r.outroundStage || null, category:r.phase==='outround'?r.category:null,
           outroundResult: r.outroundResult || null,
           bench: BENCH_ROLES[r.bench] ? r.bench : '1G',
           role: normalizeRole(r.role || 'PM'),
@@ -2328,7 +2414,7 @@ async function writeProfile(){
 username: accountUsername || activeAccountId,
             full_name: (appState.profile?.name || 'Debatedor').trim(),
             society: (appState.profile?.society || '').trim(),
-ranking_opted_in:true,
+ranking_opted_in:false,
 app_state: cloudState(appState),
             updated_at: new Date().toISOString(),
           }, { onConflict: 'id' });
@@ -2341,10 +2427,11 @@ showToast('Sincronização pendente. Confira a conexão.', 'error');
       }
     }
 
-    async function fetchRemoteRankingRows() {
+function canRank(){return !!activeAccountId&&adminMode&&access?.role==='super_admin'}
+    async function fetchRemoteRankingRows() {if(!canRank())return;
 const uid=activeAccountId; if(!uid || !scouterSupabase)return;
       try {
-const data=await pages(()=>scouterSupabase.from('scouter_users').select('id,username,full_name,society,app_state')); if(uid===activeAccountId){
+const data=await pages(()=>scouterSupabase.rpc('scouter_open_br')); if(uid===activeAccountId&&canRank()){
 
           cachedRemoteRankingRows = data;
           if (uiState.activeView === 'ranking') {
@@ -2418,7 +2505,7 @@ accountUsername=name;
 username:name,
             full_name: name,
             society,
-ranking_opted_in:true,
+ranking_opted_in:false,
 app_state: cloudState(initialState),
             updated_at: new Date().toISOString(),
           }, { onConflict: 'id' });
@@ -2528,7 +2615,7 @@ elBy('ranking-search').value='';elBy('ranking-society-filter').value='all';elBy(
       switchView('dashboard');
 setScouterMode('debater');
       renderAll();
-mediaStart(account.id,!!account.newAccount).catch(()=>showToast("Confira a sincronização no perfil.","info"));loadAccess(account.id); fetchRemoteRankingRows(); if(!preloadedState) scheduleSupabaseSync(true);
+mediaStart(account.id,!!account.newAccount).catch(()=>showToast("Confira a sincronização no perfil.","info"));loadAccess(account.id); if(!preloadedState) scheduleSupabaseSync(true);
 
 
     }
@@ -2744,7 +2831,7 @@ os.delete(legacy);tx.objectStore(storeName==='audios'?'audio_recordings':storeNa
       }
     }
 
-    function switchView(viewName) {
+    function switchView(viewName) {if(viewName==='ranking'&&!canRank())return;
 if(adminMode && !['admin','ranking'].includes(viewName)&&!(inspectionUser&&viewName==='dashboard'))toggleAdmin(false);
       uiState.activeView = viewName;
       const views = ['admin','dashboard', 'ranking', 'tournaments', 'adjudication', 'training', 'motions', 'timer', 'profile'];
@@ -3070,7 +3157,7 @@ elBy('adjFilters').hidden=uiState.scouterMode!=='adjudication';
         return;
       }
 
-      const { tournaments, rounds } = getFilteredData();
+const data=getFilteredData(),{tournaments,rounds}=categorySummary(data.tournaments,data.rounds);
       const inrounds = rounds.filter((r) => r.phase !== 'outround');
       const outrounds = rounds.filter((r) => r.phase === 'outround');
 
@@ -3099,10 +3186,10 @@ elBy('adjFilters').hidden=uiState.scouterMode!=='adjudication';
       const totalPts = inrounds.reduce((acc, r) => acc + (PLACEMENT_POINTS[r.placement] || 0), 0);
       const avgPts = inrounds.length ? totalPts / inrounds.length : null;
 
-      const breaksCount = tournaments.filter((t) => isElimStage(t.highestRound)).length;
-      const titlesCount = tournaments.filter((t) => t.highestRound === 'Campeão').length;
-      const topSpeakers = tournaments.filter((t) => t.topSpeakerPos && t.topSpeakerPos <= 10).length;
-      const bestTopSpk = tournaments
+const awards=tournaments.flatMap(t=>t.awards),breaksCount=awards.filter(x=>isElimStage(x.highestRound)).length;
+      const titlesCount = awards.filter((t) => t.highestRound === 'Campeão').length;
+      const topSpeakers = awards.filter((t) => t.topSpeakerPos && t.topSpeakerPos <= 10).length;
+      const bestTopSpk = awards
         .map((t) => t.topSpeakerPos)
         .filter((v) => v && v >= 1 && v <= 10)
         .sort((a, b) => a - b)[0];
@@ -3121,7 +3208,7 @@ elBy('adjFilters').hidden=uiState.scouterMode!=='adjudication';
         <div class="scouter-card rounded-2xl p-5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-gold-400/75">Campeonatos & Breaks</p>
           <p class="mt-2 font-display text-3xl font-bold text-zinc-100">${tournaments.length} <span class="text-lg font-semibold text-gold-300">/ ${breaksCount}</span></p>
-          <p class="mt-1.5 text-xs text-zinc-400">${titlesCount} ${titlesCount === 1 ? 'título' : 'títulos'}${tournaments.length ? ` • ${Math.round((breaksCount / tournaments.length) * 100)}% break` : ''}</p>
+          <p class="mt-1.5 text-xs text-zinc-400">${titlesCount} ${titlesCount === 1 ? 'título' : 'títulos'}${tournaments.length?' · '+Math.round(100*tournaments.filter(t=>t.awards.some(x=>isElimStage(x.highestRound))).length/tournaments.length)+'% dos torneios com break':''}</p>
         </div>
         <div class="scouter-card rounded-2xl p-5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-gold-400/75">Top 10 Speaker</p>
@@ -3139,8 +3226,8 @@ elBy('adjFilters').hidden=uiState.scouterMode!=='adjudication';
       badge.textContent = `${outrounds.length} ${outrounds.length === 1 ? 'rodada' : 'rodadas'}`;
 
       const wins = outrounds.filter((r) => r.outroundResult === 'Avançou' || r.outroundResult === 'Campeão').length;
-      const finals = tournaments.filter((t) => t.highestRound === 'Final' || t.highestRound === 'Campeão').length;
-      const titles = tournaments.filter((t) => t.highestRound === 'Campeão').length;
+      const finals = tournaments.flatMap(t=>t.awards).filter((t) => t.highestRound === 'Final' || t.highestRound === 'Campeão').length;
+      const titles = tournaments.flatMap(t=>t.awards).filter((t) => t.highestRound === 'Campeão').length;
       const winRate = outrounds.length ? Math.round((wins / outrounds.length) * 100) : null;
 
       const stageCounts = {};
@@ -3526,7 +3613,7 @@ elBy('adjFilters').hidden=uiState.scouterMode!=='adjudication';
         if (!map.has(key)) map.set(key, { partner: key, tournaments: 0, breaks: 0, rounds: [] });
         const item = map.get(key);
         item.tournaments++;
-        if (isElimStage(t.highestRound)) item.breaks++;
+        item.breaks+=t.awards.filter(x=>isElimStage(x.highestRound)).length;
       });
       inrounds.forEach((r) => {
         const key = (r.partner || 'Sem dupla').trim();
@@ -3707,7 +3794,7 @@ const list=analytics().adjudications.filter(x=>[x.name,x.date,x.role,x.highestRo
     function getValidRankingTournaments(userState, year) {
       const targetYear = Number(year);
       if (!userState || !Array.isArray(userState.tournaments) || targetYear < RANKING_START_YEAR) return [];
-      return userState.tournaments.filter((t) => {
+      return userState.tournaments.flatMap(t=>{const open=resultsOf(t).find(x=>x.name==='Open');return t.circuit==='BR'&&open?[{...t,...open}]:[]}).filter((t)=>{
         const y = Number(getYearFromDate(t.date));
         const rooms = Number(t.rooms);
         return y === targetYear && Number.isSafeInteger(rooms) && rooms > 0;
@@ -3729,7 +3816,7 @@ const list=analytics().adjudications.filter(x=>[x.name,x.date,x.role,x.highestRo
       return scores.reduce((sum, val, idx) => sum + val * Math.pow(0.70, idx), 0);
     }
 
-    function getRankingParticipantsList() {
+    function getRankingParticipantsList() {if(!canRank())return [];
       const byId = new Map();
 
       // 1. Participantes remotos (Supabase)
@@ -3767,14 +3854,14 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
       renderRankingView();
     }
 
-    function renderRankingView() {
+    function renderRankingView() {if(!canRank())return;
 
       const participants = getRankingParticipantsList();
 
       // Popula seletor de ano (a partir de 2027)
       let maxYear = Math.max(RANKING_START_YEAR, new Date().getFullYear());
       participants.forEach((p) => {
-        (p.state.tournaments || []).forEach((t) => {
+        (p.state.tournaments || []).filter(t=>t.circuit==='BR'&&t.results?.Open).forEach((t) => {
           const y = Number(getYearFromDate(t.date));
           if (y >= RANKING_START_YEAR && y > maxYear) maxYear = y;
         });
@@ -3896,8 +3983,8 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
               <button type="button" onclick="toggleTournamentExpand('${t.id}')" class="min-w-0 flex-1 text-left">
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="text-base font-bold text-white">${escapeHtml(t.name)}</h3>
-                  <span class="rounded-md border border-gold-500/35 bg-obsidian-950 px-2 py-0.5 text-[10px] font-bold uppercase text-gold-300">${escapeHtml(t.highestRound)}</span>
-                  ${t.topSpeakerPos ? `<span class="rounded-md border border-rubro-600/60 bg-rubro-950/70 px-2 py-0.5 text-[10px] font-bold text-rubro-200">${t.topSpeakerPos}º Top Spk</span>` : ''}
+${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsidian-950 px-2 py-1 text-xs text-gold-200">'+escapeHtml(resultText(t,x))+'</span>').join('')}
+
                 </div>
                 <p class="mt-1 text-xs text-zinc-400">
                   ${formatDateBR(t.date)} • Dupla: <strong class="text-zinc-200">${escapeHtml(t.partner || '—')}</strong>
@@ -3929,7 +4016,7 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
                                 <span class="rounded bg-obsidian-800 px-1.5 py-0.5 font-mono text-zinc-300">${r.bench} • ${r.role}</span>
                                 ${r.ironPerson ? '<span class="rounded bg-amber-950 px-1.5 py-0.5 font-semibold text-amber-300">Iron</span>' : ''}
                                 ${r.phase === 'outround'
-                                  ? `<span class="rounded bg-rubro-950 px-1.5 py-0.5 font-semibold text-rubro-200">${escapeHtml(r.outroundResult || 'Eliminatória')}</span>`
+                                  ? `<span class="rounded bg-rubro-950 px-1.5 py-0.5 font-semibold text-rubro-200">${escapeHtml(r.category)} · ${escapeHtml(r.outroundResult || 'Eliminatória')}</span>`
                                   : `<span class="rounded bg-rubro-950 px-1.5 py-0.5 font-mono font-semibold text-gold-200">${r.placement}º • ${r.speaks ?? '—'} spk</span>`
                                 }
                                 <span class="rounded border border-obsidian-700 px-1.5 py-0.5 text-zinc-400">${escapeHtml(r.motionType)}</span>
@@ -3974,10 +4061,10 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
         document.getElementById('t-tabby').value = t.tabbyUrl || '';
         document.getElementById('t-partner').value = t.partner || '';
         document.getElementById('t-rooms').value = t.rooms || '';
-        document.getElementById('t-highest').value = t.highestRound || 'Classificatórias';
-        document.getElementById('t-top-speaker').value = t.topSpeakerPos || '';
+elBy('t-circuit').value=t.circuit||'';renderCategoryForm(t);
+
       } else {
-        document.getElementById('modal-tournament-title').textContent = 'Novo Campeonato';
+        document.getElementById('modal-tournament-title').textContent = 'Novo Campeonato';renderCategoryForm();
         document.getElementById('t-date').value = new Date().toISOString().slice(0, 10);
       }
       openModal('modal-tournament');
@@ -3991,8 +4078,16 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
         showToast('Informe a quantidade de salas do campeonato.', 'error');
         return;
       }
-      const topSpkRaw = document.getElementById('t-top-speaker').value;
-      const topSpk = topSpkRaw ? Math.min(10, Math.max(1, parseInt(topSpkRaw, 10))) : null;
+const circuit=elBy('t-circuit').value,results={};
+if(!categories(circuit).length)return showToast('Selecione o circuito.','error');
+for(const name of categories(circuit)){
+ if(name!=='Open'&&!elBy('include-'+name).checked)continue;
+ const highestRound=elBy('stage-'+name).value,topSpeakerPos=Number(elBy('speaker-'+name).value)||null;
+ if(!Object.hasOwn(STAGE_RANK,highestRound))return showToast('Informe a fase de '+name,'error');
+ results[name]={highestRound,topSpeakerPos}
+}
+if(appState.tournaments.find(t=>t.id===id)?.rounds?.some(r=>r.phase==='outround'&&!Object.hasOwn(results,r.category)))return showToast('Reclassifique as eliminatórias vinculadas antes de remover uma categoria.','error');
+
 
       const payload = {
         name: document.getElementById('t-name').value.trim(),
@@ -4000,8 +4095,8 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
         tabbyUrl: document.getElementById('t-tabby').value.trim(),
         partner: document.getElementById('t-partner').value.trim(),
         rooms: roomsVal,
-        highestRound: document.getElementById('t-highest').value,
-        topSpeakerPos: Number.isNaN(topSpk) ? null : topSpk,
+circuit,results,
+
       };
 
       if (id) {
@@ -4033,7 +4128,7 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
 
     function setRoundPhase(phase) {
       const isOut = phase === 'outround';
-      document.getElementById('r-phase').value = isOut ? 'outround' : 'inround';
+      document.getElementById('r-phase').value = isOut ? 'outround' : 'inround';elBy('round-category').required=isOut;elBy('round-category').disabled=!isOut;
       document.getElementById('inround-fields').classList.toggle('hidden', isOut);
       document.getElementById('inround-fields').classList.toggle('grid', !isOut);
       document.getElementById('outround-fields').classList.toggle('hidden', !isOut);
@@ -4087,6 +4182,7 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
       const tObj = appState.tournaments.find((x) => x.id === tSel.value);
       const rObj = roundId && tObj ? (tObj.rounds || []).find((x) => x.id === roundId) : null;
 
+tSel.onchange=()=>roundCategories();roundCategories(rObj?.category);
       if (rObj) {
         document.getElementById('modal-round-title').textContent = 'Editar Rodada';
         document.getElementById('r-id').value = rObj.id;
@@ -4188,7 +4284,7 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
         placement,
         speaks,
         outroundStage,
-        outroundResult,
+        outroundResult,category:phase==='outround'?elBy('round-category').value:null,
         bench: document.getElementById('r-bench').value,
         role: document.getElementById('r-role').value,
         ironPerson: document.getElementById('r-iron').checked,
@@ -5695,8 +5791,8 @@ if(owner!==activeAccountId)return;
         .slice()
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
         .map((t) => {
-          const parts = [`${t.name} (${getYearFromDate(t.date) || '—'})`, t.highestRound];
-          if (t.topSpeakerPos) parts.push(`${t.topSpeakerPos}º Top Speaker`);
+const parts = [t.name+" ("+getYearFromDate(t.date)+")",...resultsOf(t).map(x=>resultText(t,x))];
+
           return parts.join(' — ');
         });
 
@@ -5882,7 +5978,7 @@ async function loadAssigned(uid){
 }
 function resetAdmin(){
  access=null;adminMode=false;inspectionUser=null;members=[];lessons=[];revision++;assignmentSeq++;
- elBy('inspection').hidden=elBy('adminNav').hidden=elBy('modeBtn').hidden=true;
+ elBy('inspection').hidden=elBy('adminNav').hidden=elBy('modeBtn').hidden=true;elBy('rank-admin').hidden=true;cachedRemoteRankingRows=[];elBy('ranking-table-body').replaceChildren();
  elBy('view-admin').replaceChildren();elBy('modeBtn').textContent='Painel Admin';
  document.querySelectorAll('.nav-btn').forEach(b=>b.hidden=false);
  elBy('motionForm').reset();elBy('motionForm').mid.value='';elBy('drawn-motion-box').classList.add('hidden')
@@ -5893,7 +5989,7 @@ async function loadAccess(uid){
  if(uid!==activeAccountId)return;
  if(error)throw error;
  if(data?.role!=='super_admin'&&!(data?.role==='society_admin'&&ALLOWED_SOCIETIES.includes(data.society)))return;
- access=data;elBy('modeBtn').hidden=false;
+ access=data;elBy('modeBtn').hidden=false;elBy('rank-admin').hidden=data.role!=='super_admin';
  const sel=elBy('adminSoc');sel.disabled=data.role!=='super_admin';
  sel.replaceChildren(...(sel.disabled?[data.society]:ALLOWED_SOCIETIES).map(x=>new Option(x,x)));
  sel.value=sel.disabled?data.society:appState.profile.society||ALLOWED_SOCIETIES[0];
@@ -5909,7 +6005,7 @@ function toggleAdmin(on=!adminMode){
 }
 function analytics(){return inspectionUser?.state||appState}
 function societyScope(){return !adminMode?'':access?.role==='super_admin'?elBy('adminSoc').value:access?.society}
-async function adminTab(tab){
+async function adminTab(tab){if(tab==='ranking'&&!canRank())return;
  const soc=societyScope();if(!ALLOWED_SOCIETIES.includes(soc))return;
  const token=++revision;inspectionUser=null;elBy('inspection').hidden=true;resetFilters(true);
  document.querySelectorAll('#adminNav button').forEach((b,i)=>b.classList.toggle('active',['members','motions','ranking','training'][i]===tab));
@@ -5933,7 +6029,7 @@ async function adminTab(tab){
    members.forEach(m=>m.isAdmin=admins.has(m.id));
  }
  const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
- tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.filter(x=>isElimStage(x.highestRound)).length+' breaks · '+(speaks.length?(speaks.reduce((a,b)=>a+b,0)/speaks.length).toFixed(2):'—')+' speaks · '+lessons.length+' formações</article><input placeholder="Buscar membro" type="search"><button onclick="adminTab(\'members\')">Atualizar dados</button>';
+ tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.flatMap(resultsOf).filter(x=>isElimStage(x.highestRound)).length+' breaks · '+(speaks.length?(speaks.reduce((a,b)=>a+b,0)/speaks.length).toFixed(2):'—')+' speaks · '+lessons.length+' formações</article><input placeholder="Buscar membro" type="search"><button onclick="adminTab(\'members\')">Atualizar dados</button>';
  const search=tools.querySelector('input');
  search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
  search.oninput();return
