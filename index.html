@@ -215,7 +215,7 @@ if(location.search){
 <div id="file-area" style="height:76vh;overflow:auto;background:#06080d"></div></dialog>
 <section id="privacy" hidden class="scouter-card max-w-2xl mx-auto my-10 rounded-2xl p-7 space-y-4 text-sm leading-relaxed">
 <h1 class="text-2xl text-gold-200">Scouter · Privacidade</h1>
-<p>Se sua sociedade tiver administradores, eles serão membros dela e poderão consultar seu nome, desempenho, conquistas e moções. O Super Admin pode consultar esses dados em todas as sociedades. Seus áudios, PDFs e fichamentos permanecem privados. Somente o Super Admin tem acesso à classificação geral do circuito brasileiro na categoria Open.</p>
+<p>Se sua sociedade tiver administradores, eles serão membros dela e poderão consultar seu nome, desempenho, conquistas e moções. Os Super Admins podem consultar esses dados em todas as sociedades. Com um link público do CalicoTab, outros usuários podem importar o nome, link público, data, circuito, número de salas, moções e infoslides do torneio. Seus áudios, PDFs e fichamentos permanecem privados. Somente os Super Admins têm acesso à classificação geral do circuito brasileiro na categoria Open.</p>
 <h2 class="text-lg text-gold-200">Google Drive opcional</h2>
 <p>Ao conectar, o Scouter envia seus discursos, PDFs pessoais e fichamentos à pasta Scouter na sua conta Google. O acesso drive.file permite trabalhar com arquivos criados pelo app ou que você disponibilizar a ele. A sincronização usa o identificador da conta Google e seu e-mail para reconhecer a conexão. Não usamos dados do Google para publicidade nem os vendemos.</p>
 <p>O Supabase mantém o cadastro, o desempenho, as referências privadas dos arquivos, o progresso, os comentários e a autorização de renovação protegida no servidor. O acesso aos arquivos não é concedido aos administradores de sociedades. Seu navegador mantém dados locais, inclusive arquivos pendentes. Use um perfil de navegador privado em computadores compartilhados.</p>
@@ -337,7 +337,7 @@ if(location.search){
             <input id="reg-password-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
           </div>
         </div>
-<p class="rounded-xl border border-gold-500/30 bg-obsidian-950 p-3 text-xs leading-relaxed text-zinc-300"><strong class="text-gold-200">Quem pode ver seus dados?</strong><br>Se sua sociedade tiver administradores, eles serão membros dela e poderão consultar seu nome, desempenho, conquistas e moções. O Super Admin pode consultar esses dados em todas as sociedades. Seus áudios, PDFs e fichamentos permanecem privados.</p>
+<p class="rounded-xl border border-gold-500/30 bg-obsidian-950 p-3 text-xs leading-relaxed text-zinc-300"><strong class="text-gold-200">Quem pode ver seus dados?</strong><br>Se sua sociedade tiver administradores, eles serão membros dela e poderão consultar seu nome, desempenho, conquistas e moções. Os Super Admins podem consultar esses dados em todas as sociedades. Com um link público do CalicoTab, outros usuários podem importar o nome, link público, data, circuito, número de salas, moções e infoslides do torneio. Seus áudios, PDFs e fichamentos permanecem privados.</p>
         <button type="submit" class="scouter-btn-primary mt-1 w-full rounded-xl px-4 py-2.5 text-sm font-bold tracking-wide text-white">
           Criar Conta e Entrar
         </button>
@@ -1272,12 +1272,15 @@ if(location.search){
 <form id="tab-search" class="space-y-4 text-xs text-zinc-300">
 <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-gold-200">Importar do Tabbycat</h3><button type="button" onclick="this.closest('dialog').close()" aria-label="Fechar importação" class="text-xl px-2">×</button></div>
 <p id="tab-kind"></p>
+<label class="block">Campeonatos da comunidade<select id="tab-catalog" class="tab-field"></select></label>
+<p class="text-zinc-400">Escolha um campeonato ou informe o link abaixo. Seus resultados serão buscados pelo participante selecionado.</p>
 <label class="block">Link público do torneio no CalicoTab<input class="tab-field" id="tab-url" type="url" required placeholder="https://torneio.calicotab.com/torneio/"></label>
 <div id="tab-choice" hidden><strong class="text-gold-300" id="tab-title"></strong>
 <label class="block mt-3">Buscar por nome ou equipe<input id="tab-name" class="tab-field" type="search" placeholder="Nome usado no campeonato"></label>
 <label class="block mt-3">Confirmar participante<select id="tab-person" class="tab-field"></select></label></div>
 <p id="tab-status" role="status" class="text-gold-300"></p>
 <button class="scouter-btn-primary w-full p-3 rounded-xl text-white font-bold disabled:opacity-50" id="tab-go">Buscar participantes</button>
+<button type="button" class="w-full hidden text-gold-300 underline" id="tab-manual">Continuar com cadastro manual</button>
 </form></dialog>
   <div id="modal-tournament" class="no-print fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-md">
     <div class="scouter-card max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl shadow-2xl">
@@ -1306,6 +1309,7 @@ if(location.search){
         <div>
           <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Link do Tabbycat</label>
           <input id="t-tabby" type="text" placeholder="https://campeonato.calicotab.com/..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+          <p class="mt-1 text-[11px] text-zinc-400">Com um link público do CalicoTab, o torneio e suas moções ficam disponíveis para outros usuários. As moções extras ficam só no banco.</p>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1434,8 +1438,8 @@ if(location.search){
 
         <!-- Moção, Infoslide, Tipo & Tags Automáticas -->
         <div>
-          <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Moção Debatida *</label>
-          <textarea id="r-motion" rows="3" required oninput="handleMotionInput()" placeholder="Ex.: Esta Casa lamenta..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none"></textarea>
+          <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Moção (opcional)</label>
+          <textarea id="r-motion" rows="3" oninput="handleMotionInput()" placeholder="Ex.: Esta Casa lamenta..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none"></textarea>
         </div>
 
         <div>
@@ -1524,6 +1528,7 @@ if(location.search){
           <div class="sm:col-span-2">
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Link do Tabbycat</label>
             <input id="adj-tabby" type="text" placeholder="https://campeonato.calicotab.com/..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+          <p class="mt-1 text-[11px] text-zinc-400">Com um link público do CalicoTab, o torneio e suas moções ficam disponíveis para outros usuários. As moções extras ficam só no banco.</p>
           </div>
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Quantidade de Salas *</label>
@@ -1655,8 +1660,8 @@ if(location.search){
         </div>
 
         <div>
-          <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Moção Debatida *</label>
-          <textarea id="ar-motion" rows="3" required oninput="handleAdjMotionInput()" placeholder="Ex.: Esta Casa lamenta..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none"></textarea>
+          <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Moção (opcional)</label>
+          <textarea id="ar-motion" rows="3" oninput="handleAdjMotionInput()" placeholder="Ex.: Esta Casa lamenta..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none"></textarea>
         </div>
 
         <div>
@@ -2288,13 +2293,14 @@ base.societyTrainingMeta=raw.societyTrainingMeta||{};
         id: t.id || generateId('t'),
         name: t.name || 'Campeonato',
         date: t.date || '',
+        motionBank:Array.isArray(t.motionBank)?t.motionBank:undefined,
         tabbyUrl: t.tabbyUrl || t.tabby || '',
         partner: t.partner || '',
         rooms: t.rooms ? Number(t.rooms) : null,
         circuit:categories(t.circuit).length?t.circuit:null, results:Object.fromEntries(resultsOf(t).map(({name,...r})=>[name,r])),
 
         rounds: Array.isArray(t.rounds) ? t.rounds.map((r) => ({
-          tabRound:r.tabRound,
+          tabRound:r.tabRound,motionOrigin:r.motionOrigin,
           id: r.id || generateId('r'),
           phase: r.phase === 'outround' ? 'outround' : 'inround',
           label: r.label || 'Rodada',
@@ -2325,7 +2331,8 @@ a={...a,panelSummary:a.panelSummary||a.prelimPanel,elimPanelRounds:a.elimPanelRo
           id: a.id || generateId('adj'),
           name: a.name || 'Campeonato',
           date: a.date || '',
-          tabbyUrl: a.tabbyUrl || '',
+          motionBank:Array.isArray(a.motionBank)?a.motionBank:undefined,
+        tabbyUrl: a.tabbyUrl || '',
           rooms: a.rooms ? Number(a.rooms) : null,
           role,
           highestRound,
@@ -2341,7 +2348,7 @@ a={...a,panelSummary:a.panelSummary||a.prelimPanel,elimPanelRounds:a.elimPanelRo
             panelRole: ADJ_PANEL_ROLES.includes((e.panelRole||e.role)) ? (e.panelRole||e.role) : 'Wing',
           })) : [],
           rounds: Array.isArray(a.rounds) ? a.rounds.map((r) => ({
-            tabRound:r.tabRound,
+            tabRound:r.tabRound,motionOrigin:r.motionOrigin,
           id: r.id || generateId('ar'),
             label: r.label || 'Rodada',
             panelRole: ADJ_PANEL_ROLES.includes(r.panelRole) ? r.panelRole : 'Wing',
@@ -2905,7 +2912,7 @@ loadAssigned(activeAccountId);
       } else if (viewName === 'adjudication') {
         renderAdjudicationsView();
       } else if (viewName === 'motions') {
-        renderMotionsView();
+        renderMotionsView();loadLinkedBanks();
       } else if (viewName === 'timer') {
         renderRecordingsList();
       } else if (viewName === 'profile') {
@@ -2978,6 +2985,7 @@ loadAssigned(activeAccountId);
       uiState.filters.partner = pSel.value;
 
       const tagsSet = new Set();
+      if(uiState.activeView==='motions')for(const t of [...appState.tournaments,...appState.adjudications])for(const m of bankOnly(t))m.tags.forEach(tag=>tagsSet.add(tag));
       analytics().tournaments.forEach((t) => (t.rounds || []).forEach((r) => (r.tags || []).forEach((tg) => tagsSet.add(tg))));
       analytics().adjudications.forEach((a) => (a.rounds || []).forEach((r) => (r.tags || []).forEach((tg) => tagsSet.add(tg))));
 (analytics().personalMotions||[]).forEach(m=>m.tags.forEach(t=>tagsSet.add(t)));
@@ -3092,7 +3100,7 @@ if(uiState.activeView==='dashboard'){if(uiState.scouterMode==='adjudication')cou
           return false;
         }
       }
-      if (f.motionType !== 'all' && round.motionType !== f.motionType) return false;
+      if (f.motionType !== 'all' && (!round.motion || round.motionType !== f.motionType)) return false;
       if (f.tag !== 'all' && !(round.tags || []).includes(f.tag)) return false;
       if (f.search) {
         const hay = `${round.motion || ''} ${round.infoslide || ''} ${(round.tags || []).join(' ')} ${tournament.name || ''}`.toLowerCase();
@@ -3222,8 +3230,8 @@ const data=getFilteredData(),{tournaments,inrounds,outrounds,circuitCups}=catego
       const totalPts = inrounds.reduce((acc, r) => acc + (PLACEMENT_POINTS[r.placement] || 0), 0);
       const avgPts = inrounds.length ? totalPts / inrounds.length : null;
 
-const awards=tournaments.flatMap(t=>t.awards),breaksCount=awards.filter(x=>isElimStage(x.highestRound)).length;
-      const titlesCount = awards.filter((t) => t.highestRound === 'Campeão').length;
+const awards=tournaments.flatMap(t=>t.awards),breaksCount=tournaments.filter(t=>t.awards.some(x=>isElimStage(x.highestRound))).length;
+      
       const topSpeakers = awards.filter((t) => t.topSpeakerPos && t.topSpeakerPos <= 10).length;
 const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).length;
       const openAwards = awards.filter(a => a.topSpeakerPos && a.name === "Open").length;
@@ -3245,9 +3253,9 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
           <p class="mt-1.5 text-xs text-zinc-400">${inrounds.length ? `${topHalfCount}/${inrounds.length} • ${avgPts.toFixed(2)} pts/rod.` : 'Sem classificatórias'}</p>
         </div>
         <div class="scouter-card rounded-2xl p-5">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-gold-400/75">Campeonatos & Breaks</p>
-          <p class="mt-2 font-display text-3xl font-bold text-zinc-100">${tournaments.length} <span class="text-lg font-semibold text-gold-300">/ ${breaksCount}</span></p>
-          <p class="mt-1.5 text-xs text-zinc-400">${titlesCount} ${titlesCount === 1 ? 'título' : 'títulos'}${tournaments.length?' · '+Math.round(100*tournaments.filter(t=>t.awards.some(x=>isElimStage(x.highestRound))).length/tournaments.length)+'% dos torneios com break':''}</p>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gold-400/75">Porcentagem de break</p>
+          <p class="mt-2 font-display text-3xl font-bold text-zinc-100">${tournaments.length?Math.round(100*breaksCount/tournaments.length)+"%":"—"}</p>
+          <p class="mt-1.5 text-xs text-zinc-400">${tournaments.length} ${tournaments.length===1?"campeonato registrado":"campeonatos registrados"}</p>
         </div>
         <div class="scouter-card rounded-2xl p-5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-gold-400/75">Top 10 Speaker</p>
@@ -3585,7 +3593,7 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
       if (!container) return;
 
       const items = MOTION_TYPES.map((type) => {
-        const list = inrounds.filter((r) => r.motionType === type);
+        const list = inrounds.filter((r) => r.motion && r.motionType === type);
         const th = list.length ? Math.round((list.filter((r) => r.placement <= 2).length / list.length) * 100) : 0;
         const spk = calcMean(list.map((r) => r.speaks).filter((v) => typeof v === 'number'));
         return { type, count: list.length, th, spk };
@@ -4100,6 +4108,132 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       }catch{}
       return '';
     }
+
+    async function tabCatalog(root=''){
+      try{
+        const {data,error}=await scouterSupabase.rpc('scouter_tab_catalog',{p_url:root}).abortSignal(AbortSignal.timeout(12000));
+        if(!error&&Array.isArray(data?.cups)&&Array.isArray(data.motions))return data;
+      }catch{}
+      return {cups:[],motions:[],failed:true};
+    }
+    function motionKey(r){
+      let s=tabFold(r.label).replace(/^(?:rodada|round|r)\s*(?=\d)/,'').replace(/\s+/g,' ');
+      if(/^\d/.test(s))return s;
+      const cat=/novice|inicia|novato/.test(s)?'Novice':/\besl\b/.test(s)?'ESL':/\befl\b/.test(s)?'EFL':r.category||'Open';
+      s=s.replace(/\b(novice|open|esl|efl|iniciante|novato)\b/g,'').trim();
+      return cat+'-'+(s.replace(/^(?:grande |grand )?fina(?:l|is|ls)$/,'final').replace(/^(?:semifinais|semifinals?|semi-final)$/,'semi').replace(/^(?:quarterfinals?|quartas de final)$/,'quartas'));
+    }
+    function sameTabRound(a,b){
+      const x=a.tabRound||a.source,y=b.tabRound||b.source;
+      return x&&y?String(x)===String(y):motionKey(a)===motionKey(b);
+    }
+    function bankMerge(published,shared=[]){
+      const all=[];
+      for(const row of [...published,...shared.map(m=>({...m,community:true}))]){
+        const {label,source,category,motion,infoslide,community}=row;
+        if(!label||!motion?.trim())continue;
+        const prior=all.find(x=>sameTabRound(x,row));
+        if(prior){
+          if(tabFold(prior.motion)===tabFold(motion)&&!prior.infoslide)prior.infoslide=infoslide||'';
+          else if(prior.community&&community&&tabFold(prior.motion)!==tabFold(motion))prior.conflict=true;
+          continue;
+        }
+        all.push({label,source:source||'',category:category||null,motion,infoslide:infoslide||'',community:!!community});
+      }
+      return all.filter(x=>!x.conflict);
+    }
+    function bankOnly(t){
+      return (t.motionBank||[]).filter(m=>!t.rounds.some(r=>r.motion&&(sameTabRound(r,m)||tabFold(r.motion)===tabFold(m.motion))))
+        .map(m=>({...m,tags:detectMotionTags(m.motion,m.infoslide),motionType:detectMotionType(m.motion)}));
+    }
+    const bankLoading=new WeakSet();
+    async function loadCupBank(t,save=false){
+      const root=tabRoot(t?.tabbyUrl),account=activeAccountId;
+      if(!t||!root||bankLoading.has(t)||!account||adminMode||inspectionUser)return;
+      bankLoading.add(t);
+      const [official,shared]=await Promise.all([
+        fetch('/api/tabby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'motions',url:root}),signal:AbortSignal.timeout(21000)})
+          .then(r=>r.ok?r.json():null).catch(()=>null),tabCatalog(root)
+      ]);
+      if(account!==activeAccountId||adminMode||inspectionUser||![...appState.tournaments,...appState.adjudications].includes(t)||tabRoot(t.tabbyUrl)!==root){bankLoading.delete(t);return}
+      if(!official&&shared.failed){bankLoading.delete(t);return}
+      const previous=t.motionBank||[];
+      t.motionBank=bankMerge(official?.bank||[],shared.motions);
+      for(const m of previous)if(!t.motionBank.some(x=>sameTabRound(m,x)))t.motionBank.push(m);
+      
+      if(save)persistState();
+      if(uiState.activeView==='motions'){populateFilterOptions();renderMotionsView()}
+    }
+    async function loadLinkedBanks(){
+      const missing=[...appState.tournaments,...appState.adjudications].filter(t=>!Array.isArray(t.motionBank)&&tabRoot(t.tabbyUrl));
+      for(const t of missing)if([...appState.tournaments,...appState.adjudications].includes(t))await loadCupBank(t);
+    }
+    function afterCupSave(cup,prior){
+      if(tabReview||!cup)return;
+      const same=tabRoot(cup.tabbyUrl)===tabRoot(prior?.tabbyUrl);
+      if(!same)delete cup.motionBank;
+      if(tabRoot(cup.tabbyUrl))loadCupBank(cup,true);
+    }
+    function supplementTab(data,shared){
+      data.meta=shared.cups[0]||{};
+      data.bank=bankMerge(data.bank||[],shared.motions);
+      for(const r of data.rounds){
+        const m=data.bank.find(x=>sameTabRound(x,r));
+        if(!m)continue;
+        if(!r.motion){r.motion=m.motion;r.community=m.community}
+        if(!r.infoslide&&tabFold(r.motion)===tabFold(m.motion))r.infoslide=m.infoslide;
+      }
+      if(shared.failed)data.warnings.push('Catálogo indisponível. Confira os dados públicos.');
+      if(data.rounds.every(r=>r.motion))data.warnings=data.warnings.filter(w=>w!=='Há rodadas sem moção publicada.');
+    }
+    function prepareManualRound(adj){
+      const field=k=>elBy((adj?'ar-':'r-')+k),cup=field(adj?'adj-id':'tournament-id'),motion=field('motion'),info=field('infoslide');
+      const list=adj?appState.adjudications:appState.tournaments;
+      const note=document.createElement('small');
+      note.className='block text-gold-300';note.id=motion.id+'-source';
+      elBy(note.id)?.remove();motion.after(note);
+      let last;
+      function suggest(){
+        const t=list.find(x=>x.id===cup.value);
+        const elim=!adj&&field('phase').value==='outround';
+        const label=elim?field('outround-stage').value:field('label').value;
+        const lookup={label,category:elim&&t?breakCategory(t):null};
+        if(last&&motion.value===last.motion&&info.value===last.infoslide){
+          motion.value=info.value='';last=null;note.textContent='';
+          if(adj)handleAdjMotionInput();else handleMotionInput();
+        }
+        if(!t||!label||motion.value||info.value||field('id').value)return;
+        const hits=(t.motionBank||[]).filter(m=>sameTabRound(m,lookup));
+        if(hits.length!==1)return;
+        last=hits[0];motion.value=last.motion;info.value=last.infoslide;
+        note.textContent=last.community?'Sugestão da comunidade · confira a moção':'Moção do Tabbycat';
+        if(adj)handleAdjMotionInput();else handleMotionInput();
+      }
+      field('label').oninput=suggest;cup.oninput=suggest;
+      if(!adj){
+        field('outround-stage').oninput=suggest;
+        for(const phase of ['inround','outround'])elBy('phase-btn-'+phase).onclick=()=>{setRoundPhase(phase);suggest()};
+      }
+      suggest();
+      const t=list.find(c=>c.id===cup.value);
+      if(t&&!t.motionBank)loadCupBank(t).then(()=>{if(note.isConnected)suggest()});
+    }
+    function manualLink(adj){
+      const field=k=>elBy((adj?'adj-':'t-')+k),input=field('tabby');
+      const account=activeAccountId;
+      const onlink=async()=>{
+        const root=tabRoot(input.value);
+        if(!root||field('id').value||input.readOnly)return;
+        const shared=await tabCatalog(root),meta=shared.cups[0];
+        if(!meta||account!==activeAccountId||input.onchange!==onlink||tabRoot(input.value)!==root||input.readOnly)return;
+        if(!field('name').value)field('name').value=meta.title||'';
+        if(meta.day&&(!field('date').value||field('date').value===new Date().toISOString().slice(0,10)))field('date').value=meta.day;
+        if(!field('rooms').value&&meta.rooms)field('rooms').value=meta.rooms;
+        if(!adj&&meta.circuit&&!field('circuit').value){field('circuit').value=meta.circuit;renderCategoryForm()}
+        showToast('Campeonato encontrado no catálogo. Confira os dados sugeridos.','info');
+      };
+      input.onchange=onlink;
+    }
     function tabStart(adj,id){
       if(!activeAccountId||adminMode||inspectionUser)return;
       const list=adj?appState.adjudications:appState.tournaments;
@@ -4109,10 +4243,23 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       url.value=existing?.tabbyUrl||'';
       const start=()=>{
         tabRequest={account:activeAccountId,existing,adj,list};
-        choice.hidden=true;person.required=false;status.textContent='';go.disabled=false;go.textContent='Buscar participantes';
+        elBy('tab-manual').classList.add('hidden');choice.hidden=true;person.required=false;status.textContent='';go.disabled=false;go.textContent='Buscar participantes';
       };
       start();
-      url.oninput=start;
+      const catalog=elBy('tab-catalog');
+      catalog.replaceChildren(new Option('Carregando campeonatos…',''));catalog.disabled=true;
+      const account=activeAccountId;
+      tabCatalog().then(({cups,failed})=>{
+        if(account!==activeAccountId||!d.open||tabRequest?.list!==list)return;
+        const available=cups.filter(c=>tabRoot(c.url)&&(!existing||!tabRoot(existing.tabbyUrl)||tabRoot(existing.tabbyUrl)===c.url));
+        catalog.replaceChildren(new Option(failed?'Catálogo indisponível. Use o link.':available.length?'Escolha um campeonato':'Nenhum campeonato disponível',''),
+          ...available.map(c=>new Option((c.title||c.url)+(c.day?' · '+formatDateBR(c.day):''),c.url)));
+        catalog.disabled=!available.length;
+        catalog.value=tabRoot(url.value)||'';
+        if(catalog.selectedIndex<0)catalog.selectedIndex=0;
+      });
+      catalog.onchange=()=>{url.value=catalog.value;start();if(url.value)elBy('tab-search').requestSubmit()};
+      url.oninput=()=>{catalog.value='';start()};
       d.onclose=()=>{tabRequest=null};
       elBy('tab-search').onsubmit=async e=>{
         e.preventDefault();
@@ -4152,8 +4299,20 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
           const target=old||list.find(t=>tabFold(t.name)===tabFold(data.title));
           if(target&&!old&&!confirm('Já existe um campeonato com este nome. Revisar como atualização de '+target.name+' ('+formatDateBR(target.date)+')?')){status.textContent='Importação interrompida para evitar duplicação.';return}
           if(target&&tabRoot(target.tabbyUrl)&&tabRoot(target.tabbyUrl)!==root){status.textContent='Mesmo nome com outro link. Confira o cadastro antes de importar.';return}
+          const shared=await tabCatalog(root);
+          if(task!==tabRequest||!d.open||task.account!==activeAccountId)return;
+          supplementTab(data,shared);
           tabFill(data,adj,target);d.close();
-        }catch{if(task===tabRequest)status.textContent='Não foi possível consultar as tabelas públicas. Confira o link, a modalidade ou tente novamente.'}
+        }catch{if(task===tabRequest){
+          status.textContent='Não foi possível consultar as tabelas públicas. Confira o link, tente novamente ou use o cadastro manual.';
+          const manual=elBy('tab-manual');manual.classList.remove('hidden');
+          manual.onclick=()=>{
+            if(task!==tabRequest||task.account!==activeAccountId)return;
+            d.close();
+            if(adj)openAdjudicationModal(old?.id);else openTournamentModal(old?.id);
+            const input=elBy((adj?'adj':'t')+'-tabby');input.value=root;input.onchange();
+          };
+        }}
         finally{if(task===tabRequest)go.disabled=false}
       };
       d.showModal();
@@ -4162,7 +4321,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       tabReview=null;
       const pre=adj?'adj':'t';
       elBy(pre+'-review').replaceChildren();
-      elBy(pre+'-tabby').readOnly=false;
+      elBy(pre+'-tabby').readOnly=false;manualLink(adj);
     }
     function tabFill(data,adj,old){
       if(adj)openAdjudicationModal(old?.id);else openTournamentModal(old?.id);
@@ -4173,8 +4332,8 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       const rank=k=>STAGE_RANK[k]||0;
       function populate(){
         field('name').value=old?.name||data.title;
-        field('date').value=old?.date||'';
-        field('rooms').value=data.rooms||old?.rooms||'';
+        field('date').value=old?.date||data.meta.day||'';
+        field('rooms').value=data.rooms||old?.rooms||data.meta.rooms||'';
         if(adj){
           field('role').value=data.role||old?.role||'';
           for(const [key,id] of [['Chair','chair'],['Wing','wing'],['Trainee','trainee'],['Não julguei','nj']])field('prelim-'+id).value=data.panelSummary[key];
@@ -4183,7 +4342,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
           handleAdjRoleChange();handleAdjHighestChange();
         }else{
           field('partner').value=data.partner||old?.partner||'';
-          field('circuit').value=data.circuit;
+          field('circuit').value=data.circuit||data.meta.circuit;
           const results={};
           for(const [key,r] of Object.entries(data.results)){
             results[key]={highestRound:r.highestRound||(data.rounds.length?'Classificatórias':''),topSpeakerPos:r.rank<=10?r.rank:null};
@@ -4204,6 +4363,20 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
         const btn=document.createElement('button');btn.type='button';btn.className='text-gold-200 underline';btn.textContent='Preencher também os campos do campeonato com os dados publicados';
         btn.onclick=()=>{populate();btn.disabled=true;btn.textContent='Revise os campos acima antes de salvar'};box.append(btn);
       }
+      if(data.meta.day)msg('Data sugerida pelo catálogo · '+formatDateBR(data.meta.day)+'. Confira antes de salvar.');
+      const extra=data.bank.filter(m=>!data.rounds.some(r=>sameTabRound(m,r)));
+      if(extra.length){
+        const boxMore=document.createElement('details'),summary=document.createElement('summary');
+        summary.textContent=extra.length+' moções adicionais · só no Banco de Moções';
+        boxMore.append(summary);
+        for(const m of extra){
+          const p=document.createElement('p');
+          p.className='py-2 text-zinc-300';
+          p.textContent=m.label+(m.community?' · Comunidade':'')+' — '+m.motion;
+          boxMore.append(p);
+        }
+        box.append(boxMore);
+      }
       const labelKey=s=>tabFold(s).replace(/^(?:round|rodada|r)\s*(?=\d)/,'');
       const used=new Set();
       for(const r of data.rounds){
@@ -4211,8 +4384,10 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
           (labelKey(x.label)===labelKey(r.label)||r.motion&&tabFold(x.motion)===tabFold(r.motion)||r.outroundStage&&r.outroundStage===x.outroundStage));
         if(prev)used.add(prev);
         const item=document.createElement('div');
-        const head=document.createElement('label'),include=document.createElement('input');include.type='checkbox';include.checked=!prev&&!!r.motion;
+        const head=document.createElement('label'),include=document.createElement('input');include.type='checkbox';include.checked=!prev;
         head.append(include,' '+(prev?'Substituir ':'Incluir ')+r.label+' · '+(adj?r.panelRole:r.bench+' · '+(r.outroundResult||r.placement+'º · '+r.speaks+' spk')));
+        if(r.community)head.append(' · Moção da comunidade');
+        else if(!r.motion&&!prev?.motion)head.append(' · Sem moção');
         const details=document.createElement('details'),sum=document.createElement('summary');
         sum.textContent=adj?'Moção e infoslide':'Posição, resultado e moção · '+(r.role||'fala não informada');
         details.append(sum);item.append(head,details);box.append(item);
@@ -4234,7 +4409,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
           iron=document.createElement('input');iron.type='checkbox';iron.checked=!!r.ironPerson;
           const label=document.createElement('label');label.append(iron,' Iron Person');details.append(label);
         }
-        const motion=input('Moção',r.motion),info=input('Infoslide',r.infoslide);
+        const motion=input('Moção (opcional)',prev?.motion||r.motion),info=input('Infoslide',prev?.motion?prev.infoslide:r.infoslide);
         state.items.push({r,prev,include,role,bench,placement,speaks,iron,motion,info,details});
       }
       const confirmLabel=document.createElement('label'),ok=document.createElement('input');
@@ -4251,8 +4426,8 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       for(const x of st.items){
         if(!x.include.checked)continue;
         const r=x.r,motion=x.motion.value.trim(),infoslide=x.info.value.trim();
-        if(!motion){x.details.open=true;x.motion.focus();showToast('Preencha a moção ou desmarque a rodada.','error');return false}
         const row={...x.prev,id:x.prev?.id||generateId(adj?'ar':'r'),tabRound:r.source,label:r.label,motion,infoslide,
+          motionOrigin:motion===x.prev?.motion?x.prev.motionOrigin:r.community&&motion===r.motion?'community':null,
           motionType:detectMotionType(motion),tags:detectMotionTags(motion,infoslide)};
         if(adj)row.panelRole=r.panelRole;
         else{
@@ -4266,7 +4441,10 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
         }
         if(x.prev)rounds[rounds.indexOf(x.prev)]=row;else rounds.push(row);
       }
-      meta.rounds=rounds;return true;
+      meta.rounds=rounds;
+      meta.motionBank=st.data.bank.slice();
+      for(const m of st.old?.motionBank||[])if(!meta.motionBank.some(x=>sameTabRound(m,x)))meta.motionBank.push(m);
+      return true;
     }
     function openTournamentModal(editId = null) {
       tabReset(false);
@@ -4342,6 +4520,7 @@ circuit,results,
         showToast('Campeonato adicionado.', 'success');
       }
 
+      afterCupSave(id?appState.tournaments.find(t=>t.id===id):appState.tournaments[0],current);
       persistState();
       closeModal('modal-tournament');
       renderAll();
@@ -4446,7 +4625,7 @@ tSel.onchange=()=>roundCategories();roundCategories(rObj?.category);
         document.getElementById('r-bench').value = '1G';
         updateRoleOptions('1G');
       }
-      openModal('modal-round');
+      prepareManualRound(false);openModal('modal-round');
     }
 
     function handleMotionInput() {
@@ -4531,7 +4710,7 @@ tSel.onchange=()=>roundCategories();roundCategories(rObj?.category);
       t.rounds = t.rounds || [];
       if (rId) {
         const idx = t.rounds.findIndex((x) => x.id === rId);
-        if (idx >= 0) t.rounds[idx] = {...t.rounds[idx],...payload};
+        if (idx >= 0) {const before=t.rounds[idx];t.rounds[idx] = {...before,...payload,motionOrigin:before.motion===payload.motion?before.motionOrigin:null};}
 else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId);t.rounds.push(payload)}
         showToast('Rodada atualizada.', 'success');
       } else {
@@ -4772,6 +4951,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
         elimPanelRounds: isElimStage(highestRound) ? uiState.adjModalElimRounds.slice() : [],
       };
 
+      const priorAdj=appState.adjudications.find(x=>x.id===id);
       if(!tabMerge(true,id,payload.tabbyUrl,payload))return;
       if (id) {
         const idx = appState.adjudications.findIndex((x) => x.id === id);
@@ -4784,6 +4964,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
         showToast('Campeonato de adjudicação salvo.', 'success');
       }
 
+      afterCupSave(id?appState.adjudications.find(t=>t.id===id):appState.adjudications[0],priorAdj);
       persistState();
       closeModal('modal-adjudication');
       renderAll();
@@ -4827,7 +5008,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
         document.getElementById('modal-adj-round-title').textContent = 'Nova Rodada (Adjudicação)';
         document.getElementById('ar-label').value = `Rodada ${(adj?.rounds?.length || 0) + 1}`;
       }
-      openModal('modal-adj-round');
+      prepareManualRound(true);openModal('modal-adj-round');
     }
 
     function handleAdjMotionInput() {
@@ -4882,7 +5063,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
       adj.rounds = adj.rounds || [];
       if (rId) {
         const idx = adj.rounds.findIndex((x) => x.id === rId);
-        if (idx >= 0) adj.rounds[idx] = {...adj.rounds[idx],...payload};
+        if (idx >= 0) {const before=adj.rounds[idx];adj.rounds[idx] = {...before,...payload,motionOrigin:before.motion===payload.motion?before.motionOrigin:null};}
 else {for(const c of appState.adjudications)c.rounds=c.rounds.filter(r=>r.id!==rId);adj.rounds.push(payload)}
       } else {
         adj.rounds.push(payload);
@@ -4956,6 +5137,14 @@ else {for(const c of appState.adjudications)c.rounds=c.rounds.filter(r=>r.id!==r
         });
       }
 
+if(f.bench==='all'&&f.role==='all'&&f.partner==='all'){
+        for(const t of [...appState.tournaments,...appState.adjudications]){
+          for(const m of bankOnly(t)){
+            if(!roundMatchesFilters(m,t))continue;
+            list.push({...m,source:m.community?'Comunidade · só no banco':'Tabbycat · só no banco',tournamentName:t.name,date:t.date,id:'bank_'+t.id+'_'+(m.source||motionKey(m))});
+          }
+        }
+      }
 for(const m of appState.personalMotions||[])if(!hasDebaterOnlyFilter&&(f.motionType==='all'||m.motionType===f.motionType)&&(f.tag==='all'||m.tags.includes(f.tag))&&matches(m,f.search))list.push(m);
       return list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
@@ -6283,16 +6472,17 @@ async function adminTab(tab){if(tab==='ranking'&&!canRank())return;
  const tools=elBy('adminTools'),list=elBy('adminList');
  if(tab==='members'){
  if(access?.role==='super_admin'){
-   const {data,error}=await scouterSupabase.rpc('society_admin_ids',{expected_society:soc});
+   const [{data,error},supers]=await Promise.all([scouterSupabase.rpc('society_admin_ids',{expected_society:soc}),scouterSupabase.rpc('scouter_super_ids')]);
    if(token!==revision)return;
    if(error)throw error;
    const admins=new Set(data);
-   members.forEach(m=>m.isAdmin=admins.has(m.id));
+   if(supers.error||!Array.isArray(supers.data))throw Error('Perfis indisponíveis');
+   members.forEach(m=>{m.isAdmin=admins.has(m.id);m.isSuper=supers.data.includes(m.id)});
  }
  const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
  tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.flatMap(resultsOf).filter(x=>isElimStage(x.highestRound)).length+' breaks · '+(speaks.length?(speaks.reduce((a,b)=>a+b,0)/speaks.length).toFixed(2):'—')+' speaks · '+lessons.length+' formações</article><input placeholder="Buscar membro" type="search"><button onclick="adminTab(\'members\')">Atualizar dados</button>';
  const search=tools.querySelector('input');
- search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
+ search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isSuper?' <small class="text-gold-300">Super Admin</small>':m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
  search.oninput();return
  }
  const all=members.flatMap(m=>[...m.state.personalMotions,...[...m.state.tournaments,...m.state.adjudications].flatMap(t=>t.rounds.map(r=>({...r,tournamentName:t.name})))].filter(r=>r.motion).map(r=>({...r,member:m.name,owner:m.id})));
@@ -6310,7 +6500,7 @@ async function adminTab(tab){if(tab==='ranking'&&!canRank())return;
 function memberOptions(i){
  const m=members[i],soc=societyScope();
  if(!m||!soc)return;
- if(access?.role!=='super_admin'||m.id===activeAccountId)return inspectMember(i);
+ if(access?.role!=='super_admin'||m.isSuper||m.id===activeAccountId)return inspectMember(i);
  const dialog=document.createElement('dialog');
  dialog.className='rounded-2xl border border-gold-500/40 bg-obsidian-900 text-white p-6 backdrop:bg-black/75 w-full max-w-sm';
  dialog.innerHTML='<h3 class="font-bold text-lg text-gold-200">'+esc(m.name)+'</h3><p class="mb-5 text-sm text-zinc-400">'+esc(m.username)+' · '+esc(soc)+'</p><button class="w-full rounded-xl border border-gold-500/40 p-3 text-sm">Visualizar Scouter</button><button class="mt-3 w-full rounded-xl scouter-btn-primary p-3 text-sm font-bold">Dar Admin</button><button class="mt-3 w-full p-2 text-xs">Cancelar</button>';
