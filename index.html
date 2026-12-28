@@ -409,7 +409,7 @@ if(location.search){
       <!-- Navegação Principal -->
       <nav class="flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
 
-<div hidden id="adminNav" class="controls"><select aria-label="Sociedade" id="adminSoc" onchange="adminTab('members')"></select>
+<div hidden id="adminNav" class="controls"><button onclick="adminTab('super')">Super Scouter</button>
 <button onclick="adminTab('members')">Scouter · Membros</button><button hidden id="rank-admin" onclick="adminTab('ranking')">Ranking</button><button onclick="adminTab('training')">Treinamento</button></div>
         <button data-nav="dashboard" onclick="switchView('dashboard')" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/></svg>
@@ -577,7 +577,7 @@ if(location.search){
         <!-- ==================== VIEW 1: SCOUTER ==================== -->
 <section id="view-admin" class="hidden controls"></section>
         <div id="view-dashboard" class="space-y-6">
-<div id="inspection" hidden class="controls scouter-card p-4 rounded-2xl"><button onclick="adminTab('members')">← Membros</button> <strong id="inspectName"></strong> · Somente leitura</div>
+<div id="inspection" hidden class="controls scouter-card p-4 rounded-2xl"><button id="ss-return" onclick="adminTab(adminPage,true)">← Membros</button> <strong id="inspectName"></strong> · Somente leitura</div>
 
           <!-- Alternador Debatedor / Adjudicação -->
           <div class="flex flex-wrap items-center justify-between gap-3"><div id="category-wrap" class="flex flex-wrap items-center gap-3"><label class="text-xs font-semibold text-gold-200">Categoria <select id="category-filter" onchange="renderDashboard()" class="ml-1 rounded-xl border border-gold-500/30 bg-obsidian-900 px-3 py-2.5 text-gold-200"></select></label></div>
@@ -851,9 +851,9 @@ if(location.search){
                   <option value="2027">Temporada 2027</option>
                 </select>
                 <input id="ranking-search" oninput="renderRankingView()" type="text" placeholder="Buscar debatedor..." class="w-64 max-w-full rounded-xl border border-obsidian-700 bg-obsidian-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none sm:w-72" />
-                <select id="ranking-society-filter" onchange="renderRankingView()" class="rounded-xl border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-xs text-zinc-200 focus:outline-none">
-                  <option value="all">Todas as sociedades</option>
-                </select>
+<div class="controls" id="ranking-society-filter"></div>
+
+
               </div>
               <span id="ranking-visible-count" class="rounded-lg border border-gold-500/25 bg-obsidian-950/90 px-3 py-1.5 font-mono text-xs font-semibold text-gold-300">0 exibidos</span>
             </div>
@@ -1403,12 +1403,16 @@ if(location.search){
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Minha Dupla *</label>
-            <input id="t-partner" autocomplete="off" oninput="suggestPartners()" type="text" required placeholder="Nome do(a) parceiro(a)" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" /><div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400 mt-2" aria-live="polite" id="partner-matches"></div>
+            <input id="t-partner" autocomplete="off" oninput="elBy('t-partner-soc').value='';suggestPartners()" type="text" required placeholder="Nome do(a) parceiro(a)" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" /><div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400 mt-2" aria-live="polite" id="partner-matches"></div>
           </div>
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Quantidade de Salas do Campeonato *</label>
             <input id="t-rooms" type="number" min="1" max="500" required placeholder="Ex.: 12" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
           </div>
+        </div>
+        <div>
+          <label for="t-partner-soc" class="mb-1.5 block text-xs font-semibold text-zinc-300">Sociedade da dupla · opcional</label>
+          <select id="t-partner-soc" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:outline-none"></select>
         </div>
 
 <label class="block text-sm text-gold-200">Circuito *
@@ -1908,6 +1912,51 @@ if(location.search){
   </div>
 
 <style>
+#view-admin{font-size:13px;min-width:0;color:#e4e4e7}
+.ss-head,.ss-line,.ss-tabs,.ss-key{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.ss-head{justify-content:space-between}
+.ss-line{align-items:end}
+.ss-tabs{border-radius:13px;background:#070a11;border:1px solid #433727;padding:4px;gap:3px;width:fit-content;margin:0}
+#view-admin .ss-tabs button{font-size:12px;font-weight:600;padding:8px 15px;color:#b4bfce;border:0;margin:0;background:none;border-radius:9px}
+#view-admin .ss-tabs button[aria-pressed=true]{background:#9c1824;color:white}
+#view-admin .ss-tabs button:hover{color:#ebd197}
+.ss-pick{position:relative;max-width:100%;min-width:min(215px,100%)}
+.ss-pick summary{background:#0b0e16;border:1px solid #584529;padding:11px 14px;border-radius:12px;overflow-wrap:anywhere;font-size:13px}
+.ss-pop{position:absolute;top:calc(100% + 5px);left:0;z-index:22;width:min(350px,80vw);padding:12px;background:#101521;border:1px solid #584529;border-radius:14px;box-shadow:0 10px 40px #000b}
+.ss-scroll{max-height:min(35vh,275px);overflow-y:auto}
+.ss-pop label:hover{background:#232c40}
+.ss-pop input{accent-color:#b81d2b}
+.ss-kpis,.ss-grid,.ss-filters{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));margin:14px 0}
+.ss-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ss-kpis section,#view-admin article.ss-card{min-width:0;border-radius:16px;padding:20px;margin:0;background:linear-gradient(180deg,#131927,#0a0d15);border:1px solid #383331}
+#view-admin article.ss-card{margin-bottom:14px}
+#view-admin .ss-grid article.ss-card{margin:0}
+.ss-wide{grid-column:1/-1}
+.ss-kpis h3,.ss-card h3{font:700 14px 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.045em;color:#f5e4bc;margin-bottom:12px}
+.ss-kpis section h3{font:600 11px Inter,sans-serif;color:#c9a25e}
+.ss-kpis strong{font:700 30px 'Chakra Petch',sans-serif;color:#f5e4bc}
+.ss-note,.ss-card small,.ss-kpis small{display:block;font-size:12px;color:#a1adc3;line-height:1.6;margin:6px 0 12px}
+.ss-card small,.ss-kpis small{margin:3px 0}
+.ss-bar,.ss-item{padding:11px 0;border-top:1px solid #262c39}
+.ss-bar{display:grid;grid-template-columns:minmax(95px,40%) 1fr auto;align-items:center;gap:12px}
+.ss-bar b{font-family:'JetBrains Mono',monospace;color:#ebd197}
+.ss-card .rail i.ss-red{background:linear-gradient(90deg,#88121d,#ed5a68)}
+#view-admin .ss-line label,#view-admin .ss-filters label{font-size:11px;padding:0;min-width:0;color:#d7b574}
+#view-admin .ss-line label{max-width:100%}
+#view-admin :is(.ss-line,.ss-filters) :is(input,select,button),#view-admin .ss-key button{font-size:12px;margin:4px 0 0;padding:9px 12px;min-height:38px}
+#view-admin .ss-key button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.ss-card .bp-pair{grid-template-columns:76px 1fr 64px}
+.ss-card .bp-pair b:first-child{text-align:left}
+.ss-card .bp-panels h4{flex-wrap:wrap}
+#ss-plot svg{max-width:none}
+#view-admin .ss-head>#scopePicker,#ss-who{max-width:100%;min-width:0}
+#ss-charts .bp-row summary{color:#ebd197}
+#ss-charts .ss-card .bp-pair strong{font-size:12px}
+#ss-charts .ss-card .bp-readout{display:flex;gap:8px;flex-wrap:wrap}
+#ss-charts .ss-card .bp-readout span{background:#0b0e16;border-radius:6px;padding:5px 8px}
+@media(max-width:500px){#view-admin .ss-line label{flex:1 1 145px}.ss-tabs{gap:1px}.ss-card .bp-pair{grid-template-columns:56px minmax(0,1fr) 53px;gap:5px}}
+@media(max-width:850px){.ss-grid{grid-template-columns:minmax(0,1fr)}.ss-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-kpis section,#view-admin article.ss-card{padding:14px}.ss-kpis strong{font-size:23px}#view-admin .ss-tabs button{padding:8px}}
+
 [hidden]{display:none!important}
 .controls :is(select,input:not([type=checkbox]),textarea,button),.controls button{border:1px solid #354059;background:#101521;color:#fafafa;padding:.7rem;border-radius:.7rem;margin:.3rem .3rem .3rem 0;font-size:.88rem;max-width:100%}
 .controls :is(select,input:not([type=checkbox]),textarea),#adminNav button{display:block;width:100%}
@@ -2389,6 +2438,7 @@ base.societyTrainingMeta=raw.societyTrainingMeta||{};
         bankContributions:Array.isArray(t.bankContributions)?t.bankContributions:[],motionBank:Array.isArray(t.motionBank)?t.motionBank:undefined,
         tabbyUrl: t.tabbyUrl || t.tabby || '',
         partner: t.partner || '',
+        partnerSociety: ALLOWED_SOCIETIES.includes(t.partnerSociety)?t.partnerSociety:'',
         rooms: t.rooms ? Number(t.rooms) : null,
         circuit:categories(t.circuit).length?t.circuit:null, results:Object.fromEntries(resultsOf(t).map(({name,...r})=>[name,r])),
 
@@ -2732,7 +2782,7 @@ appState.trainingItems=appState.trainingItems.filter(x=>!String(x.id).startsWith
       uiState.scouterMode = 'debater';
       uiState.trainingTagFilter = 'all';
 
-elBy('ranking-search').value='';elBy('ranking-society-filter').value='all';elBy('timer-speech-title').value='';elBy('training-search').value='';elBy('motionEditor').open=false;
+elBy('ranking-search').value='';elBy('timer-speech-title').value='';elBy('training-search').value='';elBy('motionEditor').open=false;
       resetFilters(true);
 
       const auth = document.getElementById('auth-screen');
@@ -3184,8 +3234,8 @@ if(uiState.activeView==='dashboard'){if(uiState.scouterMode==='adjudication')cou
       }
     }
 
-    function roundMatchesFilters(round, tournament) {
-      const f = uiState.filters;
+    function roundMatchesFilters(round, tournament, f=uiState.filters) {
+
       if (f.tournament !== 'all' && tournament.id !== f.tournament) return false;
       if (f.partner !== 'all' && (tournament.partner || '').trim() !== f.partner) return false;
       if (f.bench !== 'all') {
@@ -4226,13 +4276,13 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
         yearSel.value = String(uiState.rankingYear);
       }
 
-      const socSel = document.getElementById('ranking-society-filter');
-      const prevSoc = socSel ? socSel.value : 'all';
-      if (socSel) {
-        socSel.innerHTML = '<option value="all">Todas as sociedades</option>' +
-          ALLOWED_SOCIETIES.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-        socSel.value = ALLOWED_SOCIETIES.includes(prevSoc) ? prevSoc : 'all';
-      }
+
+
+
+
+
+
+
 
       // Calcula S_max dinâmico da temporada entre todos os participantes
       let seasonSmax = 0;
@@ -4259,10 +4309,10 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
       document.getElementById('ranking-total-participants').textContent = String(ranked.length);
 
       const query = (document.getElementById('ranking-search')?.value || '').trim().toLowerCase();
-      const socFilter = socSel ? socSel.value : 'all';
+
 
       const visible = ranked.filter((r) => {
-        if (socFilter !== 'all' && r.society !== socFilter) return false;
+        if (pageScopes.ranking && !pageScopes.ranking.includes(r.society)) return false;
         if (query && !r.name.toLowerCase().includes(query)) return false;
         return true;
       });
@@ -4337,7 +4387,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
 
                 </div>
                 <p class="mt-1 text-xs text-zinc-400">
-                  ${formatDateBR(t.date)} • Dupla: <strong class="text-zinc-200">${escapeHtml(t.partner || '—')}</strong>
+                  ${formatDateBR(t.date)} • Dupla: <strong class="text-zinc-200">${escapeHtml(t.partner || '—')}</strong> ${t.partnerSociety?escapeHtml(t.partnerSociety):''}
                   ${t.rooms ? ` • ${t.rooms} salas` : ''}
                   • ${rounds.length} ${rounds.length === 1 ? 'rodada' : 'rodadas'}
                   ${spk >= 0 ? ` • Média ${spk.toFixed(1)} spk` : ''}
@@ -4740,7 +4790,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
           field('highest').value=data.elimPanelRounds.map(r=>r.stage).sort((a,b)=>rank(b)-rank(a))[0]||(data.rounds.length?'Classificatórias':data.noJudgedRounds?'Não julguei':'');
           handleAdjRoleChange();handleAdjHighestChange();
         }else{
-          field('partner').value=data.partner||old?.partner||'';suggestPartners();
+          field('partner').value=data.partner||old?.partner||'';field('partner-soc').value=tabFold(old?.partner)===tabFold(field('partner').value)?old?.partnerSociety||'':'';suggestPartners();
           field('circuit').value=data.circuit||data.meta.circuit;
           const results={};
           for(const [key,r] of Object.entries(data.results)){
@@ -4853,6 +4903,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
     function openTournamentModal(editId = null) {
       tabReset(false);
       document.getElementById('form-tournament').reset();
+      elBy('t-partner-soc').replaceChildren(new Option('Não informada',''),...ALLOWED_SOCIETIES.map(s=>new Option(s,s)));
       document.getElementById('t-id').value = '';
       if (editId) {
         const t = appState.tournaments.find((x) => x.id === editId);
@@ -4863,6 +4914,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
         document.getElementById('t-date').value = t.date || '';
         document.getElementById('t-tabby').value = t.tabbyUrl || '';
         document.getElementById('t-partner').value = t.partner || '';
+        elBy('t-partner-soc').value=t.partnerSociety||'';
         document.getElementById('t-rooms').value = t.rooms || '';
 elBy('t-circuit').value=t.circuit||'';renderCategoryForm(t);
 
@@ -4899,7 +4951,7 @@ function suggestPartners(){
  area.textContent='Duplas anteriores';
  for(const {v} of matches){
    const b=document.createElement('button');b.type='button';b.textContent=v;
-   b.onclick=()=>{field.value=v;area.replaceChildren();field.focus()};
+   b.onclick=()=>{field.value=v;const previous=new Set(appState.tournaments.filter(t=>t.partner===v&&t.partnerSociety).map(t=>t.partnerSociety));elBy('t-partner-soc').value=previous.size===1?[...previous][0]:'';area.replaceChildren();field.focus()};
    area.append(b)
  }
 }
@@ -4941,6 +4993,7 @@ if(transferBreak){
         date: document.getElementById('t-date').value,
         tabbyUrl: document.getElementById('t-tabby').value.trim(),
         partner: document.getElementById('t-partner').value.trim(),
+        partnerSociety:elBy('t-partner-soc').value,
         rooms: roomsVal,
 circuit,results,
 
@@ -6928,6 +6981,7 @@ async function loadAssigned(uid){
  }catch(err){showToast('Não foi possível atualizar as formações.','error')}
 }
 function resetAdmin(){
+ adminPage='';pageScopes={};superState=null;
  analysisView='overview';periodAccount=null;elBy('evo-metric').value='mean';
  access=null;adminMode=false;inspectionUser=null;members=[];lessons=[];revision++;assignmentSeq++;
  elBy('inspection').hidden=elBy('adminNav').hidden=elBy('modeBtn').hidden=true;elBy('rank-admin').hidden=true;cachedRemoteRankingRows=[];elBy('ranking-table-body').replaceChildren();
@@ -6942,70 +6996,482 @@ async function loadAccess(uid){
  if(error)throw error;
  if(data?.role!=='super_admin'&&!(data?.role==='society_admin'&&ALLOWED_SOCIETIES.includes(data.society)))return;
  access=data;elBy('modeBtn').hidden=false;elBy('rank-admin').hidden=data.role!=='super_admin';
- const sel=elBy('adminSoc');sel.disabled=data.role!=='super_admin';
- sel.replaceChildren(...(sel.disabled?[data.society]:ALLOWED_SOCIETIES).map(x=>new Option(x,x)));
- sel.value=sel.disabled?data.society:appState.profile.society||ALLOWED_SOCIETIES[0];
+
+
+
  }catch{showToast('Não foi possível verificar o acesso administrativo.','error')}
 }
 function toggleAdmin(on=!adminMode){
  if(!access)return;
+ adminPage='';pageScopes={};superState=null;members=[];lessons=[];elBy('view-admin').replaceChildren();
  adminMode=on;inspectionUser=null;revision++;resetFilters(true);elBy('inspection').hidden=true;
  elBy('modeBtn').textContent=on?'Modo Debatedor':'Painel Admin';elBy('adminNav').hidden=!on;
  document.querySelectorAll('.nav-btn').forEach(b=>b.hidden=on);
- if(on)return adminTab('members');
+ if(on)return adminTab('super');
  populateFilterOptions();switchView('dashboard');setScouterMode('debater')
 }
 function analytics(){return inspectionUser?.state||appState}
-function societyScope(){return !adminMode?'':access?.role==='super_admin'?elBy('adminSoc').value:access?.society}
+
 function memberStats(user){
  const stats=only=>Array.isArray(only)?only.map(({motionBank,bankContributions,...t})=>t):[];
  return normalizeState({tournaments:stats(user.tournaments),adjudications:stats(user.adjudications)});
 }
-async function adminTab(tab){if(!['members','ranking','training'].includes(tab))return;if(tab==='ranking'&&!canRank())return;
- const soc=societyScope();if(!ALLOWED_SOCIETIES.includes(soc))return;
- const token=++revision;inspectionUser=null;elBy('inspection').hidden=true;resetFilters(true);
- document.querySelectorAll('#adminNav button').forEach((b,i)=>b.classList.toggle('active',['members','ranking','training'][i]===tab));
- if(tab==='ranking')return switchView('ranking');
- switchView('admin');elBy('page-title').textContent='Painel Admin';
- const box=elBy('view-admin');box.textContent='Carregando…';
- try{
- const [users,training]=await Promise.all([pages(()=>scouterSupabase.from('scouter_users').select('id,username,full_name,society,tournaments:app_state->tournaments,adjudications:app_state->adjudications').eq('society',soc)),pages(()=>scouterSupabase.from('society_trainings').select('*').eq('society',soc))]);
- if(token!==revision)return;
- members=users.filter(x=>x.society===soc).map(x=>({id:x.id,username:x.username,name:x.full_name||x.username,state:memberStats(x)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
- lessons=training.filter(x=>x.society===soc).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
- box.innerHTML='<small>'+(access.role==='super_admin'?'Super Admin':'Admin da sociedade')+' · '+esc(soc)+'</small><h2>'+({members:'Scouter · Membros',training:'Formações da sociedade'})[tab]+'</h2><div id="adminTools"></div><div id="adminList" class="grid gap-x-4 md:grid-cols-2"></div>';
- if(tab==='training')return trainingPanel();
- const tools=elBy('adminTools'),list=elBy('adminList');
- if(tab==='members'){
- if(access?.role==='super_admin'){
-   const [{data,error},supers]=await Promise.all([scouterSupabase.rpc('society_admin_ids',{expected_society:soc}),scouterSupabase.rpc('scouter_super_ids')]);
-   if(token!==revision)return;
-   if(error)throw error;
-   const admins=new Set(data);
-   if(supers.error||!Array.isArray(supers.data))throw Error('Perfis indisponíveis');
-   members.forEach(m=>{m.isAdmin=admins.has(m.id);m.isSuper=supers.data.includes(m.id)});
- }
- const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
- tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.flatMap(resultsOf).filter(x=>isElimStage(x.highestRound)).length+' breaks · '+(speaks.length?(speaks.reduce((a,b)=>a+b,0)/speaks.length).toFixed(2):'—')+' speaks · '+lessons.length+' formações</article><input placeholder="Buscar membro" type="search"><button onclick="adminTab(\'members\')">Atualizar dados</button>';
- const search=tools.querySelector('input');
- search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isSuper?' <small class="text-gold-300">Super Admin</small>':m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
- search.oninput();return
- }
-
-
-
-
-
-
-
-
-
-
- }catch(err){console.error(err);if(token===revision)box.textContent='Não foi possível abrir esta aba. Selecione-a novamente para tentar outra vez.'}
+// Administração. O escopo da consulta vem da autorização da conta.
+// As seleções são temporárias e independentes em cada página.
+let adminPage='', pageScopes={}, superState=null;
+function allowedSociety(s){return adminMode && ALLOWED_SOCIETIES.includes(s) && (canRank()||access?.role==='society_admin'&&s===access.society)}
+function inScope(s){return allowedSociety(s)&&(!pageScopes[adminPage]||pageScopes[adminPage].includes(s))}
+function multiPick(host,items,current,noun,all,apply){
+ const d=document.createElement('details');d.className='ss-pick';
+ const selected=new Set(current??items.map(x=>x[0]));
+ const count=items.filter(([v])=>selected.has(v)).length;
+ d.innerHTML='<summary>'+esc(count===items.length?all:count===1?items.find(([v])=>selected.has(v))[1]:count+' '+noun)+'</summary><div class="ss-pop"><input type="search" placeholder="Buscar '+noun+'" aria-label="Buscar '+noun+'"><button type="button">Todos</button><button type="button">Limpar</button><div class="ss-scroll"></div><button type="button" class="active">Aplicar</button></div>';
+ d.addEventListener('focusout',e=>{if(e.relatedTarget&&!d.contains(e.relatedTarget))d.open=false});
+ const rows=d.querySelector('.ss-scroll'), search=d.querySelector('input'),[allBtn,clear,ok]=d.querySelectorAll('button');
+ rows.innerHTML=items.map(([v,label])=>'<label><input type="checkbox" '+(selected.has(v)?'checked':'')+'> '+esc(label)+'</label>').join('')||'Sem opções';
+ const checks=[...rows.querySelectorAll('input')];
+ search.oninput=()=>checks.forEach((c,i)=>c.parentNode.hidden=!tabFold(items[i][1]).includes(tabFold(search.value)));
+ allBtn.onclick=()=>checks.forEach(c=>c.checked=true);clear.onclick=()=>checks.forEach(c=>c.checked=false);
+ ok.onclick=()=>{
+   const ids=items.filter((x,i)=>checks[i].checked).map(x=>x[0]);
+   if(!ids.length)return showToast('Selecione ao menos uma opção.','info');
+   d.open=false;apply(ids.length===items.length?null:ids)
+ };
+ d.onkeydown=e=>{if(e.key==='Escape')d.open=false};
+ d.ontoggle=()=>{if(d.open){document.querySelectorAll('.ss-pick[open]').forEach(other=>{if(d!==other)other.open=false});search.focus({preventScroll:true})}};
+ host.replaceChildren(d)
 }
+function societyPicker(host,tab){
+ if(!canRank())return;
+ multiPick(host,ALLOWED_SOCIETIES.map(s=>[s,s]),pageScopes[tab],'sociedades','Todas as sociedades',ids=>{
+   pageScopes[tab]=ids;
+   if(tab==='super'&&superState)superState.ids=null;
+   if(tab==='ranking'){societyPicker(host,tab);renderRankingView()}else adminTab(tab,true)
+ })
+}
+async function adminTab(tab,keep=false){
+ if(!adminMode||!access||!['super','members','ranking','training'].includes(tab)||tab==='ranking'&&!canRank())return;
+ if(!canRank()&&!allowedSociety(access.society))return;
+ if(!keep)delete pageScopes[tab];
+ if(tab==='super'&&!keep)superState=null;
+ adminPage=tab;
+ const token=++revision;inspectionUser=null;members=[];lessons=[];elBy('inspection').hidden=true;resetFilters(true);
+ document.querySelectorAll('#adminNav button').forEach((b,i)=>b.classList.toggle('active',['super','members','ranking','training'][i]===tab));
+ if(tab==='ranking'){societyPicker(elBy('ranking-society-filter'),tab);return switchView('ranking')}
+ switchView('admin');
+ const title={super:'Super Scouter',members:'Scouter · Membros',training:'Treinamento'}[tab];
+ elBy('page-title').textContent=title;
+ const box=elBy('view-admin');
+ box.innerHTML='<div class="ss-head"><div id="scopePicker"></div><button id="ss-refresh">Atualizar dados</button></div><div id="ss-body" aria-live="polite">Carregando…</div>';
+ const body=elBy('ss-body');
+ if(canRank())societyPicker(elBy('scopePicker'),tab);else elBy('scopePicker').textContent=access.society;
+ elBy('ss-refresh').onclick=()=>adminTab(tab,true);
+ const scopes=ALLOWED_SOCIETIES.filter(inScope);
+ const scoped=q=>canRank()?q.in('society',scopes):q.eq('society',access.society);
+ try{
+   const cols='id,username,full_name,society'+(tab==='training'?'':',tournaments:app_state->tournaments,adjudications:app_state->adjudications');
+   const [users,training]=await Promise.all([pages(()=>scoped(scouterSupabase.from('scouter_users').select(cols))),tab==='training'?pages(()=>scoped(scouterSupabase.from('society_trainings').select('*'))):[]]);
+   if(token!==revision)return;
+   members=users.filter(x=>inScope(x.society)).map(x=>({id:x.id,society:x.society,username:x.username,name:x.full_name||x.username||'Membro',state:tab==='training'?null:memberStats(x)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+   if(tab==='super')return superPanel(body);
+   lessons=training.filter(x=>inScope(x.society)).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+   if(tab==='members'&&canRank()){
+     const societies=[...new Set(members.map(m=>m.society))];
+     const [supers,...roles]=await Promise.all([scouterSupabase.rpc('scouter_super_ids'),...societies.map(s=>scouterSupabase.rpc('society_admin_ids',{expected_society:s}))]);
+     if(token!==revision)return;
+     if([supers,...roles].some(r=>r.error||!Array.isArray(r.data)))throw Error('Perfis indisponíveis');
+     const admins=new Set(roles.flatMap(r=>r.data));
+     members.forEach(m=>{m.isAdmin=admins.has(m.id);m.isSuper=supers.data.includes(m.id)})
+   }
+   body.innerHTML='<div id="adminTools"></div><div id="adminList" class="grid gap-x-4 md:grid-cols-2"></div>';
+   if(tab==='training')return trainingPanel();
+   const tools=elBy('adminTools'),list=elBy('adminList');
+   const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
+   tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.flatMap(resultsOf).filter(x=>isElimStage(x.highestRound)).length+' participações com break · '+asNumber(calcMean(speaks))+' speaks</article><input placeholder="Buscar membro" type="search">';
+   const search=tools.querySelector('input');
+   search.oninput=()=>list.innerHTML=members.map((m,i)=>tabFold(m.name+' '+m.society).includes(tabFold(search.value))?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isSuper?' <small class="text-gold-300">Super Admin</small>':m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3><small>'+esc(m.society)+'</small><br>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
+   search.oninput()
+ }catch(err){console.error(err);if(token===revision)body.textContent='Não foi possível abrir esta aba. Tente atualizar os dados.'}
+}
+
+// Cada inscrição pertence ao seu membro. Só unimos resultados de dupla
+// quando ambos os registros se identificam de forma recíproca e inequívoca.
+function ssGroup(rows,key){
+ const map=new Map();
+ for(const r of rows){const k=key(r);if(!map.has(k))map.set(k,[]);map.get(k).push(r)}
+ return map
+}
+function ssEntries(roster,adj){
+ const entries=[],roots=new Map();
+ for(const m of roster)for(const t of adj?m.state.adjudications:m.state.tournaments){
+   const fallback=JSON.stringify([tabFold(t.name),t.date,t.circuit]),url=tabRoot(t.tabbyUrl);
+   if(url){if(!roots.has(fallback))roots.set(fallback,new Set());roots.get(fallback).add(url)}
+   entries.push({...t,m,uid:m.id,url,fallback})
+ }
+ for(const t of entries){
+   const links=roots.get(t.fallback);
+   t.event=t.url||(links?.size===1?[...links][0]:t.fallback);
+   t.team=JSON.stringify([t.event,t.uid]);
+   if(!adj)t.levels=roomTrajectory(t)
+ }
+ if(!adj)for(const list of ssGroup(entries,t=>t.event).values()){
+   const names=m=>[m.name,m.username].filter(Boolean).map(tabFold);
+   const peers=new Map(list.map(t=>[t,list.filter(u=>t.uid!==u.uid&&names(t.m).includes(tabFold(u.partner))&&names(u.m).includes(tabFold(t.partner))&&(!t.partnerSociety||t.partnerSociety===u.m.society)&&(!u.partnerSociety||u.partnerSociety===t.m.society))]));
+   for(const t of list){
+     const [u]=peers.get(t);
+     if(u&&peers.get(t).length===1&&peers.get(u).length===1){
+       t.team=JSON.stringify([t.event,...[t.uid,u.uid].sort()]);
+       t.peer=t.partnerSociety||u.m.society
+     }else t.peer=t.partnerSociety;
+     t.kind=!t.peer?'unknown':t.peer===t.m.society?'same':'mixed'
+   }
+ }
+ return entries
+}
+const ssUnique=rows=>new Set(rows.map(r=>r.uid)).size;
+const ssRate=(a,b)=>b?100*a/b:null;
+const ssMean=a=>calcMean(a.filter(Number.isFinite));
+function ssStats(rows,weight){
+ const per=weight==='member'?[...ssGroup(rows,r=>r.uid).values()]:[rows];
+ const stats=per.map(rs=>({...roundStats(rs),fourth:ssRate(rs.filter(r=>r.placement===4).length,rs.length)}));
+ return {n:rows.length,people:ssUnique(rows),...Object.fromEntries(['th','pts','first','fourth','sp','sd'].map(k=>[k,ssMean(stats.map(s=>s[k]))]))}
+}
+function ssTotals(cups){
+ const teamCount=rows=>new Set(rows.map(t=>t.team)).size;
+ const hit=test=>cups.filter(t=>t.awards.some(test));
+ const br=hit(a=>isElimStage(a.highestRound)),finals=hit(a=>['Final','Campeão'].includes(a.highestRound)),titles=hit(a=>a.highestRound==='Campeão');
+ const top=cups.flatMap(t=>t.awards.filter(a=>a.topSpeakerPos).map(a=>({...a,uid:t.uid})));
+ const teams=teamCount(cups);
+ return {events:new Set(cups.map(t=>t.event)).size,people:ssUnique(cups),n:cups.length,teams,breaks:teamCount(br),finals:teamCount(finals),titles:teamCount(titles),br:ssRate(teamCount(br),teams),top:top.length,open:top.filter(a=>a.name==='Open').length,topPeople:ssUnique(top),brPeople:ssUnique(br),finalPeople:ssUnique(finals),titlePeople:ssUnique(titles)}
+}
+function ssData(entries,f){
+ const cups=[],rows=[],awards=[];
+ const filtered=f.bench!=='all'||f.role!=='all'||f.tag!=='all'||f.motionType!=='all'||f.search;
+ const [c,cat]=f.category.split('/');
+ for(const t of entries){
+   if(f.ids&&!f.ids.includes(t.uid)||f.event&&t.event!==f.event||f.from&&t.date<f.from||f.to&&t.date>f.to)continue;
+   if(f.adj){
+     if(!f.judge||f.judge===t.role||f.judge==='ORG'&&ADJ_ORG_ROLES.includes(t.role))cups.push(t);
+     continue
+   }
+   if(c&&t.circuit!==c||f.kind&&t.kind!==f.kind||f.partner&&t.partner!==f.partner||f.peer&&t.peer!==f.peer)continue;
+   const matches=t.rounds.filter(r=>!filtered||roundMatchesFilters(r,t,{...f,partner:'all'}));
+   if(filtered&&!matches.length)continue;
+   const item={...t,awards:resultsOf(t).filter(a=>!cat||cat===a.name)};
+   cups.push(item);
+   if(item.awards.length)awards.push(item);
+   for(const r of matches)if(r.phase!=='outround')rows.push({...r,uid:t.uid,cup:item,level:t.levels.get(r.id)})
+ }
+ return {cups,rows,awards}
+}
+const ssDimensions={
+ bench:'Bancadas',role:'Posições de fala',group:'Funções agrupadas',motionType:'Tipos de moção',tag:'Temas'
+};
+function ssBuckets(rows,key){
+ const map=new Map();
+ for(const r of rows){
+   const groups=[['Primeira casa','1G 1O'],['Segunda casa','2G 2O'],['Governo','1G 2G'],['Oposição','1O 2O'],['Abertura','PM LO'],['Adjuntos','AG AO'],['Extensão','EG EO'],['Whip','WG WO'],['Primeiro discurso','PM LO EG EO'],['Segundo discurso','AG AO WG WO']];
+   const labels=key==='group'?groups.filter(([,codes],i)=>codes.split(' ').includes(i<4?r.bench:r.role)).map(g=>g[0]):key==='tag'?r.tags:key==='motionType'&&!r.motion?[]:[r[key]];
+   const seen=new Set();
+   for(const label of labels){
+     const id=tabFold(label);
+     if(!id||id==='nao informada'||seen.has(id))continue;
+     seen.add(id);
+     if(!map.has(id))map.set(id,{label,rs:[]});
+     map.get(id).rs.push(r)
+   }
+ }
+ return [...map.values()]
+}
+function ssDifficulties(rows,key){
+ return ssBuckets(rows,key).map(({label,rs})=>{
+   const valid=[...ssGroup(rs,r=>r.uid).values()].filter(g=>g.length>=5);
+   const below=valid.filter(g=>roundStats(g).th<50).map(g=>g[0].cup.m);
+   return {label,below,eligible:valid.length,value:ssRate(below.length,valid.length),n:rs.length}
+ }).sort((a,b)=>(b.value??-1)-(a.value??-1)||b.eligible-a.eligible)
+}
+
+const ssMetrics={th:'Top Half',sp:'Média de speaks',pts:'Pontos por rodada',first:'1º lugar',fourth:'4º lugar',sd:'Desvio padrão'};
+const ssFmt=(v,k)=>v==null?'—':['th','first','fourth','br','relative'].includes(k)?pctBP(v):asNumber(v);
+const ssCard=(title,body,wide=false)=>'<article class="scouter-card ss-card '+(wide?'ss-wide':'')+'"><h3>'+esc(title)+'</h3>'+body+'</article>';
+const ssKpis=items=>'<div class="ss-kpis">'+items.map(([label,value,note])=>'<section class="scouter-card"><h3>'+esc(label)+'</h3><strong>'+esc(value)+'</strong><small>'+esc(note)+'</small></section>').join('')+'</div>';
+const ssEmpty=msg=>'<p class="ss-note">'+esc(msg||'Sem dados para estes filtros.')+'</p>';
+const ssRail=(pct,red=false)=>'<span class="rail"><i '+(red?'class="ss-red"':'')+' style="width:'+Math.max(0,Math.min(100,pct||0))+'%"></i></span>';
+function ssBars(entries){
+ return entries.map(([name,n,total,note])=>'<div class="ss-bar"><span>'+esc(name)+'<small>'+esc(note)+'</small></span>'+ssRail(ssRate(n,total))+'<b>'+esc(n)+'</b></div>').join('')||ssEmpty()
+}
+function ssReadout(rs,f,label){
+ const s=ssStats(rs,f.weight),metric=f.metric;
+ const limit={sp:100,pts:3,sd:12}[metric]||100;
+ return '<details class="bp-row"><summary><span class="bp-name">'+esc(label)+'<small>'+s.n+' registros · '+s.people+' membros</small></span>'+ssRail(ssRate(s[metric],limit),metric==='fourth')+'<b>'+ssFmt(s[metric],metric)+'</b></summary><div class="bp-readout">'+Object.entries(ssMetrics).map(([k,v])=>'<span>'+v+' '+ssFmt(s[k],k)+'</span>').join('')+'</div></details>'
+}
+function ssSelect(key,label,choices,f){
+ const entries=Array.isArray(choices)?choices:Object.entries(choices);
+ if(!entries.some(([k])=>k===f[key]))f[key]=entries[0]?.[0]||'';
+ return '<label>'+esc(label)+'<select data-ss="'+key+'">'+entries.map(([k,v])=>'<option value="'+esc(k)+'" '+(f[key]===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'
+}
+const ssDate=(key,label,f)=>'<label>'+label+'<input data-ss="'+key+'" type="date" value="'+esc(f[key])+'"></label>';
+const ssChoices=(rows,key,all,empty='')=>[[empty,all],...[...new Set(rows.map(t=>t[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(x=>[x,x])];
+const ssDefault=()=>({ids:null,adj:false,page:'overview',weight:'member',category:'',event:'',kind:'',peer:'',partner:'',from:'',to:'',judge:'',bench:'all',role:'all',tag:'all',motionType:'all',search:'',tournament:'all',metric:'th',dimension:'role',time:'month',trend:'sp',series:'both',expanded:false});
+function superPanel(host){
+ const f=superState??=ssDefault();
+ if(f.ids){f.ids=f.ids.filter(id=>members.some(m=>m.id===id));if(!f.ids.length)f.ids=null}
+ const all=ssEntries(members,f.adj);
+ const list=all.filter(t=>!f.ids||f.ids.includes(t.uid));
+ const events=[...ssGroup(list,t=>t.event)].map(([key,[t]])=>[key,t.name+' · '+formatDateBR(t.date),t.date]).sort((a,b)=>b[2].localeCompare(a[2]));
+ const tabs=(choices,choice,k)=>'<div class="ss-tabs">'+Object.entries(choices).map(([a,b])=>'<button data-'+k+'="'+a+'" aria-pressed="'+(a===choice)+'">'+b+'</button>').join('')+'</div>';
+ const cats=[['','Geral']];
+ for(const c of Object.keys(circuits)){
+   if(!list.some(t=>t.circuit===c))continue;
+   cats.push([c,c==='BR'?'Brasil · Todas':'Inglês · Todas']);
+   for(const name of categories(c))if(list.some(t=>t.circuit===c&&t.results[name]))cats.push([c+'/'+name,categoryLabel(c,name)])
+ }
+ const clone=id=>Array.from(elBy(id).options,o=>[o.value,o.text]);
+ const filters=ssSelect('event','Campeonato',[['','Todos os campeonatos'],...events],f)+ssDate('from','De',f)+ssDate('to','Até',f)+(f.adj?
+ ssSelect('judge','Função',{ '':'Todas',ORG:'CA Team',...Object.fromEntries(ADJ_ROLES.map(k=>[k,k]))},f):
+ ssSelect('kind','Dupla',{'':'Todas','same':'Mesma sociedade','mixed':'Sociedades diferentes','unknown':'Sociedade não informada'},f)+
+ ssSelect('peer','Sociedade do parceiro',ssChoices(list,'peer','Todas as sociedades'),f)+ssSelect('partner','Parceiro',ssChoices(list,'partner','Todos'),f)+
+ ssSelect('bench','Bancada',clone('filter-bench'),f)+ssSelect('role','Posição de fala',clone('filter-role'),f)+ssSelect('motionType','Tipo de moção',clone('filter-motion-type'),f)+
+ ssSelect('tag','Tema',ssChoices(list.flatMap(t=>t.rounds.flatMap(r=>r.tags.map(tag=>({tag})))),'tag','Todos','all'),f)+'<label>Buscar na moção<input type="search" data-ss="search" value="'+esc(f.search)+'" placeholder="Palavra ou expressão"></label>');
+ host.innerHTML='<div class="ss-head"><div id="ss-who"></div>'+tabs({debate:'Debatedor',adj:'Adjudicador'},f.adj?'adj':'debate','mode')+'</div>'+
+ '<div class="ss-line">'+(f.adj?'':ssSelect('category','Categoria',cats,f)+ssSelect('weight','Médias',{member:'Por membro',round:'Por rodada'},f))+
+ '<button id="ss-toggle" aria-expanded="'+f.expanded+'">Filtros '+(f.expanded?'−':'+')+'</button><button id="ss-clear">Limpar filtros</button></div>'+
+ '<div id="ss-filters" class="ss-filters" '+(f.expanded?'':'hidden')+'>'+filters+'</div>'+
+ (f.adj?'':tabs({overview:'Visão geral',performance:'Desempenho',evolution:'Evolução'},f.page,'section'))+'<div id="ss-charts"></div>';
+ host.removeAttribute('aria-live');
+ const rebuild=()=>superPanel(host);
+ multiPick(elBy('ss-who'),members.map(m=>[m.id,m.name+(canRank()?' · '+m.society:'')]),f.ids,'membros','Todos os membros',ids=>{f.ids=ids;rebuild()});
+ const charts=elBy('ss-charts');
+ const paint=()=>{
+   if(f.from&&f.to&&f.from>f.to){charts.innerHTML=ssEmpty('Confira as datas do período.');return}
+   const data=ssData(all,f);
+   const main=f.adj?ssJudges(data.cups):f.page==='performance'?ssPerformance(data,f):f.page==='evolution'?ssEvolution(data,f):ssOverview(data,f);
+   charts.innerHTML='<div class="ss-note">'+ssUnique(data.cups)+' de '+(f.ids?.length??members.length)+' membros com registros · '+data.cups.length+' participações'+(f.adj?'':' · '+data.rows.length+' registros de classificatórias')+(!f.adj&&f.category.includes('/')?' · Classificatórias do circuito, conquistas da categoria.':'')+'</div>'+main;
+   if(!f.adj&&f.page!=='performance')ssDrawTrend(data,f,charts);
+   charts.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>inspectMember(Number(b.dataset.person)));
+ };
+ host.onchange=e=>{
+   const k=e.target.dataset.ss;if(!k)return;
+   if(['from','to','event'].includes(k))f.periods=false;
+   f[k]=k==='search'?e.target.value.trim().toLowerCase():e.target.value;
+   paint()
+ };
+ host.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{f.page=b.dataset.section;rebuild()});
+ host.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{f.adj=b.dataset.mode==='adj';f.event='';rebuild()});
+ elBy('ss-toggle').onclick=()=>{f.expanded=!f.expanded;rebuild()};
+ elBy('ss-clear').onclick=()=>{superState={...ssDefault(),page:f.page,adj:f.adj};delete pageScopes.super;adminTab('super',true)};
+ paint()
+}
+function ssOverview({cups,rows,awards},f){
+ const s=ssStats(rows,f.weight),a=ssTotals(awards);
+ const places=[1,2,3,4].map(n=>{const count=rows.filter(r=>r.placement===n).length;return [n+'º lugar',count,rows.length,pctBP(ssRate(count,rows.length))]});
+ const wins=ssBars([['Breaks',a.breaks,a.teams,a.brPeople+' membros'],['Finais',a.finals,a.teams,a.finalPeople+' membros'],['Títulos',a.titles,a.teams,a.titlePeople+' membros']]);
+ const breakdown=[...ssGroup(awards,t=>t.kind)].map(([k,g])=>{const v=ssTotals(g);return [{same:'Mesma sociedade',mixed:'Sociedades diferentes',unknown:'Não informada'}[k],v.teams,a.teams,v.breaks+' breaks · '+v.titles+' títulos']});
+ return ssKpis([['Média de speaks',ssFmt(s.sp,'sp'),f.weight==='member'?'Mesmo peso por membro':'Mesmo peso por discurso'],['Top Half',pctBP(s.th),asNumber(s.pts)+' pontos por rodada'],['Porcentagem de break',pctBP(a.br),a.breaks+' de '+a.teams+' duplas em torneios'],['Top 10 Speaker',a.top,a.open+' Open · '+a.topPeople+' membros']])+
+ '<div class="ss-grid">'+ssCard('Conquistas',ssEmpty(a.events+' campeonatos · '+a.n+' participações individuais')+wins)+ssCard('Colocações · Classificatórias',ssBars(places))+ssCard('Duplas por sociedade',ssBars(breakdown)+ssEmpty('Cada dupla conta uma vez por campeonato quando os cadastros coincidem.'))+
+ ssCard('Conquistas por categoria',[...ssGroup(awards.flatMap(t=>t.awards.map(x=>({...t,awards:[x],key:categoryLabel(t.circuit,x.name)}))),t=>t.key)].map(([label,group])=>{const v=ssTotals(group);return '<div class="ss-item"><b>'+esc(label)+'</b><small>'+v.breaks+' breaks · '+v.finals+' finais · '+v.titles+' títulos · '+v.top+' Top 10</small></div>'}).join('')||ssEmpty())+'</div>'+ssTrendPanel(f)
+}
+
+function ssPerformance({rows,awards},f){
+ const diff=ssDifficulties(rows,f.dimension);
+ const concerns=diff.map(({label,n,eligible,value,below})=>{
+   const alert=below.length>=3;
+   const note=eligible?below.length+' de '+eligible+' membros elegíveis':'Amostra insuficiente';
+   return '<details class="bp-row"><summary><span class="bp-name">'+esc(label)+'<small>'+note+' · '+n+' registros</small></span>'+ssRail(value,alert)+'<b>'+pctBP(value)+'</b></summary><div class="bp-readout">'+(below.map(m=>'<button data-person="'+members.indexOf(m)+'">'+esc(m.name)+' ↗</button>').join('')||'Nenhum membro abaixo do limite com cinco rodadas.')+'</div></details>'
+ }).join('');
+ const levels=[...ssGroup(rows,r=>r.level)].sort(([a],[b])=>(a??Infinity)-(b??Infinity));
+ const rooms=levels.map(([k,rs])=>{
+   const s=ssStats(rs,f.weight);
+   return '<section><h4>'+(k==null?'Histórico incompleto':'Nível '+(k>0?'+':'')+k)+'<span>'+s.people+' membros · '+rs.length+' registros</span></h4>'+
+   [['Speaks','sp'],['Top Half','th'],['4º lugar','fourth']].map(([title,key])=>'<div class="bp-pair"><strong>'+title+'</strong>'+ssRail(s[key],key==='fourth')+'<b>'+ssFmt(s[key],key)+'</b></div>').join('')+'</section>'
+ }).join('');
+ const blocks=Object.entries(ssDimensions).map(([key,label])=>{
+   const groups=ssBuckets(rows,key);
+   if(key==='tag')groups.sort((a,b)=>b.rs.length-a.rs.length);
+   return ssCard(label,groups.map(({label,rs})=>ssReadout(rs,f,label)).join('')||ssEmpty())
+ }).join('');
+ const ranked=ssBuckets(rows,'tag').filter(({rs})=>rs.filter(r=>f.metric!=='sp'||Number.isFinite(r.speaks)).length>=5).map(g=>({...g,v:ssStats(g.rs,f.weight)[f.metric]})).filter(g=>g.v!=null).sort((a,b)=>['fourth','sd'].includes(f.metric)?a.v-b.v:b.v-a.v);
+ const pairs=ssGroup(awards,t=>[tabFold(t.m.name),tabFold(t.partner)].sort().join('|')+'|'+[t.m.society,t.peer||'?'].sort().join('|'));
+ const pairInfo=[...pairs.values()].map(g=>{
+   const [t]=g,v=ssTotals(g),ids=new Set(g.map(x=>x.team)),filtered=rows.filter(r=>ids.has(r.cup.team)),s=ssStats(filtered,f.weight);
+   return '<div class="ss-item"><b>'+esc(t.m.name+' + '+t.partner)+'</b><small>'+esc(t.m.society+' · '+(t.peer||'Não informada'))+'</small><small>'+v.events+' campeonatos · '+v.breaks+' breaks · '+v.titles+' títulos · '+pctBP(s.th)+' Top Half · '+asNumber(s.sp)+' speaks</small></div>'
+ }).join('');
+ return ssCard('Frequência de dificuldades',ssSelect('dimension','Analisar por',ssDimensions,f)+ssEmpty('Top Half abaixo de 50% entre membros com pelo menos cinco classificatórias no recorte. Vermelho indica três ou mais membros com dificuldade. Abra a linha para ver os nomes.')+(concerns||ssEmpty()))+
+ ssCard('Desempenho por nível de sala',ssEmpty('A primeira rodada começa no nível 0. Para a próxima, o 1º lugar soma 1, o 2º mantém o nível, o 3º tira 1 e o 4º tira 2. O saldo estima a competitividade, sem medir diretamente a força dos adversários.')+'<div class="bp-panels">'+(rooms||ssEmpty())+'</div>')+
+ '<div class="ss-line">'+ssSelect('metric','Desempenho por',ssMetrics,f)+'</div><div class="ss-grid">'+blocks+
+ ssCard('Classificação por tema · 5 ou mais registros',ranked.map(({label,rs},i)=>ssReadout(rs,f,(i+1)+'º · '+label)).join('')||ssEmpty('Amostra insuficiente.'))+ssCard('Duplas',pairInfo||ssEmpty(),true)+'</div>'
+}
+function ssJudges(cups){
+ const counted=cups.map(t=>({...t,counts:getAdjPanelCounts(t)}));
+ const judges=counted.filter(t=>t.role==='Juiz'), breaks=judges.filter(t=>t.awards.includes('Break')||isElimStage(t.highestRound));
+ const total=key=>counted.reduce((a,t)=>a+t.counts[key],0);
+ const judged=total('Chair')+total('Wing')+total('Trainee');
+ const person=[...ssGroup(judges,t=>t.uid).values()];
+ const names=test=>person.filter(g=>!g.some(test)).map(([t])=>'<button data-person="'+members.indexOf(t.m)+'">'+esc(t.m.name)+' ↗</button>').join('')||ssEmpty('Nenhum membro neste recorte.');
+ const series=[...ssGroup(counted,t=>String(t.date).slice(0,4))].sort(([a],[b])=>a.localeCompare(b)).map(([y,g])=>{
+   const n=g.reduce((a,t)=>a+t.counts.Chair+t.counts.Wing+t.counts.Trainee,0),chair=g.reduce((a,t)=>a+t.counts.Chair,0);
+   return [y||'Sem data',chair,n,pctBP(ssRate(chair,n))+' em '+n+' rodadas']
+ });
+ return ssKpis([['Campeonatos',new Set(cups.map(t=>t.event)).size,cups.filter(t=>ADJ_ORG_ROLES.includes(t.role)).length+' participações em CA Team'],['Rodadas julgadas',judged,total('Não julguei')+' sem julgamento'],['Breaks como juiz',pctBP(ssRate(breaks.length,judges.length)),breaks.length+' de '+judges.length+' participações'],['Premiações especiais',judges.flatMap(t=>t.awards).filter(a=>a!=='Break').length,'Destaque e revelação']])+
+ '<div class="ss-grid">'+ssCard('Função no painel',ssBars(ADJ_PANEL_ROLES.slice(0,3).map(k=>[k,total(k),judged,pctBP(ssRate(total(k),judged))])))+
+ ssCard('Atuação por cargo',ssBars(ADJ_ROLES.map(k=>[k,cups.filter(t=>t.role===k).length,cups.length])))+
+ ssCard('Fase mais avançada',ssBars([...ssGroup(judges,t=>t.highestRound)].map(([k,g])=>[k,g.length,judges.length])))+
+ ssCard('Evolução de Chairs por ano',ssBars(series))+
+ ssCard('Juízes sem registro de Chair',names(t=>t.counts.Chair))+
+ ssCard('Juízes sem eliminatórias registradas',names(t=>isElimStage(t.highestRound)||t.elimPanelRounds.length))+
+ ssCard('Campeonatos adjudicados',counted.map(t=>'<div class="ss-item"><b>'+esc(t.name+' · '+t.m.name)+'</b><small>'+esc([formatDateBR(t.date),t.role,t.highestRound,...t.awards].join(' · '))+'</small></div>').join('')||ssEmpty(),true)+'</div>'
+}
+
+function ssTrendPanel(f){
+ return ssCard('Evolução coletiva e individual','<div class="ss-line">'+
+ ssSelect('trend','Indicador',{sp:'Média de speaks',th:'Top Half',pts:'Pontos por rodada',br:'Porcentagem de break',relative:'Posição relativa no Top Speaker'},f)+
+ ssSelect('time','Intervalo',{cup:'Por campeonato',month:'Por mês',half:'Por semestre',year:'Por ano'},f)+
+ ssSelect('series','Linhas',{both:'Coletiva e individuais',overall:'Só a coletiva'},f)+'</div><div id="ss-plot"></div>')
+}
+function ssTrendData({rows,cups,awards},f){
+ const metric=f.trend,rel=metric==='relative',list=rel||metric==='br'?awards:cups;
+ const period=t=>f.time==='cup'?t.event:f.time==='year'?t.date.slice(0,4):f.time==='half'?t.date.slice(0,4)+' · '+(Number(t.date.slice(5,7))<=6?'1º':'2º')+' sem.':t.date.slice(0,7);
+ const buckets=[...ssGroup([...list].sort((a,b)=>a.date.localeCompare(b.date)),period)];
+ const labels=buckets.map(([key,[t]])=>f.time==='cup'?t.name+' · '+formatDateBR(t.date):key);
+ const membersIn=[...ssGroup(list,t=>t.uid).values()].map(g=>g[0].m);
+ const split=f.series==='both'&&membersIn.length>1&&membersIn.length<=5;
+ const byTime=ssGroup(rows,r=>period(r.cup));
+ const missing=new Map();let skips=0;
+ const ranked=rel?list.flatMap(t=>{
+   const request={mode:'counts',url:t.url,speaker:t.m.name,partner:t.partner},k=JSON.stringify(request),cached=countCache.get(k);
+   return t.awards.flatMap(a=>{
+     const n=a.topSpeakerPos||a.speakerRank||cached?.ranks?.[a.name],total=a.speakerTotal||cached?.totals?.[a.name];
+     if(!n||!(total>=n)){skips++;if(t.url&&!countCache.has(k))missing.set(k,request);return []}
+     return [{t,uid:t.uid,key:categoryLabel(t.circuit,a.name),v:100*n/total}]
+   })
+ }):[];
+ const lines=[];
+ for(const label of rel?[...new Set(ranked.map(a=>a.key))]:['']){
+   for(const m of [null,...(split?membersIn:[])]){
+     const match=t=>!m||t.uid===m.id;
+     const values=buckets.map(([key,g],i)=>{
+       const ts=g.filter(match),rs=(byTime.get(key)||[]).filter(match);
+       let value;
+       if(rel){
+         const marks=ranked.filter(x=>x.key===label&&match(x)&&period(x.t)===key);
+         value=f.weight==='member'?ssMean([...ssGroup(marks,x=>x.uid).values()].map(a=>ssMean(a.map(b=>b.v)))):ssMean(marks.map(x=>x.v))
+       }else if(metric==='br')value=ssTotals(ts).br;
+       else value=ssStats(rs,f.weight)[metric];
+       return {i,value}
+     }).filter(v=>v.value!=null);
+     if(values.length)lines.push({label:[m?m.name:'Coletivo',label].filter(Boolean).join(' · '),individual:!!m,values})
+   }
+ }
+ return {lines,labels,missing,skips,many:membersIn.length>5}
+}
+function ssDrawTrend(data,f,charts){
+ const plot=charts.querySelector('#ss-plot');
+ const {lines,labels,missing,skips,many}=ssTrendData(data,f);
+ const rel=f.trend==='relative';
+ plot.innerHTML=(rel?ssEmpty('Posição ÷ total da categoria. Quanto menor, melhor.'+(skips?' Sem dados suficientes em '+skips+' resultados.':'')):'')+(many&&f.series==='both'?ssEmpty('Selecione até cinco membros para visualizar as linhas individuais.'):'');
+ if(missing.size){
+   const btn=document.createElement('button');btn.textContent='Consultar posições ausentes no Tabbycat';plot.append(btn);
+   btn.onclick=async()=>{
+     btn.disabled=true;btn.textContent='Consultando…';
+     for(const entry of missing){
+       if(!btn.isConnected||!adminMode||adminPage!=='super')return;
+       await loadSpeakerCounts([entry])
+     }
+     if(btn.isConnected)ssDrawTrend(data,f,charts)
+   }
+ }
+ if(!lines.length){plot.insertAdjacentHTML('beforeend',ssEmpty('Sem resultados para este indicador.'));return}
+ const colors=['#ebc67d','#72d6cc','#94baff','#fc8898','#c4a1ff','#ffad72'];
+ const legend=document.createElement('div');legend.className='ss-key';plot.append(legend);
+ const viewport=document.createElement('div');viewport.style.overflowX='auto';plot.append(viewport);
+ const read=document.createElement('div');read.className='ss-note';plot.append(read);
+ const width=Math.max(plot.clientWidth||620,360,labels.length*105+60);
+ const svg=d3.select(viewport).append('svg').attr('width',width).attr('height',265).style('font-size','11px');
+ const x=d3.scalePoint().domain(d3.range(labels.length)).range([52,width-18]).padding(.45);
+ const vals=lines.flatMap(l=>l.values.map(x=>x.value));
+ const y=d3.scaleLinear().domain(f.trend==='sp'?[Math.floor(d3.min(vals))-1,Math.ceil(d3.max(vals))+1]:f.trend==='pts'?[0,3]:rel?[100,0]:[0,100]).nice().range([216,20]);
+ const axis=svg.append('g').attr('transform','translate(48,0)').call(d3.axisLeft(y).ticks(5).tickSize(48-width+10).tickFormat(v=>v+(['sp','pts'].includes(f.trend)?'':'%')));
+ axis.selectAll('line').attr('stroke','#303442');axis.select('path').remove();
+ svg.append('g').attr('transform','translate(0,216)').call(d3.axisBottom(x).tickFormat(i=>labels[i].length>15?labels[i].slice(0,13)+'…':labels[i])).selectAll('text').append('title').text(i=>labels[i]);
+ const point=d3.line().x(d=>x(d.i)).y(d=>y(d.value));
+ lines.forEach((line,i)=>{
+   const color=lines.length<=6?colors[i]:d3.interpolateRainbow(i/lines.length),group=svg.append('g');
+   const key=document.createElement('button');key.textContent=line.label;key.style.color=color;key.setAttribute('aria-pressed','true');
+   key.onclick=()=>{const hide=key.getAttribute('aria-pressed')==='true';key.setAttribute('aria-pressed',String(!hide));group.attr('display',hide?'none':null)};
+   legend.append(key);
+   group.append('path').attr('d',point(line.values)).attr('stroke',color).attr('stroke-width',line.individual?1.7:3).attr('stroke-dasharray',line.individual?'5 3':null).attr('fill','none');
+   const text=d=>labels[d.i]+' · '+line.label+' · '+ssFmt(d.value,f.trend);
+   group.selectAll('circle').data(line.values).join('circle').attr('cx',d=>x(d.i)).attr('cy',d=>y(d.value)).attr('r',line.individual?4:6).attr('stroke',color).attr('stroke-width',2).attr('fill',line.individual?'#101521':'#b81d2b').attr('tabindex',0).attr('aria-label',text).on('focus pointerenter click',(_,d)=>read.textContent=text(d)).append('title').text(text);
+ });
+ read.textContent='Selecione um ponto para consultar o resultado.'
+}
+function ssEvolution(data,f){
+ if(!f.periods){
+   const dates=[...new Set(data.cups.map(t=>t.date).filter(Boolean))].sort(),year=(dates.at(-1)||new Date().toISOString()).slice(0,4),mid=Math.floor(dates.length/2);
+   [f.a,f.b,f.c,f.d]=mid?[dates[0],dates[mid-1],dates[mid],dates.at(-1)]:[year+'-01-01',year+'-06-30',year+'-07-01',year+'-12-31'];f.periods=true
+ }
+ const dates=ssDate('a','Início A',f)+ssDate('b','Fim A',f)+ssDate('c','Início B',f)+ssDate('d','Fim B',f);
+ const stats=(from,to)=>{
+   const a=ssTotals(data.awards.filter(t=>t.date>=from&&t.date<=to));
+   const s=ssStats(data.rows.filter(r=>r.cup.date>=from&&r.cup.date<=to),f.weight);
+   return [a.events,s.n,s.sp,s.pts,s.th,s.first,a.breaks,a.br,a.top]
+ };
+ const x=stats(f.a,f.b),y=stats(f.c,f.d);
+ const result=['Campeonatos','Registros de classificatórias','Média de speaks','Pontos por rodada','Top Half','Primeiros lugares','Breaks','Porcentagem de break','Top 10 Speaker'].map((name,i)=>{
+   const pct=[4,5,7].includes(i),format=v=>pct?pctBP(v):asNumber(v,[2,3].includes(i)?2:0);
+   const max=pct||i===2?100:i===3?3:Math.max(1,x[i],y[i]);
+   const delta=x[i]==null||y[i]==null?'—':(y[i]>x[i]?'+':'')+asNumber(y[i]-x[i],[2,3].includes(i)?2:pct?1:0)+(pct?' p.p.':'');
+   const bar=(k,val)=>'<div class="bp-pair"><b>'+k+'</b>'+ssRail(ssRate(val,max))+'<b>'+format(val)+'</b></div>';
+   return '<section><h4>'+name+'<span>'+delta+'</span></h4>'+bar('A',x[i])+bar('B',y[i])+'</section>'
+ }).join('');
+ const valid=f.a&&f.c&&f.a<=f.b&&f.c<=f.d;
+ return ssTrendPanel(f)+ssCard('Comparação de períodos','<div class="ss-filters">'+dates+'</div>'+(valid?((f.a<=f.d&&f.c<=f.b?ssEmpty('Os períodos se sobrepõem.'):'')+'<div class="bp-panels">'+result+'</div>'):ssEmpty('Confira os intervalos.')))
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function memberOptions(i){
- const m=members[i],soc=societyScope();
- if(!m||!soc)return;
+ const m=members[i],soc=m?.society;
+ if(!m||adminPage!=='members'||!inScope(soc))return;
  if(access?.role!=='super_admin'||m.isSuper||m.id===activeAccountId)return inspectMember(i);
  const dialog=document.createElement('dialog');
  dialog.className='rounded-2xl border border-gold-500/40 bg-obsidian-900 text-white p-6 backdrop:bg-black/75 w-full max-w-sm';
@@ -7022,7 +7488,7 @@ function memberOptions(i){
  dialog.close();
  const message=revoke?'Retirar de '+m.username+' o acesso de Admin de '+soc+'? A conta e os dados pessoais serão mantidos.':'Conceder a '+m.username+' acesso de Admin somente à sociedade '+soc+'?';
  openConfirmModal(action,message,async()=>{
-   if(societyScope()!==soc||access?.role!=='super_admin'||members[i]!==m)return;
+   if(!inScope(soc)||access?.role!=='super_admin'||members[i]!==m)return;
    const token=revision, search=elBy('adminTools').querySelector('input');
    try{
      const {data,error}=await scouterSupabase.rpc(revoke?'revoke_society_admin':'grant_society_admin',{member_id:m.id,expected_society:soc});
@@ -7039,22 +7505,25 @@ function memberOptions(i){
  dialog.showModal();
 }
 function inspectMember(i){
- if(!societyScope()||!members[i])return;
- analysisView='overview';periodAccount=null;inspectionUser=members[i];elBy('inspection').hidden=false;elBy('inspectName').textContent=inspectionUser.name+' · '+societyScope();
+ if(!members[i]||!inScope(members[i].society)||!members[i].state)return;
+ elBy('ss-return').textContent=adminPage==='super'?'← Super Scouter':'← Membros';
+ analysisView='overview';periodAccount=null;inspectionUser=members[i];elBy('inspection').hidden=false;elBy('inspectName').textContent=inspectionUser.name+' · '+inspectionUser.society;
  resetFilters(true);populateFilterOptions();switchView('dashboard');setScouterMode('debater')
 }
 
 
 function trainingPanel(index=-1){
- const lesson=lessons[index],soc=societyScope(),token=revision;
+ if(!adminMode||adminPage!=='training')return;
+ const lesson=lessons[index],soc=lesson?.society||(canRank()?'':access.society),token=revision;
+ if(lesson&&!inScope(soc))return;
  const tools=elBy('adminTools'),list=elBy('adminList');
  tools.innerHTML='<button onclick="trainingPanel(-2)">+ Nova formação</button><input type="search" placeholder="Buscar formação ou assunto">';
  const search=tools.querySelector('input');
  search.oninput=()=>list.innerHTML=lessons.map((x,i)=>[x.title,x.notes].join(' ').toLowerCase().includes(search.value.toLowerCase())?
- '<article><h3>'+esc(x.title)+'</h3><p>'+esc(topics(x.notes).join(' · '))+'</p><small>'+esc(members.filter(m=>x.target_user_ids?.includes(m.id)).map(m=>m.name).join(', '))+'</small><div><a target="_blank" rel="noopener" href="https://youtu.be/'+extractYoutubeId(x.url)+'">Abrir vídeo ↗ </a><button onclick="trainingPanel('+i+')">Editar</button><button onclick="deleteLesson('+i+')">Excluir</button></div></article>':'').join('')||'Nenhuma formação encontrada.';
+ '<article><h3>'+esc(x.title)+'</h3><small>'+esc(x.society)+'</small><p>'+esc(topics(x.notes).join(' · '))+'</p><small>'+esc(members.filter(m=>x.target_user_ids?.includes(m.id)).map(m=>m.name).join(', '))+'</small><div><a target="_blank" rel="noopener" href="https://youtu.be/'+extractYoutubeId(x.url)+'">Abrir vídeo ↗ </a><button onclick="trainingPanel('+i+')">Editar</button><button onclick="deleteLesson('+i+')">Excluir</button></div></article>':'').join('')||'Nenhuma formação encontrada.';
  search.oninput();
  if(index===-1)return;
- tools.insertAdjacentHTML('afterbegin','<article><form id="lessonForm"><h3>Formação · '+esc(soc)+'</h3><input name="video" required placeholder="Link do YouTube"><input required name="heading" placeholder="Título"><input name="topicsField" placeholder="Assuntos separados por vírgula"><label><input type="checkbox" name="everyone"> Selecionar todos</label><input name="filterMember" placeholder="Buscar membro"><div class="max-h-52 overflow-y-auto">'+members.map((m,i)=>'<label><input type="checkbox" name="target" value="'+i+'" '+(lesson?.target_user_ids?.includes(m.id)?'checked':'')+'> '+esc(m.name)+'</label>').join('')+'</div><small id="targetsCount"></small><br><button type="submit">Salvar formação</button><button type="button" onclick="trainingPanel()">Cancelar</button></form></article>');
+ tools.insertAdjacentHTML('afterbegin','<article><form id="lessonForm"><h3>Formação · '+esc(soc||'Sociedades selecionadas')+'</h3><input name="video" required placeholder="Link do YouTube"><input required name="heading" placeholder="Título"><input name="topicsField" placeholder="Assuntos separados por vírgula"><label><input type="checkbox" name="everyone"> Selecionar todos</label><input name="filterMember" placeholder="Buscar membro"><div class="max-h-52 overflow-y-auto">'+members.map((m,i)=>lesson&&m.society!==soc?'':'<label><input type="checkbox" name="target" value="'+i+'" '+(lesson?.target_user_ids?.includes(m.id)?'checked':'')+'> '+esc(m.name+' · '+m.society)+'</label>').join('')+'</div><small id="targetsCount"></small><br><button type="submit">Salvar formação</button><button type="button" onclick="trainingPanel()">Cancelar</button></form></article>');
  const f=elBy('lessonForm'),checks=[...f.querySelectorAll('[name=target]')],selected=()=>checks.filter(c=>c.checked).map(c=>members[c.value].id);
  f.video.value=lesson?.url||'';f.heading.value=lesson?.title||'';f.topicsField.value=topics(lesson?.notes).join(', ');
  f.filterMember.oninput=()=>checks.forEach(c=>c.parentElement.hidden=!members[c.value].name.toLowerCase().includes(f.filterMember.value.toLowerCase()));
@@ -7066,24 +7535,31 @@ function trainingPanel(index=-1){
  try{const r=await fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));const x=await r.json();if(!manual&&x.title&&id===extractYoutubeId(f.video.value))f.heading.value=x.title}catch{}
  };
  f.onsubmit=async e=>{
- e.preventDefault();if(revision!==token||soc!==societyScope())return;
+ e.preventDefault();if(revision!==token||!adminMode||adminPage!=='training'||(lesson&&!inScope(soc)))return;
  const id=extractYoutubeId(f.video.value),title=f.heading.value.trim(),target_user_ids=selected();
  if(!id||!title||!target_user_ids.length)return showToast('Confira vídeo, título e destinatários.','error');
  const payload={title,url:'https://youtu.be/'+id,notes:JSON.stringify({tags:f.topicsField.value.split(',').map(x=>x.trim()).filter(Boolean)}),target_user_ids};
  const table=scouterSupabase.from('society_trainings');
  const submit=f.querySelector('[type=submit]');submit.disabled=true;
- try{await writeLesson(lesson?table.update(payload).eq('society',soc).eq('id',lesson.id):table.insert({...payload,id:crypto.randomUUID(),society:soc,created_by:activeAccountId,created_at:new Date().toISOString()}),token)}
+ try{
+   if(lesson)await writeLesson(table.update(payload).eq('society',soc).eq('id',lesson.id),token);
+   else{
+     const recipients=members.filter(m=>target_user_ids.includes(m.id)&&inScope(m.society));
+     const batch=[...ssGroup(recipients,m=>m.society)].map(([society,people])=>({...payload,id:crypto.randomUUID(),society,created_by:activeAccountId,created_at:new Date().toISOString(),target_user_ids:people.map(m=>m.id)}));
+     if(batch.length)await writeLesson(table.insert(batch),token,batch.length)
+   }
+ }
  finally{submit.disabled=false}
  };
  f.video.focus()
 }
 function deleteLesson(i){
- const x=lessons[i],token=revision;if(!x||x.society!==societyScope())return;
- openConfirmModal('Excluir formação',x.title,()=>{if(token===revision&&x.society===societyScope())return writeLesson(scouterSupabase.from('society_trainings').delete().eq('society',x.society).eq('id',x.id),token)},'Excluir')
+ const x=lessons[i],token=revision;if(!x||!inScope(x.society))return;
+ openConfirmModal('Excluir formação',x.title,()=>{if(token===revision&&inScope(x.society))return writeLesson(scouterSupabase.from('society_trainings').delete().eq('society',x.society).eq('id',x.id),token)},'Excluir')
 }
-async function writeLesson(query,token){
+async function writeLesson(query,token,count=1){
  try{
- const {error,data}=await query.select('id').single();if(error||!data)throw error;
+ const {error,data}=await query.select('id');if(error||data?.length!==count)throw error;
  if(token===revision){showToast('Formações atualizadas.','success');await adminTab('training')}
  }catch(err){console.error(err);showToast('Alteração não confirmada. Verifique a conexão e as permissões.','error')}
 }
