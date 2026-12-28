@@ -79,9 +79,21 @@ async function load(query){
    return {root,bank:bankRows(motions(page),home,prefix)};
  }
  const speakerPath=root==='https://icampantonieta.calicotab.com/IAntonietadebates/'?'tab/speaker/Open/':'tab/speaker/';
- const [home,page]=await Promise.all([get(''),get(adj?'participants/list/':speakerPath)]);
+ let rosterOnly=false;
+ // Some tournaments publish names and round results but no overall speaker table.
+ // A participation alone is never sufficient to infer Open rank or scores.
+ async function loadRoster(){
+   if(adj)return table(await get('participants/list/'),'adjcore');
+   try{
+     const rows=table(await get(speakerPath),'team');
+     if(rows.length)return rows;
+   }catch{}
+   if(query.mode==='counts')throw Error('Classificação indisponível');
+   rosterOnly=true;
+   return table(await get('participants/list/'),'team');
+ }
+ const [home,people]=await Promise.all([get(''),loadRoster()]);
  const title=text(home.match(/<title>([^<]*)/i)?.[1]).replace(/^.*?\|\s*(Welcome to|Bem-vind[oa] a[oà]?)?\s*/i,'');
- const people=table(page,adj?'adjcore':'team');
  if(query.mode==='counts'){
    const totals={},ranks={};
    const collect=(key,rows)=>{
@@ -110,6 +122,7 @@ async function load(query){
  const row=people[person.i],{name,team}=person;
  if(name!==query.name||team!==query.team)throw Error('A lista mudou');
  const warnings=new Set(),entries=new Map();
+ if(rosterOnly)warnings.add('Classificação geral não publicada. Confira os dados individuais.');
  for(const [,href,label] of home.matchAll(/<a[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)){
    if(href.startsWith(prefix))entries.set(href.slice(prefix.length),text(label));
  }
@@ -121,8 +134,9 @@ async function load(query){
  if(!adj){
    const names=row.team.popover?.content?.map(c=>text(c.text).split(/,\s*/)).find(a=>a.some(s=>norm(s)===norm(name)))||[];
    result.partner=names.filter(n=>norm(n)!==norm(name)).join(', ');
+   if(rosterOnly&&!result.partner&&team)result.partner=people.filter(p=>text(p.team?.text)===team&&p!==row).map(p=>text(p.name?.text)).filter(Boolean).join(', ');
    for(const s of text(row.category?.text).split(','))if(category(s))attended.add(category(s));
-   result.results.Open={speakerTotal:speakerSize(people),rank:parseInt(row.Rk?.text)||null};
+   result.results.Open={speakerTotal:rosterOnly?null:speakerSize(people),rank:rosterOnly?null:parseInt(row.Rk?.text)||null};
    for(const [path,label] of [...entries].filter(([p])=>/^tab\/speaker\/[\w-]+\/$/.test(p)).slice(0,6)){
      const key=category(path+label);
      if(!key||key==='Open')continue;
@@ -166,7 +180,7 @@ async function load(query){
      r.category=category(label)||'Open';
      Object.assign(r,{phase:'outround',outroundStage:stage,outroundResult:stage==='Final'?(passed?'Campeão':'Vice / Finalista'):(passed?'Avançou':'Eliminado')});
    }else{
-     Object.assign(r,{phase:'inround',speaks:Number(text(row[key]?.text)),placement:parseInt(place)});
+     Object.assign(r,{phase:'inround',speaks:rosterOnly?null:Number(text(row[key]?.text)),placement:parseInt(place)});
      if(!Number.isInteger(r.speaks)||r.speaks<50||r.speaks>100||!(r.placement>=1&&r.placement<=4))warnings.add(label+' incompleta.');
    }
    const ballot=rec.ballot?.link;
