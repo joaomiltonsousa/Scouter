@@ -83,13 +83,25 @@ async function load(query){
  const title=text(home.match(/<title>([^<]*)/i)?.[1]).replace(/^.*?\|\s*(Welcome to|Bem-vind[oa] a[oà]?)?\s*/i,'');
  const people=table(page,adj?'adjcore':'team');
  if(query.mode==='counts'){
-   const totals={Open:speakerSize(people)};
+   const totals={},ranks={};
+   const collect=(key,rows)=>{
+     totals[key]=speakerSize(rows);
+     const name=norm(query.speaker),partner=norm(query.partner);
+     if(!name||!partner||name===partner)return;
+     const matches=rows.filter(r=>norm(text(r.name?.text))===name&&r.team?.popover?.content?.some(c=>{
+       const pair=text(c.text).split(',').map(norm);
+       return pair.length===2&&pair.includes(name)&&pair.includes(partner)
+     }));
+     const rank=matches.length===1&&parseInt(matches[0].Rk?.text);
+     if(rank>0&&rank<=totals[key])ranks[key]=rank;
+   };
+   collect('Open',people);
    for(const [,href,label] of home.matchAll(/<a[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)){
      const path=href.slice(prefix.length),key=category(path+text(label));
      if(!href.startsWith(prefix)||!/^tab\/speaker\/[\w-]+\/$/.test(path)||!key||key in totals)continue;
-     try{totals[key]=speakerSize(table(await get(path),'team'))}catch{}
+     try{collect(key,table(await get(path),'team'))}catch{}
    }
-   return {totals};
+   return {totals,ranks};
  }
  const choices=people.map((p,i)=>({i,name:text(p.name.text),team:text((adj?p.institution:p.team)?.text)})).filter(p=>p.name);
  if(query.pick==null)return {root,title,choices};
