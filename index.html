@@ -1957,6 +1957,13 @@ if(location.search){
 @media(max-width:500px){#view-admin .ss-line label{flex:1 1 145px}.ss-tabs{gap:1px}.ss-card .bp-pair{grid-template-columns:56px minmax(0,1fr) 53px;gap:5px}}
 @media(max-width:850px){.ss-grid{grid-template-columns:minmax(0,1fr)}.ss-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-kpis section,#view-admin article.ss-card{padding:14px}.ss-kpis strong{font-size:23px}#view-admin .ss-tabs button{padding:8px}}
 
+#view-admin .ss-toolbar{justify-content:flex-start;margin-top:0}
+.ss-toolbar #ss-refresh{margin-left:auto}
+#ss-body .ss-modes{float:right;margin:16px 0 6px 10px}
+#ss-body .ss-line{margin:0 0 14px;flex:1}
+#ss-charts{clear:both}
+@media(max-width:1100px){#ss-body .ss-modes{float:none;margin:10px 0}.ss-toolbar #ss-refresh{margin-left:0}}
+
 [hidden]{display:none!important}
 .controls :is(select,input:not([type=checkbox]),textarea,button),.controls button{border:1px solid #354059;background:#101521;color:#fafafa;padding:.7rem;border-radius:.7rem;margin:.3rem .3rem .3rem 0;font-size:.88rem;max-width:100%}
 .controls :is(select,input:not([type=checkbox]),textarea),#adminNav button{display:block;width:100%}
@@ -7016,6 +7023,10 @@ function memberStats(user){
  const stats=only=>Array.isArray(only)?only.map(({motionBank,bankContributions,...t})=>t):[];
  return normalizeState({tournaments:stats(user.tournaments),adjudications:stats(user.adjudications)});
 }
+function ssN(n,word){
+ const singular={'participações':'participação','participações individuais':'participação individual','finais':'final','membros elegíveis':'membro elegível'};
+ return n+' '+(n===1?(singular[word]||word.slice(0,-1)):word)
+}
 // Administração. O escopo da consulta vem da autorização da conta.
 // As seleções são temporárias e independentes em cada página.
 let adminPage='', pageScopes={}, superState=null;
@@ -7073,7 +7084,7 @@ async function adminTab(tab,keep=false){
    const [users,training]=await Promise.all([pages(()=>scoped(scouterSupabase.from('scouter_users').select(cols))),tab==='training'?pages(()=>scoped(scouterSupabase.from('society_trainings').select('*'))):[]]);
    if(token!==revision)return;
    members=users.filter(x=>inScope(x.society)).map(x=>({id:x.id,society:x.society,username:x.username,name:x.full_name||x.username||'Membro',state:tab==='training'?null:memberStats(x)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
-   if(tab==='super')return superPanel(body);
+   if(tab==='super'){superPanel(body);return}
    lessons=training.filter(x=>inScope(x.society)).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
    if(tab==='members'&&canRank()){
      const societies=[...new Set(members.map(m=>m.society))];
@@ -7087,9 +7098,9 @@ async function adminTab(tab,keep=false){
    if(tab==='training')return trainingPanel();
    const tools=elBy('adminTools'),list=elBy('adminList');
    const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
-   tools.innerHTML='<article>'+members.length+' membros · '+cups.length+' participações · '+cups.flatMap(resultsOf).filter(x=>isElimStage(x.highestRound)).length+' participações com break · '+asNumber(calcMean(speaks))+' speaks</article><input placeholder="Buscar membro" type="search">';
+   tools.innerHTML='<article>'+ssN(members.length,'membros')+' · '+ssN(cups.length,'participações')+' · '+ssN(cups.filter(t=>resultsOf(t).some(x=>isElimStage(x.highestRound))).length,'participações')+' com break · '+asNumber(calcMean(speaks))+' speaks</article><input placeholder="Buscar membro" type="search">';
    const search=tools.querySelector('input');
-   search.oninput=()=>list.innerHTML=members.map((m,i)=>tabFold(m.name+' '+m.society).includes(tabFold(search.value))?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isSuper?' <small class="text-gold-300">Super Admin</small>':m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3><small>'+esc(m.society)+'</small><br>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
+   search.oninput=()=>list.innerHTML=members.map((m,i)=>tabFold(m.name+' '+m.society).includes(tabFold(search.value))?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isSuper?' <small class="text-gold-300">Super Admin</small>':m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3><small>'+esc(m.society)+'</small><br>'+'Debate '+m.state.tournaments.length+' · Adjudicação '+m.state.adjudications.length+'<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
    search.oninput()
  }catch(err){console.error(err);if(token===revision)body.textContent='Não foi possível abrir esta aba. Tente atualizar os dados.'}
 }
@@ -7203,7 +7214,7 @@ function ssBars(entries){
 function ssReadout(rs,f,label){
  const s=ssStats(rs,f.weight),metric=f.metric;
  const limit={sp:100,pts:3,sd:12}[metric]||100;
- return '<details class="bp-row"><summary><span class="bp-name">'+esc(label)+'<small>'+s.n+' registros · '+s.people+' membros</small></span>'+ssRail(ssRate(s[metric],limit),metric==='fourth')+'<b>'+ssFmt(s[metric],metric)+'</b></summary><div class="bp-readout">'+Object.entries(ssMetrics).map(([k,v])=>'<span>'+v+' '+ssFmt(s[k],k)+'</span>').join('')+'</div></details>'
+ return '<details class="bp-row"><summary><span class="bp-name">'+esc(label)+'<small>'+ssN(s.n,'registros')+' · '+ssN(s.people,'membros')+'</small></span>'+ssRail(ssRate(s[metric],limit),metric==='fourth')+'<b>'+ssFmt(s[metric],metric)+'</b></summary><div class="bp-readout">'+Object.entries(ssMetrics).map(([k,v])=>'<span>'+v+' '+ssFmt(s[k],k)+'</span>').join('')+'</div></details>'
 }
 function ssSelect(key,label,choices,f){
  const entries=Array.isArray(choices)?choices:Object.entries(choices);
@@ -7239,6 +7250,12 @@ function superPanel(host){
  '<div id="ss-filters" class="ss-filters" '+(f.expanded?'':'hidden')+'>'+filters+'</div>'+
  (f.adj?'':tabs({overview:'Visão geral',performance:'Desempenho',evolution:'Evolução'},f.page,'section'))+'<div id="ss-charts"></div>';
  host.removeAttribute('aria-live');
+ const toolbar=elBy('scopePicker').parentElement;
+ toolbar.querySelector('#ss-who')?.remove();
+ const who=host.querySelector('#ss-who');
+ toolbar.insertBefore(who,elBy('ss-refresh'));
+ toolbar.classList.add('ss-toolbar');
+ host.querySelector('.ss-head').classList.add('ss-modes');
  const rebuild=()=>superPanel(host);
  multiPick(elBy('ss-who'),members.map(m=>[m.id,m.name+(canRank()?' · '+m.society:'')]),f.ids,'membros','Todos os membros',ids=>{f.ids=ids;rebuild()});
  const charts=elBy('ss-charts');
@@ -7246,7 +7263,7 @@ function superPanel(host){
    if(f.from&&f.to&&f.from>f.to){charts.innerHTML=ssEmpty('Confira as datas do período.');return}
    const data=ssData(all,f);
    const main=f.adj?ssJudges(data.cups):f.page==='performance'?ssPerformance(data,f):f.page==='evolution'?ssEvolution(data,f):ssOverview(data,f);
-   charts.innerHTML='<div class="ss-note">'+ssUnique(data.cups)+' de '+(f.ids?.length??members.length)+' membros com registros · '+data.cups.length+' participações'+(f.adj?'':' · '+data.rows.length+' registros de classificatórias')+(!f.adj&&f.category.includes('/')?' · Classificatórias do circuito, conquistas da categoria.':'')+'</div>'+main;
+   charts.innerHTML='<div class="ss-note">'+ssUnique(data.cups)+' de '+ssN(f.ids?.length??members.length,'membros')+' com registros · '+ssN(data.cups.length,'participações')+(f.adj?'':' · '+ssN(data.rows.length,'registros')+' de classificatórias')+(!f.adj&&f.category.includes('/')?' · Classificatórias do circuito, conquistas da categoria.':'')+'</div>'+main;
    if(!f.adj&&f.page!=='performance')ssDrawTrend(data,f,charts);
    charts.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>inspectMember(Number(b.dataset.person)));
  };
@@ -7265,24 +7282,24 @@ function superPanel(host){
 function ssOverview({cups,rows,awards},f){
  const s=ssStats(rows,f.weight),a=ssTotals(awards);
  const places=[1,2,3,4].map(n=>{const count=rows.filter(r=>r.placement===n).length;return [n+'º lugar',count,rows.length,pctBP(ssRate(count,rows.length))]});
- const wins=ssBars([['Breaks',a.breaks,a.teams,a.brPeople+' membros'],['Finais',a.finals,a.teams,a.finalPeople+' membros'],['Títulos',a.titles,a.teams,a.titlePeople+' membros']]);
- const breakdown=[...ssGroup(awards,t=>t.kind)].map(([k,g])=>{const v=ssTotals(g);return [{same:'Mesma sociedade',mixed:'Sociedades diferentes',unknown:'Não informada'}[k],v.teams,a.teams,v.breaks+' breaks · '+v.titles+' títulos']});
- return ssKpis([['Média de speaks',ssFmt(s.sp,'sp'),f.weight==='member'?'Mesmo peso por membro':'Mesmo peso por discurso'],['Top Half',pctBP(s.th),asNumber(s.pts)+' pontos por rodada'],['Porcentagem de break',pctBP(a.br),a.breaks+' de '+a.teams+' duplas em torneios'],['Top 10 Speaker',a.top,a.open+' Open · '+a.topPeople+' membros']])+
- '<div class="ss-grid">'+ssCard('Conquistas',ssEmpty(a.events+' campeonatos · '+a.n+' participações individuais')+wins)+ssCard('Colocações · Classificatórias',ssBars(places))+ssCard('Duplas por sociedade',ssBars(breakdown)+ssEmpty('Cada dupla conta uma vez por campeonato quando os cadastros coincidem.'))+
- ssCard('Conquistas por categoria',[...ssGroup(awards.flatMap(t=>t.awards.map(x=>({...t,awards:[x],key:categoryLabel(t.circuit,x.name)}))),t=>t.key)].map(([label,group])=>{const v=ssTotals(group);return '<div class="ss-item"><b>'+esc(label)+'</b><small>'+v.breaks+' breaks · '+v.finals+' finais · '+v.titles+' títulos · '+v.top+' Top 10</small></div>'}).join('')||ssEmpty())+'</div>'+ssTrendPanel(f)
+ const wins=ssBars([['Breaks',a.breaks,a.teams,ssN(a.brPeople,'membros')],['Finais',a.finals,a.teams,ssN(a.finalPeople,'membros')],['Títulos',a.titles,a.teams,ssN(a.titlePeople,'membros')]]);
+ const breakdown=[...ssGroup(awards,t=>t.kind)].map(([k,g])=>{const v=ssTotals(g);return [{same:'Mesma sociedade',mixed:'Sociedades diferentes',unknown:'Não informada'}[k],v.teams,a.teams,ssN(v.breaks,'breaks')+' · '+ssN(v.titles,'títulos')]});
+ return ssKpis([['Média de speaks',ssFmt(s.sp,'sp'),f.weight==='member'?'Mesmo peso por membro':'Mesmo peso por discurso'],['Top Half',pctBP(s.th),asNumber(s.pts)+' pontos por rodada'],['Porcentagem de break',pctBP(a.br),a.breaks+' de '+ssN(a.teams,'duplas')+' em torneios'],['Top 10 Speaker',a.top,a.open+' Open · '+ssN(a.topPeople,'membros')]])+
+ '<div class="ss-grid">'+ssCard('Conquistas',ssEmpty(ssN(a.events,'campeonatos')+' · '+ssN(a.n,'participações individuais'))+wins)+ssCard('Colocações · Classificatórias',ssBars(places))+ssCard('Duplas por sociedade',ssBars(breakdown)+ssEmpty('Cada dupla conta uma vez por campeonato quando os cadastros coincidem.'))+
+ ssCard('Conquistas por categoria',[...ssGroup(awards.flatMap(t=>t.awards.map(x=>({...t,awards:[x],key:categoryLabel(t.circuit,x.name)}))),t=>t.key)].map(([label,group])=>{const v=ssTotals(group);return '<div class="ss-item"><b>'+esc(label)+'</b><small>'+ssN(v.breaks,'breaks')+' · '+ssN(v.finals,'finais')+' · '+ssN(v.titles,'títulos')+' · '+v.top+' Top 10</small></div>'}).join('')||ssEmpty())+'</div>'+ssTrendPanel(f)
 }
 
 function ssPerformance({rows,awards},f){
  const diff=ssDifficulties(rows,f.dimension);
  const concerns=diff.map(({label,n,eligible,value,below})=>{
    const alert=below.length>=3;
-   const note=eligible?below.length+' de '+eligible+' membros elegíveis':'Amostra insuficiente';
-   return '<details class="bp-row"><summary><span class="bp-name">'+esc(label)+'<small>'+note+' · '+n+' registros</small></span>'+ssRail(value,alert)+'<b>'+pctBP(value)+'</b></summary><div class="bp-readout">'+(below.map(m=>'<button data-person="'+members.indexOf(m)+'">'+esc(m.name)+' ↗</button>').join('')||'Nenhum membro abaixo do limite com cinco rodadas.')+'</div></details>'
+   const note=eligible?below.length+' de '+ssN(eligible,'membros elegíveis'):'Amostra insuficiente';
+   return '<details class="bp-row"><summary><span class="bp-name">'+esc(label)+'<small>'+note+' · '+ssN(n,'registros')+'</small></span>'+ssRail(value,alert)+'<b>'+pctBP(value)+'</b></summary><div class="bp-readout">'+(below.map(m=>'<button data-person="'+members.indexOf(m)+'">'+esc(m.name)+' ↗</button>').join('')||'Nenhum membro abaixo do limite com cinco rodadas.')+'</div></details>'
  }).join('');
  const levels=[...ssGroup(rows,r=>r.level)].sort(([a],[b])=>(a??Infinity)-(b??Infinity));
  const rooms=levels.map(([k,rs])=>{
    const s=ssStats(rs,f.weight);
-   return '<section><h4>'+(k==null?'Histórico incompleto':'Nível '+(k>0?'+':'')+k)+'<span>'+s.people+' membros · '+rs.length+' registros</span></h4>'+
+   return '<section><h4>'+(k==null?'Histórico incompleto':'Nível '+(k>0?'+':'')+k)+'<span>'+ssN(s.people,'membros')+' · '+ssN(rs.length,'registros')+'</span></h4>'+
    [['Speaks','sp'],['Top Half','th'],['4º lugar','fourth']].map(([title,key])=>'<div class="bp-pair"><strong>'+title+'</strong>'+ssRail(s[key],key==='fourth')+'<b>'+ssFmt(s[key],key)+'</b></div>').join('')+'</section>'
  }).join('');
  const blocks=Object.entries(ssDimensions).map(([key,label])=>{
@@ -7294,7 +7311,7 @@ function ssPerformance({rows,awards},f){
  const pairs=ssGroup(awards,t=>[tabFold(t.m.name),tabFold(t.partner)].sort().join('|')+'|'+[t.m.society,t.peer||'?'].sort().join('|'));
  const pairInfo=[...pairs.values()].map(g=>{
    const [t]=g,v=ssTotals(g),ids=new Set(g.map(x=>x.team)),filtered=rows.filter(r=>ids.has(r.cup.team)),s=ssStats(filtered,f.weight);
-   return '<div class="ss-item"><b>'+esc(t.m.name+' + '+t.partner)+'</b><small>'+esc(t.m.society+' · '+(t.peer||'Não informada'))+'</small><small>'+v.events+' campeonatos · '+v.breaks+' breaks · '+v.titles+' títulos · '+pctBP(s.th)+' Top Half · '+asNumber(s.sp)+' speaks</small></div>'
+   return '<div class="ss-item"><b>'+esc(t.m.name+' + '+t.partner)+'</b><small>'+esc(t.m.society+' · '+(t.peer||'Não informada'))+'</small><small>'+ssN(v.events,'campeonatos')+' · '+ssN(v.breaks,'breaks')+' · '+ssN(v.titles,'títulos')+' · '+pctBP(s.th)+' Top Half · '+asNumber(s.sp)+' speaks</small></div>'
  }).join('');
  return ssCard('Frequência de dificuldades',ssSelect('dimension','Analisar por',ssDimensions,f)+ssEmpty('Top Half abaixo de 50% entre membros com pelo menos cinco classificatórias no recorte. Vermelho indica três ou mais membros com dificuldade. Abra a linha para ver os nomes.')+(concerns||ssEmpty()))+
  ssCard('Desempenho por nível de sala',ssEmpty('A primeira rodada começa no nível 0. Para a próxima, o 1º lugar soma 1, o 2º mantém o nível, o 3º tira 1 e o 4º tira 2. O saldo estima a competitividade, sem medir diretamente a força dos adversários.')+'<div class="bp-panels">'+(rooms||ssEmpty())+'</div>')+
@@ -7310,9 +7327,9 @@ function ssJudges(cups){
  const names=test=>person.filter(g=>!g.some(test)).map(([t])=>'<button data-person="'+members.indexOf(t.m)+'">'+esc(t.m.name)+' ↗</button>').join('')||ssEmpty('Nenhum membro neste recorte.');
  const series=[...ssGroup(counted,t=>String(t.date).slice(0,4))].sort(([a],[b])=>a.localeCompare(b)).map(([y,g])=>{
    const n=g.reduce((a,t)=>a+t.counts.Chair+t.counts.Wing+t.counts.Trainee,0),chair=g.reduce((a,t)=>a+t.counts.Chair,0);
-   return [y||'Sem data',chair,n,pctBP(ssRate(chair,n))+' em '+n+' rodadas']
+   return [y||'Sem data',chair,n,pctBP(ssRate(chair,n))+' em '+ssN(n,'rodadas')]
  });
- return ssKpis([['Campeonatos',new Set(cups.map(t=>t.event)).size,cups.filter(t=>ADJ_ORG_ROLES.includes(t.role)).length+' participações em CA Team'],['Rodadas julgadas',judged,total('Não julguei')+' sem julgamento'],['Breaks como juiz',pctBP(ssRate(breaks.length,judges.length)),breaks.length+' de '+judges.length+' participações'],['Premiações especiais',judges.flatMap(t=>t.awards).filter(a=>a!=='Break').length,'Destaque e revelação']])+
+ return ssKpis([['Campeonatos',new Set(cups.map(t=>t.event)).size,ssN(cups.filter(t=>ADJ_ORG_ROLES.includes(t.role)).length,'participações')+' em CA Team'],['Rodadas julgadas',judged,total('Não julguei')+' sem julgamento'],['Breaks como juiz',pctBP(ssRate(breaks.length,judges.length)),breaks.length+' de '+ssN(judges.length,'participações')],['Premiações especiais',judges.flatMap(t=>t.awards).filter(a=>a!=='Break').length,'Destaque e revelação']])+
  '<div class="ss-grid">'+ssCard('Função no painel',ssBars(ADJ_PANEL_ROLES.slice(0,3).map(k=>[k,total(k),judged,pctBP(ssRate(total(k),judged))])))+
  ssCard('Atuação por cargo',ssBars(ADJ_ROLES.map(k=>[k,cups.filter(t=>t.role===k).length,cups.length])))+
  ssCard('Fase mais avançada',ssBars([...ssGroup(judges,t=>t.highestRound)].map(([k,g])=>[k,g.length,judges.length])))+
@@ -7368,7 +7385,7 @@ function ssDrawTrend(data,f,charts){
  const plot=charts.querySelector('#ss-plot');
  const {lines,labels,missing,skips,many}=ssTrendData(data,f);
  const rel=f.trend==='relative';
- plot.innerHTML=(rel?ssEmpty('Posição ÷ total da categoria. Quanto menor, melhor.'+(skips?' Sem dados suficientes em '+skips+' resultados.':'')):'')+(many&&f.series==='both'?ssEmpty('Selecione até cinco membros para visualizar as linhas individuais.'):'');
+ plot.innerHTML=(rel?ssEmpty('Posição ÷ total da categoria. Quanto menor, melhor.'+(skips?' Sem dados suficientes em '+ssN(skips,'resultados')+'.':'')):'')+(many&&f.series==='both'?ssEmpty('Selecione até cinco membros para visualizar as linhas individuais.'):'');
  if(missing.size){
    const btn=document.createElement('button');btn.textContent='Consultar posições ausentes no Tabbycat';plot.append(btn);
    btn.onclick=async()=>{
