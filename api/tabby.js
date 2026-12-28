@@ -156,7 +156,7 @@ async function load(query){
      return {...r,label:stage||label,panelRole:role,stage};
    }
    const rec=rows.find(x=>text(x.team.text)===team);
-   if(!rec)return;
+   if(!rec){if(!stage&&Number(text(row[key]?.text))>=50&&!/-[A-Z]$/i.test(key))warnings.add(label+' sem equipe confirmada.');return}
    r.bench=sides[text(rec.side.text)];
    if(!r.bench)throw Error();
    const place=text(rec.result.text);
@@ -167,7 +167,7 @@ async function load(query){
      Object.assign(r,{phase:'outround',outroundStage:stage,outroundResult:stage==='Final'?(passed?'Campeão':'Vice / Finalista'):(passed?'Avançou':'Eliminado')});
    }else{
      Object.assign(r,{phase:'inround',speaks:Number(text(row[key]?.text)),placement:parseInt(place)});
-     if(!Number.isInteger(r.speaks)||r.speaks<50||r.speaks>100||!(r.placement>=1&&r.placement<=4))throw Error();
+     if(!Number.isInteger(r.speaks)||r.speaks<50||r.speaks>100||!(r.placement>=1&&r.placement<=4))warnings.add(label+' incompleta.');
    }
    const ballot=rec.ballot?.link;
    if(ballot?.startsWith(prefix)&&/^results\/debate\/\d+\/scoresheets\/$/.test(ballot.slice(prefix.length))){
@@ -199,10 +199,101 @@ async function load(query){
  }
  result.totals=[...totals.values()];result.rooms=Math.max(0,...result.totals);
  result.sizes=[...new Set(sizes)].sort((a,b)=>a-b);
+ result.panelsComplete=!!order.length&&verifiedPanels===order.length;
  if(adj)result.noJudgedRounds=!!order.length&&verifiedPanels===order.length&&!result.rounds.length;
  result.warnings=[...warnings];
+ if(query.automation===true)result.automatic=candidateFor(result,adj);
  return result;
 }
+const TAG_KEYWORDS = {
+      'Política': ['eleição', 'eleições', 'democracia', 'partido', 'parlamento', 'presidente', 'governo', 'estado', 'voto', 'político', 'política', 'constituição', 'ditadura', 'populismo', 'câmara', 'senado', 'reforma política', 'sufrágio', 'estado democrático'],
+      'Economia': ['economia', 'econômico', 'mercado', 'imposto', 'tributação', 'salário', 'inflação', 'banco central', 'empresa', 'corporação', 'capitalismo', 'comércio', 'tarifa', 'subsídio', 'dívida', 'renda básica', 'trabalho', 'sindicato', 'privatização', 'investimento', 'bilionário', 'monopólio'],
+      'Relações Internacionais': ['onu', 'otan', 'guerra', 'sanção', 'sanções', 'diplomacia', 'fronteira', 'países', 'nações', 'geopolítica', 'tratado', 'intervenção militar', 'soberania', 'refugiado', 'imigração', 'imperialismo', 'uniao europeia', 'união europeia', 'china', 'eua', 'rússia', 'israel', 'palestina', 'mercosul', 'internacional'],
+      'Direito': ['tribunal', 'juiz', 'justiça', 'pena', 'prisão', 'crime', 'criminal', 'lei', 'legislação', 'constitucional', 'júri', 'processo', 'polícia', 'direito penal', 'anistia', 'sentença', 'código penal', 'judicialização', 'advogado', 'supremo'],
+      'Tecnologia': ['inteligência artificial', 'algoritmo', 'redes sociais', 'internet', 'dados', 'privacidade', 'big tech', 'automação', 'robô', 'criptomoeda', 'bitcoin', 'digital', 'cibernético', 'tecnologia', 'aplicativo', 'plataforma', 'metaverso', 'vigilância', 'celular', 'smartphone'],
+      'Arte & Cultura': ['arte', 'artista', 'cinema', 'filme', 'música', 'literatura', 'livro', 'museu', 'cultura', 'cultural', 'estética', 'teatro', 'entretenimento', 'celebridade', 'cultura pop', 'patrimônio', 'canone', 'cânone', 'ficção', 'novela', 'esporte', 'futebol', 'olimpíada'],
+      'Justiça Social': ['gênero', 'feminismo', 'racismo', 'racial', 'minoria', 'minorias', 'lgbt', 'desigualdade', 'cotas', 'ação afirmativa', 'movimento social', 'ativismo', 'direitos humanos', 'discriminação', 'inclusão', 'acessibilidade', 'identidade', 'representatividade', 'pobreza'],
+      'Ética & Filosofia': ['moral', 'ética', 'ético', 'filosofia', 'virtude', 'dever', 'liberdade', 'autonomia', 'dignidade', 'altruísmo', 'religião', 'fé', 'igreja', 'morte', 'eutanásia', 'aborto', 'família', 'casamento', 'amizade', 'felicidade', 'sofrimento', 'verdade', 'mentira'],
+      'Meio Ambiente': ['clima', 'climático', 'aquecimento global', 'carbono', 'floresta', 'amazônia', 'meio ambiente', 'ambiental', 'energia renovável', 'petróleo', 'combustível fóssil', 'sustentabilidade', 'extinção', 'animais', 'vegano', 'desmatamento', 'poluição'],
+      'Educação': ['escola', 'universidade', 'ensino', 'professor', 'estudante', 'aluno', 'educação', 'vestibular', 'currículo escolar', 'academia', 'pesquisa científica', 'ciência', 'faculdade'],
+      'Saúde': ['saúde', 'hospital', 'médico', 'vacina', 'pandemia', 'doença', 'saúde mental', 'psicologia', 'remédio', 'medicamento', 'farmacêutica', 'drogas', 'sus', 'sistema de saúde', 'terapia'],
+    };
+function detectMotionType(text) {
+      const raw = String(text || '').trim().toLowerCase();
+      if (!raw) return 'Outro';
+      if (/^(ecl\b|thr\b|esta casa lamenta|this house regrets)/.test(raw)) return 'Lamenta';
+      if (/^(ecp\b|thp\b|esta casa prefere|this house prefers)/.test(raw)) return 'Prefere';
+      if (/^(ec,\s*como|esta casa,\s*como|th,\s*as\b|this house,\s*as\b|como\s+)/.test(raw)) return 'Ator';
+      if (/^(ths\b|tho\b|esta casa apoia|esta casa se op[oõ]e|this house supports|this house opposes)/.test(raw)) return 'Apoia/Opõe';
+      if (/^(ecaq?\b|thbt\b|esta casa acredita|esta casa considera|this house believes)/.test(raw)) return 'Análise';
+      if (/^(ecf\b|thw\b|esta casa (faria|proibiria|obrigaria|criaria|implementaria|legalizaria|eliminaria|substituiria|tributaria|aboliria|exigiria|permitiria)|this house would)/.test(raw)) return 'Política';
+      if (/\blamenta\b|\bregrets\b/.test(raw)) return 'Lamenta';
+      if (/\bprefere\b|\bprefers\b/.test(raw)) return 'Prefere';
+      if (/\bacredita\b|\bbelieves\b/.test(raw)) return 'Análise';
+      if (/\bapoia\b|\bop[oõ]e\b|\bsupports\b|\bopposes\b/.test(raw)) return 'Apoia/Opõe';
+      if (/\bfaria\b|\bwould\b/.test(raw)) return 'Política';
+      return 'Outro';
+    }
+
+    function detectMotionTags(motionText, infoslideText = '') {
+      const hay = `${motionText || ''} ${infoslideText || ''}`.toLowerCase();
+      if (!hay.trim()) return [];
+      const found = [];
+      Object.entries(TAG_KEYWORDS).forEach(([tag, keywords]) => {
+        if (keywords.some((kw) => hay.includes(kw))) {
+          found.push(tag);
+        }
+      });
+      return found.slice(0, 4);
+    }
+
+    
+// Produce a candidate from public results only. Eligibility and account ownership
+// are checked again in PostgreSQL, never supplied by the importing browser.
+function candidateFor(data,adj) {
+ const needs=new Set();
+ const stages=['Classificatórias','Pré-Oitavas','Oitavas','Quartas','Pré-Semi','Semi','Final','Campeão'];
+ const roles={'1G':['PM','AG'],'1O':['LO','AO'],'2G':['EG','WG'],'2O':['EO','WO']};
+ const cup={name:data.title,tabbyUrl:data.root,rooms:data.rooms||null,motionBank:data.bank,rounds:[]};
+ if(!data.rounds.length&&!data.noJudgedRounds)needs.add('Rodadas');
+ for(const w of data.warnings)if(!/moç[õã]/i.test(w))needs.add(w);
+ if(adj){
+   cup.role=data.role||'';
+   if(!['CA','DCA','Advisor','Juiz'].includes(cup.role))needs.add('Função');
+   cup.panelSummary=data.panelSummary;
+   cup.elimPanelRounds=data.elimPanelRounds;
+   cup.highestRound=data.noJudgedRounds?'Não julguei':stages[Math.max(0,...cup.elimPanelRounds.map(r=>stages.indexOf(r.stage)))];
+   cup.awards=cup.role==='Juiz'&&cup.elimPanelRounds.length?['Break']:[];
+   if(cup.role==='Juiz'&&!cup.awards.length)needs.add('Premiação ou Sem premiação');
+   if(!data.panelsComplete)needs.add('Conferir painel');
+ }else{
+   cup.partner=data.partner||'';
+   if(!cup.partner||cup.partner.includes(','))needs.add('Dupla');
+   cup.circuit=data.circuit;
+   cup.results={};
+   let breaks=0;
+   const allowed=data.circuit==='BR'?['Open','Novice']:['Open','ESL','EFL'];
+   for(const [key,x] of Object.entries(data.results)){
+     if(!allowed.includes(key))needs.add('Circuito e categorias');
+     if(!Number.isSafeInteger(x.rank)||x.rank<1||x.rank>x.speakerTotal)needs.add('Posição em '+key);
+     if(x.highestRound)breaks++;
+     cup.results[key]={highestRound:x.highestRound||stages[0],topSpeakerPos:x.rank<=10?x.rank||null:null,speakerRank:x.rank>10?x.rank:null,speakerTotal:x.speakerTotal||null};
+   }
+   if(breaks>1||!cup.results.Open)needs.add('Categorias e eliminatórias');
+   if(!data.rounds.some(r=>r.phase==='inround'))needs.add('Classificatórias');
+ }
+ for(const r of data.rounds){
+   if(!adj){
+     if(!roles[r.bench]?.includes(r.role))needs.add('Posição de fala');
+     if(r.phase==='inround'&&(!Number.isInteger(r.speaks)||r.speaks<50||r.speaks>100||!(r.placement>=1&&r.placement<=4)))needs.add('Nota e colocação');
+     if(r.phase==='outround'&&(!r.outroundResult||!r.category))needs.add('Eliminatórias');
+   }
+   const {source,...round}=r;
+   cup.rounds.push({...round,id:'r_'+crypto.randomUUID(),tabRound:source,motionType:detectMotionType(r.motion),tags:detectMotionTags(r.motion,r.infoslide)});
+ }
+ return {cup,needs:[...needs]};
+}
+
 module.exports=async function(req,res){
  res.setHeader('Cache-Control','private, no-store');
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json'))return res.status(405).end();
