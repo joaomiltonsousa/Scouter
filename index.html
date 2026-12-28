@@ -215,7 +215,7 @@ if(location.search){
 <div id="file-area" style="height:76vh;overflow:auto;background:#06080d"></div></dialog>
 <section id="privacy" hidden class="scouter-card max-w-2xl mx-auto my-10 rounded-2xl p-7 space-y-4 text-sm leading-relaxed">
 <h1 class="text-2xl text-gold-200">Scouter · Privacidade</h1>
-<p>Os administradores da sua sociedade podem consultar seu nome, desempenho, conquistas e moções. A equipe responsável pela administração da plataforma pode consultar esses dados entre sociedades. Com um link público compatível, outros usuários podem importar o nome, link público, data, circuito, número de salas, moções e infoslides do torneio. Seus áudios, PDFs e fichamentos permanecem privados.</p>
+<p>Os administradores da sua sociedade podem consultar seu nome, desempenho, conquistas e estatísticas por tipo e tema de moção. A equipe responsável pela administração da plataforma pode consultar esses dados entre sociedades. Com um link público compatível, outros usuários podem importar o nome, link público, data, circuito, número de salas, moções e infoslides do torneio. Seus áudios, PDFs e fichamentos permanecem privados.</p>
 <h2 class="text-lg text-gold-200">Google Drive opcional</h2>
 <p>Ao conectar, o Scouter envia seus discursos, PDFs pessoais e fichamentos à pasta Scouter na sua conta Google. O acesso drive.file permite trabalhar com arquivos criados pelo app ou que você disponibilizar a ele. A sincronização usa o identificador da conta Google e seu e-mail para reconhecer a conexão. Não usamos dados do Google para publicidade nem os vendemos.</p>
 <p>O Supabase mantém o cadastro, o desempenho, as referências privadas dos arquivos, o progresso, os comentários e a autorização de renovação protegida no servidor. O acesso aos arquivos não é concedido aos administradores de sociedades. Seu navegador mantém dados locais, inclusive arquivos pendentes. Use um perfil de navegador privado em computadores compartilhados.</p>
@@ -297,7 +297,7 @@ if(location.search){
       </form>
 
       <!-- Formulário de Primeiro Cadastro -->
-      <p class="text-center text-xs text-zinc-400 mt-4">Desempenho, discursos e treinamentos de debate · <a href="/?privacidade=1" class="text-gold-300 underline">Privacidade</a></p>
+      <p class="text-center text-xs text-zinc-400 mt-4">Desempenho, discursos e treinamentos de debate · <a href="/?privacidade=1" target="_blank" rel="noopener" class="text-gold-300 underline">Privacidade</a></p>
       <form id="form-auth-register" onsubmit="handleRegister(event)" class="mt-5 hidden space-y-3.5">
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Nome completo *</label>
@@ -337,10 +337,10 @@ if(location.search){
             <input id="reg-password-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
           </div>
         </div>
-<div class="rounded-xl border border-gold-500/30 bg-obsidian-950 p-3 text-xs leading-relaxed text-zinc-300"><strong class="text-gold-200">Termos e condições</strong>
-<p class="mt-2">Resultados como posições no Top Speaker, títulos e breaks podem ser consultados em torneios com resultados públicos no Tabbycat. Seu painel é pessoal. Se sua sociedade tiver administradores, eles poderão consultar seu desempenho, suas conquistas e suas moções.</p>
-<p class="mt-2">Ao vincular um torneio público, você compartilha os dados do campeonato, as moções e os infoslides para importação por outros usuários. Seus áudios, fichamentos e PDFs pessoais permanecem privados.</p>
-<label class="mt-3 flex items-center gap-2 text-gold-200 font-semibold"><input id="reg-terms" type="checkbox" required class="h-4 w-4 accent-rubro-600">Li e aceito os termos e condições.</label></div>
+
+
+
+
         <button type="submit" class="scouter-btn-primary mt-1 w-full rounded-xl px-4 py-2.5 text-sm font-bold tracking-wide text-white">
           Criar Conta e Entrar
         </button>
@@ -410,7 +410,7 @@ if(location.search){
       <nav class="flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
 
 <div hidden id="adminNav" class="controls"><select aria-label="Sociedade" id="adminSoc" onchange="adminTab('members')"></select>
-<button onclick="adminTab('members')">Scouter · Membros</button><button onclick="adminTab('motions')">Banco de Moções</button><button hidden id="rank-admin" onclick="adminTab('ranking')">Ranking</button><button onclick="adminTab('training')">Treinamento</button></div>
+<button onclick="adminTab('members')">Scouter · Membros</button><button hidden id="rank-admin" onclick="adminTab('ranking')">Ranking</button><button onclick="adminTab('training')">Treinamento</button></div>
         <button data-nav="dashboard" onclick="switchView('dashboard')" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/></svg>
           Scouter
@@ -432,10 +432,11 @@ if(location.search){
 
       <!-- Rodapé da Sidebar -->
       <div class="border-t border-gold-500/15 bg-obsidian-950/60 px-5 py-3.5 text-[11px] text-zinc-500">
-<button hidden id="modeBtn" class="scouter-btn-primary w-full mb-3 rounded-xl p-3 text-sm" onclick="toggleAdmin()">Painel Admin</button>
-        <div class="flex items-center justify-between gap-2">
-          <span id="sidebar-stats-pill" class="rounded-md border border-gold-500/30 bg-gold-950/40 px-2.5 py-0.5 font-mono font-semibold text-gold-300">0 camp.</span>
-          <button onclick="handleLogout()" class="flex items-center gap-1.5 rounded-lg border border-obsidian-700 bg-obsidian-900 px-2.5 py-1 font-semibold text-zinc-300 transition hover:border-rubro-600/80 hover:text-white">
+
+        <div class="flex items-center justify-between gap-1.5">
+          <span id="sidebar-stats-pill" class="rounded-md border border-gold-500/30 bg-gold-950/40 px-1.5 py-0.5 font-mono font-semibold text-gold-300">0 camp.</span>
+          <button type="button" hidden id="modeBtn" onclick="toggleAdmin()">Painel Admin</button>
+          <button onclick="handleLogout()" class="flex items-center gap-1.5 rounded-lg border border-obsidian-700 bg-obsidian-900 px-2 py-1 font-semibold text-zinc-300 transition hover:border-rubro-600/80 hover:text-white">
             <svg class="h-3.5 w-3.5 text-rubro-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
             Sair
           </button>
@@ -1343,14 +1344,24 @@ if(location.search){
 .tab-review details{border-top:1px solid #354059}
 .tab-review input[type=checkbox]{accent-color:#b81d2b}
 .tab-review label{display:block;margin:6px 0}
+#tab-catalog{max-height:min(34vh,235px);overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding:4px;background:#0a0e18;border:1px solid #54442c;border-radius:12px}
+#tab-catalog [role=option]{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-radius:8px;cursor:pointer;color:#f4f4f6;overflow-wrap:anywhere}
+#tab-catalog [role=option]:hover,#tab-catalog [aria-selected=true]{background:#232c40;color:#f5e4bc;box-shadow:inset 2px 0 #d7b574}
+#tab-catalog small{font-size:11px;color:#d7b574;white-space:nowrap}
+#cup-count:not(:empty){margin-top:6px;font-size:11px;color:#a1a1aa}
+#modeBtn{padding:5px 8px;font-weight:600;border:1px solid #303a51;color:#cbd5e1;border-radius:8px;white-space:nowrap;margin-left:auto}
+#modeBtn:hover,#modeBtn:focus-visible{color:#f5e4bc;border-color:#947342;background:#161d2c}
 </style>
 <dialog id="tab-dialog">
 <form id="tab-search" class="space-y-4 text-xs text-zinc-300">
 <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-gold-200">Importar do Tabbycat</h3><button type="button" onclick="this.closest('dialog').close()" aria-label="Fechar importação" class="text-xl px-2">×</button></div>
 <p id="tab-kind"></p>
-<label class="block">Buscar campeonato<input class="tab-field" id="catalog-query" type="search" autocomplete="off" placeholder="Nome, sigla ou ano"></label>
-<label class="block">Campeonatos da comunidade<select id="tab-catalog" class="tab-field"></select></label><p class="text-zinc-400" id="cup-count" aria-live="polite"></p>
-<p class="text-zinc-400">Escolha na lista ou cole um link público.</p>
+
+
+<div><label for="catalog-query" class="block">Buscar campeonato</label>
+<input id="catalog-query" class="tab-field" type="search" role="combobox" aria-autocomplete="list" aria-controls="tab-catalog" aria-expanded="false" autocomplete="off" placeholder="Nome, sigla ou ano">
+<div id="tab-catalog" role="listbox" aria-label="Campeonatos da comunidade" hidden></div>
+<p id="cup-count" aria-live="polite"></p></div>
 <label class="block">Link público do Tabbycat<input class="tab-field" id="tab-url" type="url" required placeholder="https://torneio.calicotab.com/torneio/"></label>
 <div id="tab-choice" hidden><strong class="text-gold-300" id="tab-title"></strong>
 <label class="block mt-3">Buscar por nome ou equipe<input id="tab-name" class="tab-field" type="search" placeholder="Nome usado no campeonato"></label>
@@ -2567,7 +2578,7 @@ showToast('Falha ao carregar os participantes.', 'error');
     async function handleRegister(event) {
       event.preventDefault();
       setAuthError('');
-      if(!elBy('reg-terms').checked)return setAuthError('Leia e aceite os termos e condições para criar sua conta.');
+
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim();
       const society = document.getElementById('reg-society').value;
@@ -2597,7 +2608,7 @@ showToast('Falha ao carregar os participantes.', 'error');
           email,
           password,
           options: {
-            data: { name, username:name, terms_version:2, terms_accepted_at:new Date().toISOString(), society },
+            data: { name, username:name, society },
           },
         });
 
@@ -4555,34 +4566,100 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
         elBy('tab-manual').classList.add('hidden');choice.hidden=true;person.required=false;status.textContent='';go.disabled=false;go.textContent='Buscar participantes';
       };
       start();
-      const catalog=elBy('tab-catalog');
-      const query=elBy('catalog-query');query.value='';query.disabled=true;elBy('cup-count').textContent='';
-      catalog.replaceChildren(new Option('Carregando campeonatos…',''));catalog.disabled=true;
-      const account=activeAccountId;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      const catalog=elBy('tab-catalog'),query=elBy('catalog-query'),count=elBy('cup-count');
+      const token={},account=activeAccountId;
+      d.catalogToken=token;
+      let available=[],found=[],active=-1,loaded=false,selected='',offline=false;
+      query.value='';count.textContent='';catalog.replaceChildren();
+      function collapse(){
+        catalog.hidden=true;query.setAttribute('aria-expanded','false');
+        query.removeAttribute('aria-activedescendant');active=-1
+      }
+      function mark(i){
+        if(!found.length)return;
+        if(active>=0)catalog.children[active]?.setAttribute('aria-selected','false');
+        active=(i+found.length)%found.length;
+        const row=catalog.children[active];
+        row.setAttribute('aria-selected','true');query.setAttribute('aria-activedescendant',row.id);
+        row.scrollIntoView({block:'nearest'})
+      }
+      function chooseCup(i){
+        const c=found[i];if(!c)return;
+        selected=c.title||c.url;query.value=selected;url.value=c.url;
+        collapse();count.textContent=c.day?formatDateBR(c.day):String(c.y||'');
+        start();elBy('tab-search').requestSubmit()
+      }
+      function displayCups(){
+        collapse();
+        const words=tabFold(selected?'':query.value).split(/\s+/);
+        found=available.filter(c=>words.every(w=>tabFold([c.title,c.alias,c.alt,c.url,c.y,c.day].join(' ')).includes(w)));
+        catalog.replaceChildren(...found.map((c,i)=>{
+          const row=document.createElement('div'),title=document.createElement('span'),day=document.createElement('small');
+          row.id='cup-option-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected','false');
+          title.textContent=c.title||c.url;day.textContent=c.day?formatDateBR(c.day):String(c.y||'');
+          row.append(title,day);row.onclick=()=>chooseCup(i);
+          return row
+        }));
+        count.textContent=!loaded?'Carregando campeonatos…':(!found.length?'Nenhum campeonato encontrado.':found.length+' de '+available.length+' campeonatos')+(offline?' · Lista da comunidade indisponível.':'');
+        if(!found.length)return;
+        catalog.hidden=false;query.setAttribute('aria-expanded','true');catalog.scrollTop=0
+      }
+      collapse();
+      query.onfocus=()=>{if(selected)query.select();displayCups()};
+      query.onclick=()=>{if(catalog.hidden)displayCups();if(selected)query.select()};
+      query.oninput=()=>{selected='';url.value='';start();displayCups()};
+      catalog.onmousedown=e=>e.preventDefault();
+      query.onblur=()=>{if(!pointerInList)collapse()};
+      let pointerInList=false;
+      catalog.onpointerdown=()=>{pointerInList=true};
+      catalog.onpointerup=catalog.onpointercancel=()=>{pointerInList=false};
+      d.onpointerdown=e=>{if(!catalog.contains(e.target)){pointerInList=false;if(e.target!==query)collapse()}};
+      query.onkeydown=e=>{
+        if(e.isComposing)return;
+        if(e.key==='Escape'&&!catalog.hidden){e.preventDefault();e.stopPropagation();collapse();return}
+        if(e.key==='Tab'){collapse();return}
+        if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;
+        e.preventDefault();
+        if(catalog.hidden)displayCups();
+        if(e.key==='Enter'){if(active>=0||found.length===1)chooseCup(Math.max(0,active));else mark(0)}
+        else mark(e.key==='ArrowDown'?active+1:active<0?found.length-1:active-1)
+      };
+      url.oninput=()=>{collapse();query.value=selected='';count.textContent='';start()};
       tabCatalog().then(({cups,failed})=>{
-        if(account!==activeAccountId||!d.open||tabRequest?.list!==list)return;
-
-
-
-
-
-        const available=cups.filter(c=>tabRoot(c.url)&&!(adj?c.speakerOnly:c.judgeOnly)&&(!existing||!tabRoot(existing.tabbyUrl)||tabRoot(existing.tabbyUrl)===c.url));
-        const updateList=()=>{
-          const words=tabFold(query.value).split(/\s+/);
-          const found=available.filter(c=>words.every(w=>tabFold([c.title,c.alias,c.alt,c.url,c.y,c.day].join(' ')).includes(w)));
-          catalog.replaceChildren(new Option(found.length?'Escolha um campeonato':'Nenhum resultado',''),...found.map(c=>new Option((c.title||c.url)+(c.day?' · '+formatDateBR(c.day):c.y?' · '+c.y:''),c.url)));
-          catalog.disabled=!found.length;
-          catalog.value=tabRoot(url.value)||'';
-          if(catalog.selectedIndex<0)catalog.selectedIndex=0;
-          elBy('cup-count').textContent=found.length+' de '+available.length+' campeonatos'+(failed?' · Lista da comunidade indisponível.':'');
-        };
-        query.disabled=false;query.oninput=()=>{url.value='';start();updateList()};
-        query.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(catalog.options.length===2){catalog.selectedIndex=1;catalog.onchange()}else catalog.focus()}};
-        updateList();
+        if(account!==activeAccountId||!d.open||d.catalogToken!==token)return;
+        available=cups.filter(c=>tabRoot(c.url)&&!(adj?c.speakerOnly:c.judgeOnly)&&(!existing||!tabRoot(existing.tabbyUrl)||tabRoot(existing.tabbyUrl)===c.url));
+        offline=failed;loaded=true;
+        if(document.activeElement===query)displayCups();
+        else count.textContent=failed?'Lista da comunidade indisponível.':''
       });
-      catalog.onchange=()=>{url.value=catalog.value;start();if(url.value)elBy('tab-search').requestSubmit()};
-      url.oninput=()=>{catalog.value='';start()};
-      d.onclose=()=>{tabRequest=null};
+      d.onclose=()=>{d.catalogToken=null;tabRequest=null;collapse()};
       elBy('tab-search').onsubmit=async e=>{
         e.preventDefault();
         const task=tabRequest,root=tabRoot(url.value);
@@ -4637,7 +4714,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
         }}
         finally{if(task===tabRequest)go.disabled=false}
       };
-      d.showModal();
+      d.showModal();if(!existing)query.focus({preventScroll:true});
     }
     function tabReset(adj){
       tabReview=null;
@@ -6880,19 +6957,23 @@ function toggleAdmin(on=!adminMode){
 }
 function analytics(){return inspectionUser?.state||appState}
 function societyScope(){return !adminMode?'':access?.role==='super_admin'?elBy('adminSoc').value:access?.society}
-async function adminTab(tab){if(tab==='ranking'&&!canRank())return;
+function memberStats(user){
+ const stats=only=>Array.isArray(only)?only.map(({motionBank,bankContributions,...t})=>t):[];
+ return normalizeState({tournaments:stats(user.tournaments),adjudications:stats(user.adjudications)});
+}
+async function adminTab(tab){if(!['members','ranking','training'].includes(tab))return;if(tab==='ranking'&&!canRank())return;
  const soc=societyScope();if(!ALLOWED_SOCIETIES.includes(soc))return;
  const token=++revision;inspectionUser=null;elBy('inspection').hidden=true;resetFilters(true);
- document.querySelectorAll('#adminNav button').forEach((b,i)=>b.classList.toggle('active',['members','motions','ranking','training'][i]===tab));
+ document.querySelectorAll('#adminNav button').forEach((b,i)=>b.classList.toggle('active',['members','ranking','training'][i]===tab));
  if(tab==='ranking')return switchView('ranking');
  switchView('admin');elBy('page-title').textContent='Painel Admin';
  const box=elBy('view-admin');box.textContent='Carregando…';
  try{
- const [users,training]=await Promise.all([pages(()=>scouterSupabase.from('scouter_users').select('id,username,full_name,society,app_state').eq('society',soc)),pages(()=>scouterSupabase.from('society_trainings').select('*').eq('society',soc))]);
+ const [users,training]=await Promise.all([pages(()=>scouterSupabase.from('scouter_users').select('id,username,full_name,society,tournaments:app_state->tournaments,adjudications:app_state->adjudications').eq('society',soc)),pages(()=>scouterSupabase.from('society_trainings').select('*').eq('society',soc))]);
  if(token!==revision)return;
- members=users.filter(x=>x.society===soc).map(x=>({id:x.id,username:x.username,name:x.full_name||x.username,state:normalizeState(x.app_state)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ members=users.filter(x=>x.society===soc).map(x=>({id:x.id,username:x.username,name:x.full_name||x.username,state:memberStats(x)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  lessons=training.filter(x=>x.society===soc).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
- box.innerHTML='<small>'+(access.role==='super_admin'?'Super Admin':'Admin da sociedade')+' · '+esc(soc)+'</small><h2>'+({members:'Scouter · Membros',motions:'Banco de Moções',training:'Formações da sociedade'})[tab]+'</h2><div id="adminTools"></div><div id="adminList" class="grid gap-x-4 md:grid-cols-2"></div>';
+ box.innerHTML='<small>'+(access.role==='super_admin'?'Super Admin':'Admin da sociedade')+' · '+esc(soc)+'</small><h2>'+({members:'Scouter · Membros',training:'Formações da sociedade'})[tab]+'</h2><div id="adminTools"></div><div id="adminList" class="grid gap-x-4 md:grid-cols-2"></div>';
  if(tab==='training')return trainingPanel();
  const tools=elBy('adminTools'),list=elBy('adminList');
  if(tab==='members'){
@@ -6910,16 +6991,16 @@ async function adminTab(tab){if(tab==='ranking'&&!canRank())return;
  search.oninput=()=>list.innerHTML=members.map((m,i)=>m.name.toLowerCase().includes(search.value.toLowerCase())?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isSuper?' <small class="text-gold-300">Super Admin</small>':m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3>'+m.state.tournaments.length+' debate · '+m.state.adjudications.length+' adjudicação<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
  search.oninput();return
  }
- const all=members.flatMap(m=>[...m.state.personalMotions,...[...m.state.tournaments,...m.state.adjudications].flatMap(t=>t.rounds.map(r=>({...r,tournamentName:t.name})))].filter(r=>r.motion).map(r=>({...r,member:m.name,owner:m.id})));
- tools.innerHTML='<input type="search" placeholder="Buscar moção ou torneio"><select><option value="">Todos os membros</option></select><select><option value="">Todos os tipos</option></select><select><option value="">Todas as tags</option></select><button>Sortear moção</button><div></div>';
- const [q,who,type,tag,draw,result]=tools.children;
- members.forEach(m=>who.add(new Option(m.name,m.id)));
- for(const x of new Set(all.map(r=>r.motionType)))type.add(new Option(x,x));
- for(const x of new Set(all.flatMap(r=>r.tags)))tag.add(new Option(x,x));
- const card=r=>'<article><small>'+esc([r.member,r.tournamentName,r.label,r.motionType].join(' · '))+'</small><h3>'+esc(r.motion)+'</h3>'+esc(r.infoslide)+'</article>';
- tools.oninput=()=>{result.replaceChildren();const filtered=all.filter(r=>matches(r,q.value)&&(!who.value||who.value===r.owner)&&(!type.value||type.value===r.motionType)&&(!tag.value||r.tags.includes(tag.value)));
- list.innerHTML=filtered.map(card).join('')||'Nenhuma moção encontrada.';draw.disabled=!filtered.length;draw.onclick=()=>result.innerHTML=card(filtered[Math.floor(Math.random()*filtered.length)])};
- tools.oninput()
+
+
+
+
+
+
+
+
+
+
  }catch(err){console.error(err);if(token===revision)box.textContent='Não foi possível abrir esta aba. Selecione-a novamente para tentar outra vez.'}
 }
 function memberOptions(i){
