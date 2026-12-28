@@ -301,7 +301,7 @@ if(location.search){
       <form id="form-auth-register" onsubmit="handleRegister(event)" class="mt-5 hidden space-y-3.5">
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Nome completo *</label>
-          <input id="reg-name" type="text" maxlength="150" required autocomplete="username" placeholder="Nome de usuário para entrar" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+          <input id="reg-name" type="text" maxlength="150" required autocomplete="username" placeholder="Seu nome completo, como aparece no Tabbycat" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" /><p class="mt-2 text-xs text-zinc-400">Use seu nome completo para localizar seus debates e adjudicações. Confira as sugestões pendentes em Campeonatos.</p>
         </div>
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">E-mail *</label>
@@ -1985,6 +1985,7 @@ if(location.search){
     ========================================================================= */
     const SUPABASE_URL = 'https://fnkvabbaubozzbqbnkjj.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jyhv3PZbfKGBaCrYEW0yDg_eQxiNLYA';
+    const recoveryHash=new URLSearchParams(location.hash.slice(1)),recoveryToken=recoveryHash.get('type')==='recovery'?recoveryHash.get('access_token'):null;
     const scouterSupabase = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
       : null;
@@ -2447,7 +2448,7 @@ base.societyTrainingMeta=raw.societyTrainingMeta||{};
       };
 
       base.tournaments = Array.isArray(raw.tournaments) ? raw.tournaments.map((t) => ({
-        id: t.id || generateId('t'),
+        autoTab:t.autoTab===true,id: t.id || generateId('t'),
         name: t.name || 'Campeonato',
         date: t.date || '',
         bankContributions:Array.isArray(t.bankContributions)?t.bankContributions:[],motionBank:Array.isArray(t.motionBank)?t.motionBank:undefined,
@@ -2486,7 +2487,7 @@ a={...a,panelSummary:a.panelSummary||a.prelimPanel,elimPanelRounds:a.elimPanelRo
           awards.push('Break');
         }
         return {
-          id: a.id || generateId('adj'),
+          autoTab:a.autoTab===true,id: a.id || generateId('adj'),
           name: a.name || 'Campeonato',
           date: a.date || '',
           bankContributions:Array.isArray(a.bankContributions)?a.bankContributions:[],motionBank:Array.isArray(a.motionBank)?a.motionBank:undefined,
@@ -2612,7 +2613,7 @@ username: accountUsername || activeAccountId,
             full_name: (appState.profile?.name || 'Debatedor').trim(),
             society: (appState.profile?.society || '').trim(),
 ranking_opted_in:false,
-app_state: cloudState(appState),
+app_state: {...cloudState(appState),removedImports:[...removedImports]},
             updated_at: new Date().toISOString(),
           }, { onConflict: 'id' });
         if (error) {
@@ -2813,12 +2814,14 @@ elBy('ranking-search').value='';elBy('timer-speech-title').value='';elBy('traini
       switchView('dashboard');
 setScouterMode('debater');
       renderAll();
+startImports(account.id);
 mediaStart(account.id,!!account.newAccount).catch(()=>showToast("Confira a sincronização no perfil.","info"));loadAccess(account.id); if(!preloadedState) scheduleSupabaseSync(true);
 
 
     }
 
     async function handleLogout() {
+      startImports('');
       resetTimer(false);
       clearAudioUrlCache();
       clearTrainingUrlCache();
@@ -4384,7 +4387,8 @@ if(!Array.isArray(row.app_state?.tournaments))row={...row,app_state:{tournaments
         return (b.t.date || '').localeCompare(a.t.date || '');
       });
 
-      if (!enriched.length) {
+      const pending=inboxCards(false,q);if (!enriched.length) {
+        if(pending){container.replaceChildren();return}
         container.innerHTML = '<div class="scouter-card rounded-2xl p-10 text-center text-xs text-zinc-400">Nenhum campeonato cadastrado. Clique em <strong>Adicionar Campeonato</strong> para começar.</div>';
         return;
       }
@@ -4854,7 +4858,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
         if(prev)used.add(prev);
         const item=document.createElement('div');
         const head=document.createElement('label'),include=document.createElement('input');include.type='checkbox';include.checked=!prev;
-        head.append(include,' '+(prev?'Substituir ':'Incluir ')+r.label+' · '+(adj?r.panelRole:r.bench+' · '+(r.outroundResult||r.placement+'º · '+r.speaks+' spk')));
+        head.append(include,' '+(prev?'Substituir ':'Incluir ')+r.label+' · '+(adj?r.panelRole:r.bench+' · '+(r.outroundResult||(r.placement||'—')+'º · '+(r.speaks||'—')+' spk')));
         if(r.community)head.append(' · Moção da comunidade');
         else if(!r.motion&&!prev?.motion)head.append(' · Sem moção');
         const details=document.createElement('details'),sum=document.createElement('summary');
@@ -4872,7 +4876,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
           bench.onchange=()=>role.replaceChildren(...['Não informada',...BENCH_ROLES[bench.value].map(x=>x.code)].map(v=>new Option(v,v)));
           bench.onchange();if(r.role)role.value=r.role;
           if(r.phase==='inround'){
-            placement=input('Colocação',r.placement,[1,2,3,4]);
+            placement=input('Colocação',r.placement,['',1,2,3,4]);
             speaks=input('Speaker points',r.speaks,Array.from({length:51},(_,i)=>i+50));
           }
           iron=document.createElement('input');iron.type='checkbox';iron.checked=!!r.ironPerson;
@@ -4894,6 +4898,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
       const rounds=(st.old?.rounds||[]).slice();
       for(const x of st.items){
         if(!x.include.checked)continue;
+        if(x.placement&&(!x.placement.value||!x.speaks.value)){x.details.open=true;showToast('Complete a nota e a colocação da rodada ou desmarque-a.','error');return false}
         const r=x.r,motion=x.motion.value.trim(),infoslide=x.info.value.trim();
         const row={...x.prev,id:x.prev?.id||generateId(adj?'ar':'r'),tabRound:r.source,label:r.label,motion,infoslide,
           motionOrigin:motion===x.prev?.motion?x.prev.motionOrigin:r.community&&motion===r.motion?'community':null,
@@ -4960,7 +4965,7 @@ function partnerMatches(name,names){
 }
 function suggestPartners(){
  const field=elBy('t-partner'),area=elBy('partner-matches');
- area.replaceChildren();
+ area.replaceChildren();registeredPairs(field,area);
  const matches=partnerMatches(field.value,appState.tournaments.map(t=>t.partner?.trim()));
  if(!matches.length)return;
  area.textContent='Duplas anteriores';
@@ -5037,7 +5042,7 @@ circuit,results,
       const t = appState.tournaments.find((x) => x.id === id);
       if (!t) return;
       openConfirmModal('Excluir Campeonato', `Deseja remover "${t.name}" e todas as suas rodadas?`, () => {
-        appState.tournaments = appState.tournaments.filter((x) => x.id !== id);
+        noteDeletion(appState.tournaments.find(x=>x.id===id));appState.tournaments = appState.tournaments.filter((x) => x.id !== id);
         persistState();
         renderAll();
         showToast('Campeonato excluído.', 'info');
@@ -5264,7 +5269,8 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
         return (b.date || '').localeCompare(a.date || '');
       });
 
-      if (!list.length) {
+      const pending=inboxCards(true,q,roleFilter);if (!list.length) {
+        if(pending){container.replaceChildren();return}
         container.innerHTML = '<div class="scouter-card rounded-2xl p-10 text-center text-xs text-zinc-400">Nenhum campeonato de adjudicação encontrado.</div>';
         return;
       }
@@ -5497,7 +5503,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
 
     function confirmDeleteAdjudication(id) {
       openConfirmModal('Excluir Campeonato', 'Deseja remover este campeonato de adjudicação?', () => {
-        appState.adjudications = appState.adjudications.filter((x) => x.id !== id);
+        noteDeletion(appState.adjudications.find(x=>x.id===id));appState.adjudications = appState.adjudications.filter((x) => x.id !== id);
         persistState();
         renderAll();
         showToast('Campeonato excluído.', 'info');
@@ -6800,7 +6806,7 @@ if(owner!==activeAccountId)return;
 
           for(const x of appState.recordings)mediaChanged('audios',x.id,true);
           for(const x of appState.trainingItems)for(const k of ['progress','training_notes','training_pdfs'])mediaChanged(k,x.id,true);
-          appState = createEmptyState(keepProfile);
+          [...appState.tournaments,...appState.adjudications].forEach(noteDeletion);appState = createEmptyState(keepProfile);
 
           persistState();
           scheduleSupabaseSync(true);
@@ -7504,6 +7510,9 @@ function memberOptions(i){
  document.body.append(dialog);
  dialog.onclose=()=>dialog.remove();
  const [view,grant,cancel]=dialog.querySelectorAll('button');
+ const reset=document.createElement('button');reset.className='mt-3 w-full rounded-xl border border-gold-500/40 p-3 text-sm';reset.textContent='Enviar link para redefinir senha';
+ reset.onclick=()=>{dialog.close();if(members[i]===m)requestMemberRecovery(m)};
+ cancel.before(reset);
  const revoke=m.isAdmin===true;
  const action=revoke?'Retirar Admin':'Dar Admin';
  grant.textContent=action;
@@ -8040,7 +8049,159 @@ async function viewPdf(kind,id,download=false){
 }
 
 
+// A pendência fica fora do appState e só entra nos cálculos depois de salva.
+let autoUpdates=[],autoOwner='',autoTimer,autoGeneration=0,pairTimer,pairSeq=0;
+const removedImports=new Set();
+function startImports(id){
+  autoGeneration++;clearTimeout(autoTimer);autoUpdates=[];autoOwner=id;removedImports.clear();
+  for(const el of document.querySelectorAll('[data-inbox]'))el.remove();
+  if(id)refreshImports(autoGeneration);
+}
+async function refreshImports(gen){
+  const uid=autoOwner;
+  if(!uid||activeAccountId!==uid||gen!==autoGeneration)return;
+  let delay=60000;
+  try{
+    if(document.hidden)return;
+    const known=[...appState.tournaments,...appState.adjudications].filter(x=>x.autoTab).map(x=>x.id);
+    const {data,error}=await scouterSupabase.rpc('scouter_import_feed',{known:[...known,...removedImports]});
+    if(gen!==autoGeneration||uid!==activeAccountId||error||!data)return;
+    if(data.busy)delay=15000;
+    const changed=JSON.stringify(autoUpdates)!==JSON.stringify(data.pending);
+    autoUpdates=data.pending;
+    let n=0;
+    for(const {kind,cup} of data.added){
+      const k=kind==='adj'?'adjudications':'tournaments',list=appState[k],root=tabRoot(cup.tabbyUrl);
+      if(!root||removedImports.has(cup.id)||list.some(c=>c.id===cup.id||tabRoot(c.tabbyUrl)===root))continue;
+      const entry=normalizeState({[k]:[cup]})[k][0];
+      if(entry){list.unshift(entry);n++}
+    }
+    if(n){
+      try{localStorage.setItem(accountStateKey(uid),JSON.stringify(appState))}catch{}
+      if(!adminMode&&!inspectionUser){
+        showToast(n===1?'Tabbycat · 1 campeonato importado.':'Tabbycat · '+n+' campeonatos importados.','success');
+        if(['dashboard','tournaments','adjudication','motions'].includes(uiState.activeView))renderAll();
+      }
+    }
+    if(changed&&!adminMode&&!inspectionUser){
+      if(autoUpdates.length&&uiState.activeView==='dashboard')showToast('Há resultados para revisar em Campeonatos.','info');
+      if(uiState.activeView==='tournaments')renderTournamentsView();
+      if(uiState.activeView==='adjudication')renderAdjudicationsView();
+    }
+  }catch{}finally{if(gen===autoGeneration)autoTimer=setTimeout(()=>refreshImports(gen),delay)}
+}
+function noteDeletion(x){if(x?.autoTab)removedImports.add(x.id)}
+function inboxCards(adj,q,filter='all'){
+  const list=elBy(adj?'adjudications-list':'tournaments-list');
+  const kind=adj?'adj':'deb';
+  elBy('inbox-'+kind)?.remove();
+  if(!activeAccountId||activeAccountId!==autoOwner||adminMode||inspectionUser)return 0;
+  let rows=autoUpdates.filter(x=>x.kind===kind&&!(adj?appState.adjudications:appState.tournaments).some(t=>tabRoot(t.tabbyUrl)===x.root)
+    &&(!q||tabFold([x.title,x.partner,x.person?.name,x.role].join(' ')).includes(tabFold(q)))
+    &&(filter==='all'||filter===x.role||filter==='ORG'&&ADJ_ORG_ROLES.includes(x.role)));
+  if(!rows.length)return 0;
+  const parent=document.createElement('section');
+  parent.id='inbox-'+kind;parent.dataset.inbox=kind;parent.className='space-y-3';
+  for(const item of rows){
+    const card=document.createElement('article');card.className='scouter-card rounded-2xl p-4 text-sm';
+    card.style.cssText='background:linear-gradient(115deg,#32121c,#141520);border-color:#963544';
+    const info=[item.meta.day&&formatDateBR(item.meta.day),item.person.name,item.person.team,adj?item.role:item.partner].filter(Boolean);
+    card.innerHTML='<span class="rounded border border-rubro-400/50 px-2 py-1 text-[11px] font-semibold text-rubro-300">Pendente de confirmação</span><h3 class="mt-3 font-bold">'+esc(item.title||item.root)+'</h3><p class="my-2 text-xs text-zinc-300">'+esc(info.join(' · '))+'</p><p class="text-xs text-rubro-300">Revisar · '+esc(item.needs.join(' · '))+'</p><p class="my-2 text-xs text-zinc-400">Fora das estatísticas até a confirmação.</p><button type="button" class="scouter-btn-primary rounded-xl px-4 py-2 text-xs">Revisar campeonato</button><button type="button" class="ml-2 p-2 text-xs text-zinc-300">Não participei</button>';
+    const [edit,ignore]=card.querySelectorAll('button');
+    const valid=()=>activeAccountId===autoOwner&&autoUpdates.some(x=>x.kind===kind&&x.pick===item.pick&&x.root===item.root)&&!adminMode&&!inspectionUser&&card.isConnected;
+    edit.onclick=async()=>{
+      if(!valid())return;
+      const copy=structuredClone(item);
+      edit.disabled=true;
+      try{
+        const shared=await tabCatalog(item.root);
+        if(!valid())return;
+        supplementTab(copy,{...shared,cups:[{...item.meta,...shared.cups[0]}]});
+        copy.warnings.push('Confira a identidade antes de confirmar. '+item.needs.join(' · '));
+        tabFill(copy,adj);
+        if(!adj&&copy.partnerSociety)elBy('t-partner-soc').value=copy.partnerSociety;
+      }finally{edit.disabled=false}
+    };
+    ignore.onclick=()=>openConfirmModal('Descartar sugestão','Esse resultado não será importado. Seus registros atuais serão mantidos.',async()=>{
+      if(!valid())return;
+      const {error}=await scouterSupabase.rpc('scouter_ignore_import',{u:item.root,k:kind,i:item.pick});
+      if(error)return showToast('Não foi possível descartar. Tente novamente.','error');
+      if(!valid())return;
+      autoUpdates=autoUpdates.filter(x=>x.kind!==kind||x.pick!==item.pick||x.root!==item.root);
+      adj?renderAdjudicationsView():renderTournamentsView();
+    },'Descartar');
+    parent.append(card);
+  }
+  list.before(parent);return rows.length
+}
+function registeredPairs(field,area){
+  clearTimeout(pairTimer);
+  const seq=++pairSeq,uid=activeAccountId,q=field.value.trim(),soc=elBy('t-partner-soc');
+  if(!uid||q.length<4||adminMode||inspectionUser)return;
+  pairTimer=setTimeout(async()=>{
+    try{
+      const {data,error}=await scouterSupabase.rpc('scouter_pair_search',{q});
+      if(error||!data?.length||seq!==pairSeq||field.value.trim()!==q||activeAccountId!==uid||adminMode||inspectionUser)return;
+      const exact=data.filter(x=>x.grade===3);
+      if(exact.length===1&&!soc.value&&ALLOWED_SOCIETIES.includes(exact[0].society))soc.value=exact[0].society;
+      const heading=document.createElement('span');heading.textContent='No Scouter';area.append(heading);
+      for(const who of data){
+        const button=document.createElement('button');button.type='button';button.textContent=[who.name,who.society].filter(Boolean).join(' · ');
+        button.onclick=()=>{field.value=who.name;soc.value=who.society||'';area.replaceChildren();field.focus()};
+        area.append(button)
+      }
+    }catch{}
+  },320);
+}
+function requestMemberRecovery(member){
+  const uid=activeAccountId;
+  openConfirmModal('Enviar link de redefinição','O link será enviado ao e-mail confirmado da conta de '+member.username+'. Somente o titular poderá escolher a nova senha.',async()=>{
+    if(!uid||activeAccountId!==uid||!adminMode||access?.role!=='super_admin'||member.isSuper||uid===member.id)return;
+    try{
+      const req=await scouterSupabase.rpc('scouter_request_reset',{member:member.id});
+      if(req.error)throw req.error;
+      if(req.data==='invalid')return showToast('Esta conta não tem e-mail confirmado para recuperação.','error');
+      let state=req.data==='limit'?'limit':'waiting';
+      for(let i=0;i<8&&state==='waiting';i++){
+        await new Promise(resolve=>setTimeout(resolve,1500));
+        if(activeAccountId!==uid)return;
+        const res=await scouterSupabase.rpc('scouter_reset_status',{ticket:req.data});
+        if(res.error)throw res.error;state=res.data;
+      }
+      if(state==='accepted')showToast('Solicitação aceita. Oriente o usuário a conferir o e-mail.','success');
+      else if(state==='limit')showToast('Limite de envios atingido. Aguarde antes de tentar novamente.','info');
+      else if(state==='waiting')showToast('Envio solicitado, aguardando confirmação.','info');
+      else throw Error()
+    }catch{showToast('Não foi possível solicitar o link. Confira o serviço de e-mail.','error')}
+  },'Enviar link');
+}
+async function recoveryPage(){
+  const {data,error}=await scouterSupabase.auth.getSession();
+  if(error||!data?.session?.user||data.session.access_token!==recoveryToken){
+    showAuthScreen();setAuthError('Link inválido ou expirado. Solicite uma nova redefinição.');return
+  }
+  const card=elBy('form-auth-login').parentElement;
+  const form=document.createElement('form');form.className='space-y-4';
+  form.innerHTML='<h2 class="text-xl text-gold-200">Escolha sua nova senha</h2><p class="text-xs text-zinc-300"></p><label class="block text-sm">Nova senha<input required minlength="6" autocomplete="new-password" type="password" class="tab-field"></label><label class="block text-sm">Repita a nova senha<input required minlength="6" autocomplete="new-password" type="password" class="tab-field"></label><output role="status" class="block text-sm text-rubro-300"></output><button class="scouter-btn-primary rounded-xl px-4 py-2 w-full">Salvar senha</button>';
+  form.querySelector('p').textContent=data.session.user.email;
+  card.replaceChildren(form);elBy('auth-screen').classList.remove('hidden');
+  form.onsubmit=async e=>{
+    e.preventDefault();const [a,b,out,btn]=form.elements;
+    if(a.value!==b.value){out.textContent='As senhas não conferem.';return}
+    btn.disabled=true;
+    try{
+      const now=await scouterSupabase.auth.getSession();
+      if(now.data.session?.user.id!==data.session.user.id)throw Error();
+      const result=await scouterSupabase.auth.updateUser({password:a.value});
+      if(result.error)throw result.error;
+      await scouterSupabase.auth.signOut({scope:'local'});
+      form.reset();out.textContent='Senha alterada. Entre novamente.';setTimeout(()=>location.replace(location.pathname),1800)
+    }catch{out.textContent='Confira a validade do link e escolha uma senha diferente da anterior.';btn.disabled=false}
+  };
+}
+
     window.onload = function () {
+      if(recoveryToken&&scouterSupabase)return recoveryPage();
       if(new URLSearchParams(location.search).has('privacidade')){elBy('auth-screen').style.display='none';elBy('privacy').hidden=false;return}
       initApp();
     };
