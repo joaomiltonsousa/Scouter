@@ -3402,15 +3402,15 @@ function renderPeriods(tournaments,rounds){
 }
 const countCache=new Map();
 async function loadSpeakerCounts(roots){
- for(const url of roots){
-   if(countCache.has(url))continue;
-   countCache.set(url,null);
+ for(const [key,request] of roots){
+   if(countCache.has(key))continue;
+   countCache.set(key,null);
    try{
-     const response=await fetch('/api/tabby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'counts',url}),signal:AbortSignal.timeout(25000)});
-     countCache.set(url,(await response.json()).totals||{})
-   }catch{countCache.set(url,{})}
+     const response=await fetch('/api/tabby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),signal:AbortSignal.timeout(25000)});
+     countCache.set(key,await response.json())
+   }catch{countCache.set(key,{})}
  }
- if(uiState.activeView==='dashboard'&&analysisEl('evo-metric').value==='relative')renderDashboard()
+ if(uiState.activeView==='dashboard'&&['relative','position','rank'].includes(analysisEl('evo-metric').value))renderDashboard()
 }
 
 function renderDashboard() {
@@ -3598,26 +3598,32 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
       const raw=a=>a.topSpeakerPos||a.speakerRank;
       const rank=a=>relative?100*raw(a)/a.total:raw(a);
       const formatRank=n=>relative?asNumber(n,1)+'%':n+'º';
-      const missing=new Set();let skipped=0;
+      const missing=new Map();let skipped=0;
       const rows=cups.map(t=>{
         const url=tabRoot(t.tabbyUrl);
-        const items=t.awards.filter(raw).map(a=>({...a,total:a.speakerTotal||countCache.get(url)?.[a.name]})).filter(a=>{
-          if(!relative||a.total>=raw(a))return true;
-          skipped++;if(url&&!countCache.get(url))missing.add(url);return false
+        const request={mode:'counts',url,speaker:inspectionUser?.name||appState.profile.name,partner:t.partner};
+        const key=JSON.stringify(request),cached=countCache.get(key);
+        const items=t.awards.flatMap(a=>{
+          const found=raw(a)||cached?.ranks?.[a.name];
+          const total=a.speakerTotal||cached?.totals?.[a.name];
+          if(found&&(!relative||total>=found))return [{...a,speakerRank:found,total}];
+          if(url&&!cached)missing.set(key,request);
+          if(found&&relative)skipped++;
+          return []
         });
         return {t,items}
       }).filter(row=>row.items.length).sort((a,b)=>a.t.date.localeCompare(b.t.date));
-      const queue=[...missing].filter(u=>!countCache.has(u));
+      const queue=[...missing].filter(([k])=>!countCache.has(k));
       if(queue.length)loadSpeakerCounts(queue);
       subtitle.textContent=relative?'Posição ÷ classificados da categoria · menor é melhor':'Posição no Top Speaker por campeonato';
       const legend=elBy('evo-legend');
-      if(relative&&skipped)legend.textContent=missing.size?'Consultando classificações públicas…':'Faltam totais de classificados em '+skipped+' resultado(s). Edite o campeonato para completar.';
+      if(missing.size||relative&&skipped)legend.textContent=missing.size?'Consultando classificações públicas…':'Faltam totais de classificados em '+skipped+' resultado(s).';
       if(!rows.length||!window.d3){
-        container.innerHTML='<p class="py-16 text-center text-sm text-zinc-400">'+(relative?'Para calcular a posição relativa, informe a colocação e o total de classificados.':'Nenhuma posição informada para os filtros selecionados.')+'</p>';
+        container.innerHTML='<p class="py-16 text-center text-sm text-zinc-400">'+(missing.size?'Carregando resultados…':relative?'Não há posição e total de classificados disponíveis para esta categoria.':'Nenhuma posição informada para os filtros selecionados.')+'</p>';
         return;
       }
       const max=relative?100:Math.max(2,...rows.flatMap(row=>row.items.map(rank)));
-      const width=Math.max(container.clientWidth||500,rows.length*118+48);
+      const width=Math.max(container.clientWidth||500,rows.length*145+48);
       const svg=d3.select(container).append('svg').attr('width',width).attr('height',235).attr('role','img').attr('aria-label',subtitle.textContent);
       const x=d3.scalePoint().domain(rows.map((_,i)=>i)).range([52,width-14]).padding(.55);
       const y=d3.scaleLinear().domain([relative?0:1,max]).range([22,192]);
@@ -3625,24 +3631,30 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
       svg.append('g').attr('transform','translate(48,0)').call(d3.axisLeft(y).tickValues(ticks).tickFormat(n=>relative?n+'%':n+'º').tickSize(64-width).tickPadding(7)).call(g=>g.selectAll('line').attr('stroke','#353342'));
       svg.append('g').attr('transform','translate(0,205)').call(d3.axisBottom(x).tickSize(0).tickFormat(i=>{const s=rows[i].t.name;return s.length>16?s.slice(0,15)+'…':s}));
       svg.selectAll('.domain').remove();svg.selectAll('text').attr('fill','#cbd5e1');
+      const offset=(i,a)=>{
+        const near=rows[i].items.filter(b=>Math.abs(y(rank(a))-y(rank(b)))<18);
+        if(near.length===1)return 0;
+        const items=rows[i].items;
+        return (items.indexOf(a)-(items.length-1)/2)*40
+      };
       for(const [name,color] of Object.entries(palette)){
         const pts=rows.flatMap(({t,items},i)=>items.filter(a=>a.name===name).map(a=>({i,t,n:rank(a),a})));
         if(!pts.length)continue;
         const key=document.createElement('span');key.textContent='● '+name;key.style.color=color;legend.append(key);
-        svg.append('path').attr('d',d3.line().x(d=>x(d.i)).y(d=>y(d.n))(pts)).attr('fill','none').attr('stroke',color).attr('stroke-width',2);
+        svg.append('path').attr('d',d3.line().x(d=>x(d.i)+offset(d.i,d.a)).y(d=>y(d.n))(pts)).attr('fill','none').attr('stroke',color).attr('stroke-width',2);
         for(const p of pts){
           const info=p.t.name+' · '+formatDateBR(p.t.date)+' · '+categoryLabel(p.t.circuit,name)+' · '+formatRank(p.n)+(relative?' ('+raw(p.a)+'º de '+p.a.total+')':'');
-          const pt=svg.append('g').attr('transform','translate('+x(p.i)+','+y(p.n)+')').attr('aria-label',info)
+          const pt=svg.append('g').attr('transform','translate('+(x(p.i)+offset(p.i,p.a))+','+y(p.n)+')').attr('aria-label',info)
             .on('mousemove',e=>showTooltip(e,escapeHtml(info))).on('mouseleave',hideTooltip);
           pt.append('circle').attr('r',5).attr('fill',color).attr('stroke','#0b0e16');
         }
       }
       rows.forEach(({items},i)=>{
-        let last=-30;
+        
         for(const a of items.slice().sort((a,b)=>rank(a)-rank(b))){
-          const at=y(rank(a)),dy=Math.max(-10,last+14-at);
-          svg.append('text').attr('x',x(i)).attr('y',at+dy).attr('fill',palette[a.name]).attr('text-anchor','middle').attr('font-size',11).attr('paint-order','stroke').attr('stroke','#101521').attr('stroke-width',3).text(formatRank(rank(a)));
-          last=at+dy;
+          const at=y(rank(a)),dy=-10;
+          svg.append('text').attr('x',x(i)+offset(i,a)).attr('y',at+dy).attr('fill',palette[a.name]).attr('text-anchor','middle').attr('font-size',11).attr('paint-order','stroke').attr('stroke','#101521').attr('stroke-width',3).text(formatRank(rank(a)));
+          
         }
       });
     }
@@ -5243,6 +5255,13 @@ function handleAdjBreakToggle(){}
       document.getElementById('form-adjudication').reset();
       document.getElementById('adj-id').value = '';
 elBy('adj-award-break').dataset.auto='';
+const counters=['chair','wing','trainee','nj'].map(k=>elBy('adj-prelim-'+k));
+for(const input of counters)input.oninput=()=>{
+ const stage=elBy('adj-highest');
+ if(!stage.value&&counters.every(x=>x.value!=='')&&counters.slice(0,3).every(x=>Number(x.value)===0)&&Number(counters[3].value)>0&&!elBy('adj-award-break').checked){
+   stage.value='Não julguei';handleAdjHighestChange()
+ }
+};
 const none=elBy('adj-none'),awardsBox=elBy('adj-awards-wrapper');
 awardsBox.onchange=e=>{
  if(e.target===none&&none.checked)awardsBox.querySelectorAll('input:not(#adj-none)').forEach(x=>x.checked=false);
