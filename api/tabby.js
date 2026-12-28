@@ -5,14 +5,14 @@ function text(s=''){
    e[0]==='#'?String.fromCodePoint(e[1]==='x'?parseInt(e.slice(2),16):+e.slice(1)):({amp:'&',nbsp:' ',quot:'"',apos:"'",lt:'<',gt:'>'})[e]).replace(/\s+/g,' ').trim().slice(0,10000);
 }
 function table(html,key){
- const list=JSON.parse(html.match(/<script[^>]+id="vue-tables-data"[^>]*>([\s\S]*?)<\/script>/)?.[1]||'[]');
+ const list=JSON.parse(html.match(/<script[^>]+id="vue-tables-data"[^>]*>([\s\S]*?)<\/script>/)?.[1]||html.match(/tablesData:\s*(\[.*\])\s*,?\s*$/m)?.[1]||'[]');
  const t=list.find(t=>t.head.some(x=>x.key===key));
  if(!t)throw Error('Tabela indisponível');
  return t.data.map(row=>Object.fromEntries(t.head.map(({key},i)=>[key,row[i]||{}])));
 }
 function rootOf(s){
  const u=new URL(s);
- if(u.protocol!=='https:'||u.port||u.username||u.password||!/^([a-z0-9-]+\.)calicotab\.com$/.test(u.hostname)||!/^\/[\w-]{1,100}(?:\/|$)/.test(u.pathname))throw Error('Link não compatível');
+ if(u.protocol!=='https:'||u.port||u.username||u.password||(!/^([a-z0-9-]+\.)calicotab\.com$/.test(u.hostname)&&!["tabbycat.mimolda.com.br","ivrioopen.mimolda.com.br","ireligare.mimolda.com.br","openfloripa2026.mimolda.com.br","claricelispector.mimolda.com.br","xicatarinense.mimolda.com.br","condebproam2026.mimolda.com.br","iiplenario.mimolda.com.br","iibahrril.mimolda.com.br"].includes(u.hostname))||!/^\/[\w-]{1,100}(?:\/|$)/.test(u.pathname))throw Error('Link não compatível');
  return u.origin+'/'+u.pathname.split('/')[1]+'/';
 }
 async function pool(items,fn){
@@ -78,7 +78,8 @@ async function load(query){
    const [page,home]=await Promise.all([get('motions/statistics/'),get('').catch(()=>'')]);
    return {root,bank:bankRows(motions(page),home,prefix)};
  }
- const [home,page]=await Promise.all([get(''),get(adj?'participants/list/':'tab/speaker/')]);
+ const speakerPath=root==='https://icampantonieta.calicotab.com/IAntonietadebates/'?'tab/speaker/Open/':'tab/speaker/';
+ const [home,page]=await Promise.all([get(''),get(adj?'participants/list/':speakerPath)]);
  const title=text(home.match(/<title>([^<]*)/i)?.[1]).replace(/^.*?\|\s*(Welcome to|Bem-vind[oa] a[oà]?)?\s*/i,'');
  const people=table(page,adj?'adjcore':'team');
  if(query.mode==='counts'){
@@ -126,6 +127,7 @@ async function load(query){
  let ms=new Map();
  try{ms=motions(await get('motions/statistics/'))}catch{warnings.add('Moções não publicadas.')}
  result.bank=bankRows(ms,home,prefix);
+ let verifiedPanels=0;
  const totals=new Map(),sizes=[],rounds=await pool(order,async([path,label])=>{
   const stage=elim(label),key=label.replace(/^(?:Round|Rodada)\s*/i,'R');
   const r={source:path.split('/')[2],label,...ms.get(norm(label))};
@@ -136,6 +138,7 @@ async function load(query){
      totals.set(k,(totals.get(k)||0)+rows.length/4);sizes.push(rows.length/4)
    }
    if(adj){
+     if(rows.length&&rows.every(x=>x.adjudicators?.text?.includes('d-inline')))verifiedPanels++;
      const role=rows.map(x=>judge(x.adjudicators,name)).find(Boolean);
      if(!role){if(!stage)result.panelSummary['Não julguei']++;return}
      return {...r,label:stage||label,panelRole:role,stage};
@@ -184,6 +187,7 @@ async function load(query){
  }
  result.totals=[...totals.values()];result.rooms=Math.max(0,...result.totals);
  result.sizes=[...new Set(sizes)].sort((a,b)=>a-b);
+ if(adj)result.noJudgedRounds=!!order.length&&verifiedPanels===order.length&&!result.rounds.length;
  result.warnings=[...warnings];
  return result;
 }
