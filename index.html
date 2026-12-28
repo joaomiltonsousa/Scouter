@@ -1964,6 +1964,14 @@ if(location.search){
 #ss-charts{clear:both}
 @media(max-width:1100px){#ss-body .ss-modes{float:none;margin:10px 0}.ss-toolbar #ss-refresh{margin-left:0}}
 
+@media(max-width:760px){
+  .ss-toolbar>div:has(.ss-pick[open]),#ranking-society-filter:has(.ss-pick[open]){flex:1 0 100%;width:100%;min-width:0}
+  .ss-pick[open] .ss-pop{position:static;width:100%;margin-top:6px;overflow-wrap:anywhere}
+}
+@media(min-width:761px){
+  #ranking-society-filter .ss-pop{left:auto;right:0;max-width:min(350px,38vw)}
+}
+
 [hidden]{display:none!important}
 .controls :is(select,input:not([type=checkbox]),textarea,button),.controls button{border:1px solid #354059;background:#101521;color:#fafafa;padding:.7rem;border-radius:.7rem;margin:.3rem .3rem .3rem 0;font-size:.88rem;max-width:100%}
 .controls :is(select,input:not([type=checkbox]),textarea),#adminNav button{display:block;width:100%}
