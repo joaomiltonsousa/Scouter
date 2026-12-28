@@ -80,10 +80,42 @@ async function load(query){
  }
  const speakerPath=root==='https://icampantonieta.calicotab.com/IAntonietadebates/'?'tab/speaker/Open/':'tab/speaker/';
  let rosterOnly=false;
+ let panelsOnly=false;
+ const publicHome=get('');
+ const roundTables=new Map();
+ async function roundTable(path){
+   if(!roundTables.has(path))roundTables.set(path,get(path).then(html=>table(html,'side')));
+   return roundTables.get(path);
+ }
+ async function panelRoster(){
+   const homepage=await publicHome,paths=new Set(),participants=new Set();
+   for(const [,href] of homepage.matchAll(/<a[^>]*\shref="([^"]+)"/gi)){
+     if(href.startsWith(prefix)&&/^results\/round\/\d+\/$/.test(href.slice(prefix.length)))paths.add(href.slice(prefix.length));
+   }
+   if(!paths.size||paths.size>30)throw Error('Painéis indisponíveis');
+   await pool([...paths],async path=>{
+     try{
+       const rows=await roundTable(path);
+       for(const cell of rows)for(const [,part] of String(cell.adjudicators?.text||'').matchAll(/<span class="d-inline">([\s\S]*?)<\/span>/g)){
+         const n=text(part).replace(/[ⒸⓉ]/g,'').trim();
+         if(n)participants.add(n);
+       }
+     }catch{}
+   });
+   if(!participants.size)throw Error('Painéis indisponíveis');
+   panelsOnly=true;
+   return [...participants].sort().map(name=>({name:{text:name},institution:{text:'Painéis publicados'},adjcore:{export:true}}));
+ }
  // Some tournaments publish names and round results but no overall speaker table.
  // A participation alone is never sufficient to infer Open rank or scores.
  async function loadRoster(){
-   if(adj)return table(await get('participants/list/'),'adjcore');
+   if(adj){
+     try{
+       const rows=table(await get('participants/list/'),'adjcore');
+       if(rows.length)return rows;
+     }catch{}
+     return panelRoster();
+   }
    try{
      const rows=table(await get(speakerPath),'team');
      if(rows.length)return rows;
@@ -92,7 +124,7 @@ async function load(query){
    rosterOnly=true;
    return table(await get('participants/list/'),'team');
  }
- const [home,people]=await Promise.all([get(''),loadRoster()]);
+ const [home,people]=await Promise.all([publicHome,loadRoster()]);
  const title=text(home.match(/<title>([^<]*)/i)?.[1]).replace(/^.*?\|\s*(Welcome to|Bem-vind[oa] a[oà]?)?\s*/i,'');
  if(query.mode==='counts'){
    const totals={},ranks={};
@@ -122,6 +154,7 @@ async function load(query){
  const row=people[person.i],{name,team}=person;
  if(name!==query.name||team!==query.team)throw Error('A lista mudou');
  const warnings=new Set(),entries=new Map();
+ if(panelsOnly)warnings.add('Participação encontrada nos painéis. Confirme a identidade e a função.');
  if(rosterOnly)warnings.add('Classificação geral não publicada. Confira os dados individuais.');
  for(const [,href,label] of home.matchAll(/<a[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)){
    if(href.startsWith(prefix))entries.set(href.slice(prefix.length),text(label));
@@ -158,7 +191,7 @@ async function load(query){
   const stage=elim(label),key=label.replace(/^(?:Round|Rodada)\s*/i,'R');
   const r={source:path.split('/')[2],label,...ms.get(norm(label))};
   try{
-   const rows=table(await get(path),'side');
+   const rows=await roundTable(path);
    if(!stage&&rows.length%4===0){
      const k=key.replace(/-[A-Z]$/i,'');
      totals.set(k,(totals.get(k)||0)+rows.length/4);sizes.push(rows.length/4)
