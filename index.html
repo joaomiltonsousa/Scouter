@@ -215,7 +215,7 @@ if(location.search){
 <div id="file-area" style="height:76vh;overflow:auto;background:#06080d"></div></dialog>
 <section id="privacy" hidden class="scouter-card max-w-2xl mx-auto my-10 rounded-2xl p-7 space-y-4 text-sm leading-relaxed">
 <h1 class="text-2xl text-gold-200">Scouter · Privacidade</h1>
-<p>Se sua sociedade tiver administradores, eles serão membros dela e poderão consultar seu nome, desempenho, conquistas e moções. Os Super Admins podem consultar esses dados em todas as sociedades. Com um link público do CalicoTab, outros usuários podem importar o nome, link público, data, circuito, número de salas, moções e infoslides do torneio. Seus áudios, PDFs e fichamentos permanecem privados. Somente os Super Admins têm acesso à classificação geral do circuito brasileiro na categoria Open.</p>
+<p>Os administradores da sua sociedade podem consultar seu nome, desempenho, conquistas e moções. A equipe responsável pela administração da plataforma pode consultar esses dados entre sociedades. Com um link público compatível, outros usuários podem importar o nome, link público, data, circuito, número de salas, moções e infoslides do torneio. Seus áudios, PDFs e fichamentos permanecem privados.</p>
 <h2 class="text-lg text-gold-200">Google Drive opcional</h2>
 <p>Ao conectar, o Scouter envia seus discursos, PDFs pessoais e fichamentos à pasta Scouter na sua conta Google. O acesso drive.file permite trabalhar com arquivos criados pelo app ou que você disponibilizar a ele. A sincronização usa o identificador da conta Google e seu e-mail para reconhecer a conexão. Não usamos dados do Google para publicidade nem os vendemos.</p>
 <p>O Supabase mantém o cadastro, o desempenho, as referências privadas dos arquivos, o progresso, os comentários e a autorização de renovação protegida no servidor. O acesso aos arquivos não é concedido aos administradores de sociedades. Seu navegador mantém dados locais, inclusive arquivos pendentes. Use um perfil de navegador privado em computadores compartilhados.</p>
@@ -337,7 +337,10 @@ if(location.search){
             <input id="reg-password-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-950/90 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
           </div>
         </div>
-<p class="rounded-xl border border-gold-500/30 bg-obsidian-950 p-3 text-xs leading-relaxed text-zinc-300"><strong class="text-gold-200">Quem pode ver seus dados?</strong><br>Se sua sociedade tiver administradores, eles serão membros dela e poderão consultar seu nome, desempenho, conquistas e moções. Os Super Admins podem consultar esses dados em todas as sociedades. Com um link público do CalicoTab, outros usuários podem importar o nome, link público, data, circuito, número de salas, moções e infoslides do torneio. Seus áudios, PDFs e fichamentos permanecem privados.</p>
+<div class="rounded-xl border border-gold-500/30 bg-obsidian-950 p-3 text-xs leading-relaxed text-zinc-300"><strong class="text-gold-200">Termos e condições</strong>
+<p class="mt-2">Resultados como posições no Top Speaker, títulos e breaks podem ser consultados em torneios com resultados públicos no Tabbycat. Seu painel é pessoal. Se sua sociedade tiver administradores, eles poderão consultar seu desempenho, suas conquistas e suas moções.</p>
+<p class="mt-2">Ao vincular um torneio público, você compartilha os dados do campeonato, as moções e os infoslides para importação por outros usuários. Seus áudios, fichamentos e PDFs pessoais permanecem privados.</p>
+<label class="mt-3 flex items-center gap-2 text-gold-200 font-semibold"><input id="reg-terms" type="checkbox" required class="h-4 w-4 accent-rubro-600">Li e aceito os termos e condições.</label></div>
         <button type="submit" class="scouter-btn-primary mt-1 w-full rounded-xl px-4 py-2.5 text-sm font-bold tracking-wide text-white">
           Criar Conta e Entrar
         </button>
@@ -405,7 +408,7 @@ if(location.search){
 
       <!-- Navegação Principal -->
       <nav class="flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
-<button hidden id="modeBtn" class="scouter-btn-primary w-full rounded-xl p-3 text-sm" onclick="toggleAdmin()">Painel Admin</button>
+
 <div hidden id="adminNav" class="controls"><select aria-label="Sociedade" id="adminSoc" onchange="adminTab('members')"></select>
 <button onclick="adminTab('members')">Scouter · Membros</button><button onclick="adminTab('motions')">Banco de Moções</button><button hidden id="rank-admin" onclick="adminTab('ranking')">Ranking</button><button onclick="adminTab('training')">Treinamento</button></div>
         <button data-nav="dashboard" onclick="switchView('dashboard')" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition">
@@ -429,6 +432,7 @@ if(location.search){
 
       <!-- Rodapé da Sidebar -->
       <div class="border-t border-gold-500/15 bg-obsidian-950/60 px-5 py-3.5 text-[11px] text-zinc-500">
+<button hidden id="modeBtn" class="scouter-btn-primary w-full mb-3 rounded-xl p-3 text-sm" onclick="toggleAdmin()">Painel Admin</button>
         <div class="flex items-center justify-between gap-2">
           <span id="sidebar-stats-pill" class="rounded-md border border-gold-500/30 bg-gold-950/40 px-2.5 py-0.5 font-mono font-semibold text-gold-300">0 camp.</span>
           <button onclick="handleLogout()" class="flex items-center gap-1.5 rounded-lg border border-obsidian-700 bg-obsidian-900 px-2.5 py-1 font-semibold text-zinc-300 transition hover:border-rubro-600/80 hover:text-white">
@@ -597,6 +601,33 @@ if(location.search){
 .bp-tabs button{font-size:clamp(11px,2vw,14px);font-weight:600;color:#a1a1aa;padding:9px 2px;border-bottom:2px solid transparent}
 .bp-tabs button[aria-pressed=true]{color:#f5e4bc;border-color:#d62839}
 .bp-table{overflow-x:auto;font-size:12px;margin-top:14px;font-variant-numeric:tabular-nums}
+.bp-row{border-top:1px solid #232c40}
+.bp-row summary,.bp-pair{display:grid;grid-template-columns:minmax(120px,31%) 1fr 62px;align-items:center;gap:10px;padding:9px 0;cursor:pointer;list-style:none}
+.bp-row summary::-webkit-details-marker{display:none}
+.bp-name{overflow-wrap:anywhere;font-weight:600;color:#f5e4bc}
+.bp-name:before{content:'▸';color:#c9a25e;margin-right:7px}
+.bp-row[open] .bp-name:before{content:'▾'}
+.bp-name small{display:block;margin-left:14px;color:#a1a1aa;font-weight:400}
+.bp-readout,.bp-legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:#d4d4d8;padding:6px 0 14px}
+.bp-row:hover,.bp-row[open]{background:#171d2a}
+.rail{display:block;height:9px;border-radius:10px;background:#232c40;overflow:hidden}
+.rail i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#a97836,#ebcd8a)}
+.bp-row b,.bp-pair b{text-align:right;font-family:'JetBrains Mono',monospace}
+.bp-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.bp-panels section{background:#090d17;border:1px solid #232c40;border-radius:14px;padding:14px}
+.bp-panels h4{display:flex;justify-content:space-between;gap:6px;font-weight:600;margin-bottom:9px}
+.bp-panels h4 span{color:#ebd197}
+.bp-pair{grid-template-columns:12px 1fr 56px;cursor:default;padding:4px 0}
+.bp-pair:last-child i{background:linear-gradient(90deg,#aa2030,#ed6575)}
+.bp-pair strong,.bp-legend span:first-child{color:#ebcd8a}
+.bp-pair:last-child strong,.bp-legend span:nth-child(2){color:#ff939e}
+.bp-legend span:last-child{margin-left:auto}
+#sidebar{height:100dvh}
+@media(min-width:1024px){#sidebar{position:sticky;top:0;flex-shrink:0}}
+#partner-matches button{border-radius:9px;border:1px solid #584529;background:#101521;padding:5px 9px;color:#ebd197}
+#partner-matches button:hover{border-color:#ebd197}
+@media(max-width:540px){.bp-row summary{grid-template-columns:1fr 65px}.bp-row .rail{grid-column:1/-1;grid-row:2}.bp-name small{display:inline;margin-left:8px}}
+
 .bp-table table{min-width:100%;text-align:right;white-space:nowrap}
 .bp-table td,.bp-table th{padding:10px 12px;border-bottom:1px solid #232c40}
 .bp-table th{color:#d7b574;background:#090d17;font-size:11px}
@@ -675,8 +706,8 @@ if(location.search){
           </div>
 </section>
 <section hidden id="section-performance" class="space-y-5">
-<article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Nível das salas</h3><p class="text-xs text-zinc-400 mt-2">Saldo antes da rodada em relação a 2 pontos por classificatória. É uma estimativa da trajetória da dupla, sem medir a força dos adversários.</p><div class="bp-table" id="room-levels"></div></article>
-<article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Funções agrupadas</h3><p class="text-xs text-zinc-400 mt-2">DP indica o desvio padrão dos speaks. As funções usam a posição de fala registrada.</p><div class="bp-table" id="group-roles"></div></article>
+<article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Nível das salas</h3><p class="text-xs text-zinc-400 mt-2">Toda dupla começa no nível 0. Para a próxima rodada, o 1º lugar soma 1 nível, o 2º mantém, o 3º tira 1 e o 4º tira 2. Exemplo: após dois primeiros lugares, você entra na terceira rodada no nível +2.</p><div class="bp-quick text-xs"><label>Mostrar <select onchange="renderDashboard()" id="room-measure"><option value="th">Top Half</option><option value="sp">Média de speaks</option><option value="pts">Pontos por rodada</option><option value="first">1º lugar</option><option value="sd">Desvio padrão</option></select></label></div><div class="bp-table" id="room-levels"></div></article>
+<article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Funções agrupadas</h3><p class="text-xs text-zinc-400 mt-2">Selecione uma função para ver todas as suas métricas.</p><div class="bp-quick text-xs"><label>Mostrar <select onchange="renderDashboard()" id="role-measure"><option value="th">Top Half</option><option value="sp">Média de speaks</option><option value="pts">Pontos por rodada</option><option value="first">1º lugar</option><option value="sd">Desvio padrão</option></select></label></div><div class="bp-table" id="group-roles"></div></article>
 <article class="scouter-card rounded-2xl p-5 bp-card"><h3 class="text-sm uppercase font-bold text-gold-200">Classificação pessoal por tema</h3><div class="bp-quick text-xs"><label>Ordenar por <select id="theme-order" onchange="renderDashboard()"><option value="sp">Média de speaks</option><option value="pts">Pontos por rodada</option><option value="th">Top Half</option></select></label><span class="text-zinc-400">Mínimo de 5 classificatórias por tema</span></div><div class="bp-table" id="personal-themes"></div></article>
           <!-- Linha de Gráficos 2: Posição de Fala + Tipos de Moção -->
           <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -1317,9 +1348,10 @@ if(location.search){
 <form id="tab-search" class="space-y-4 text-xs text-zinc-300">
 <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-gold-200">Importar do Tabbycat</h3><button type="button" onclick="this.closest('dialog').close()" aria-label="Fechar importação" class="text-xl px-2">×</button></div>
 <p id="tab-kind"></p>
-<label class="block">Campeonatos da comunidade<select id="tab-catalog" class="tab-field"></select></label>
-<p class="text-zinc-400">Escolha um campeonato ou informe o link abaixo. Seus resultados serão buscados pelo participante selecionado.</p>
-<label class="block">Link público do torneio no CalicoTab<input class="tab-field" id="tab-url" type="url" required placeholder="https://torneio.calicotab.com/torneio/"></label>
+<label class="block">Buscar campeonato<input class="tab-field" id="catalog-query" type="search" autocomplete="off" placeholder="Nome, sigla ou ano"></label>
+<label class="block">Campeonatos da comunidade<select id="tab-catalog" class="tab-field"></select></label><p class="text-zinc-400" id="cup-count" aria-live="polite"></p>
+<p class="text-zinc-400">Escolha na lista ou cole um link público.</p>
+<label class="block">Link público do Tabbycat<input class="tab-field" id="tab-url" type="url" required placeholder="https://torneio.calicotab.com/torneio/"></label>
 <div id="tab-choice" hidden><strong class="text-gold-300" id="tab-title"></strong>
 <label class="block mt-3">Buscar por nome ou equipe<input id="tab-name" class="tab-field" type="search" placeholder="Nome usado no campeonato"></label>
 <label class="block mt-3">Confirmar participante<select id="tab-person" class="tab-field"></select></label></div>
@@ -1354,13 +1386,13 @@ if(location.search){
         <div>
           <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Link do Tabbycat</label>
           <input id="t-tabby" type="text" placeholder="https://campeonato.calicotab.com/..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
-          <p class="mt-1 text-[11px] text-zinc-400">Com um link público do CalicoTab, o torneio e suas moções ficam disponíveis para outros usuários. As moções extras ficam só no banco.</p>
+          <p class="mt-1 text-[11px] text-zinc-400">Com um link público compatível, o torneio e suas moções ficam disponíveis para outros usuários. As moções extras ficam só no banco.</p>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Minha Dupla *</label>
-            <input id="t-partner" type="text" required placeholder="Nome do(a) parceiro(a)" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+            <input id="t-partner" autocomplete="off" oninput="suggestPartners()" type="text" required placeholder="Nome do(a) parceiro(a)" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" /><div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400 mt-2" aria-live="polite" id="partner-matches"></div>
           </div>
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Quantidade de Salas do Campeonato *</label>
@@ -1573,7 +1605,7 @@ if(location.search){
           <div class="sm:col-span-2">
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Link do Tabbycat</label>
             <input id="adj-tabby" type="text" placeholder="https://campeonato.calicotab.com/..." class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
-          <p class="mt-1 text-[11px] text-zinc-400">Com um link público do CalicoTab, o torneio e suas moções ficam disponíveis para outros usuários. As moções extras ficam só no banco.</p>
+          <p class="mt-1 text-[11px] text-zinc-400">Com um link público compatível, o torneio e suas moções ficam disponíveis para outros usuários. As moções extras ficam só no banco.</p>
           </div>
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Quantidade de Salas *</label>
@@ -1593,7 +1625,7 @@ if(location.search){
           </div>
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-zinc-300">Rodada Mais Avançada Julgando *</label>
-            <select id="adj-highest" onchange="handleAdjHighestChange()" required class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none"><option value="">Selecione a fase</option>
+            <select id="adj-highest" onchange="handleAdjHighestChange()" required class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none"><option value="">Selecione a fase</option><option value="Não julguei">Não julguei nenhuma rodada</option>
               <option value="Classificatórias">Classificatórias</option>
               <option value="Pré-Oitavas">Pré-Oitavas (PDO)</option>
               <option value="Oitavas">Oitavas de Final</option>
@@ -2535,6 +2567,7 @@ showToast('Falha ao carregar os participantes.', 'error');
     async function handleRegister(event) {
       event.preventDefault();
       setAuthError('');
+      if(!elBy('reg-terms').checked)return setAuthError('Leia e aceite os termos e condições para criar sua conta.');
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim();
       const society = document.getElementById('reg-society').value;
@@ -2564,7 +2597,7 @@ showToast('Falha ao carregar os participantes.', 'error');
           email,
           password,
           options: {
-            data: { name, username:name, society },
+            data: { name, username:name, terms_version:2, terms_accepted_at:new Date().toISOString(), society },
           },
         });
 
@@ -3276,7 +3309,7 @@ function roomTrajectory(cup){
  const levels=new Map();let saldo=0,complete=true;
  order.forEach(({r,num},i)=>{
    if(num!==i+1||order[i+1]?.num===num)complete=false;
-   levels.set(r.id,!complete?null:i===0?'R1':saldo);
+   levels.set(r.id,!complete?null:saldo);
    if(![1,2,3,4].includes(r.placement))complete=false;
    else saldo+=4-r.placement-2;
  });
@@ -3289,9 +3322,28 @@ function roundStats(rows){
  return {n:rows.length,marks:marks.length,sp:mean(marks),pts:mean(places.map(n=>4-n)),th:mean(places.map(n=>n<=2?100:0)),first:mean(places.map(n=>n===1?100:0)),sd:marks.length>1?calcStdDev(marks):null}
 }
 const pctBP=n=>n==null?'—':asNumber(n,1)+'%';
-function analyticsTable(id,header,rows,empty='Nenhuma classificatória para os filtros selecionados.'){
- analysisEl(id).innerHTML=rows.length?'<table><thead><tr>'+header.map(x=>'<th>'+escapeHtml(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+escapeHtml(String(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="py-6 text-center text-zinc-400">'+empty+'</p>'
+
+
+function drawPerformance(id,entries,metric,empty='Nenhuma classificatória para os filtros selecionados.'){
+ const el=analysisEl(id);
+ if(!entries.length){el.textContent=empty;return}
+ const limit={sp:100,pts:3,th:100,first:100,sd:Math.max(1,...entries.map(e=>e.sd))}[metric];
+ const fmt=n=>['th','first'].includes(metric)?pctBP(n):asNumber(n);
+ el.innerHTML=entries.map((e,i)=>{
+   const value=e[metric],w=value==null?0:Math.min(100,100*value/limit);
+   const text=escapeHtml(e.title),count=e.n+' '+(e.n===1?'rodada':'rodadas');
+   return '<details class="bp-row"><summary><span class="bp-name">'+text+'<small>'+count+'</small></span><span class="rail"><i style="width:'+w+'%"></i></span><b>'+fmt(value)+'</b></summary>'+
+   '<div class="bp-readout">'+['Speaks '+asNumber(e.sp),'Pontos/rod. '+asNumber(e.pts),'Top Half '+pctBP(e.th),'1º lugar '+pctBP(e.first),'Desvio padrão '+asNumber(e.sd)].map(x=>'<span>'+x+'</span>').join('')+'</div></details>'
+ }).join('')
 }
+function drawComparison(entries){
+ const el=analysisEl('period-results');
+ el.innerHTML='<div class="bp-legend"><span>Período A</span><span>Período B</span><span>Variação B − A</span></div><div class="bp-panels">'+entries.map(([label,a,b,delta,limit])=>{
+   const bar=(v,key)=>'<div class="bp-pair"><strong>'+key+'</strong><span class="rail"><i style="width:'+(v==='—'?0:Math.min(100,100*parseFloat(v.replace(',','.'))/limit))+'%"></i></span><b>'+v+'</b></div>';
+   return '<section><h4>'+label+'<span>'+delta+'</span></h4>'+bar(a,'A')+bar(b,'B')+'</section>'
+ }).join('')+'</div>'
+}
+
 function renderPerformance(cups,rows){
  const levels=new Map(cups.map(t=>[t.id,roomTrajectory(t)])),buckets=new Map(),topics=new Map();
  for(const r of rows){
@@ -3304,19 +3356,20 @@ function renderPerformance(cups,rows){
      topics.get(k).rows.push(r);
    }
  }
- const headers=['Rodadas','Speaks','Pts/rod.','Top Half','1º lugar','DP'];
- const values=s=>[s.n,asNumber(s.sp),asNumber(s.pts),pctBP(s.th),pctBP(s.first),asNumber(s.sd)];
- const sortKey=k=>k==='R1'?Infinity:k??-Infinity;
- analyticsTable('room-levels',['Saldo',...headers],[...buckets].sort(([a],[b])=>sortKey(b)-sortKey(a)).map(([k,rs])=>[k==='R1'?'Rodada 1':k==null?'Histórico incompleto':(k>0?'+':'')+k,...values(roundStats(rs))]));
+
+
+
+ const sortKey=k=>k??Infinity;
+ drawPerformance('room-levels',[...buckets].sort(([a],[b])=>sortKey(a)-sortKey(b)).map(([k,rs])=>({title:k==null?'Histórico incompleto':'Nível '+(k>0?'+':'')+k,...roundStats(rs)})),analysisEl('room-measure').value);
  const groups=[['Primeira casa','1G 1O'],['Segunda casa','2G 2O'],['Governo','1G 2G'],['Oposição','1O 2O'],['Abertura','PM LO'],['Adjuntos','AG AO'],['Extensão','EG EO'],['Whip','WG WO'],['Primeiro discurso','PM LO EG EO'],['Segundo discurso','AG AO WG WO']];
- analyticsTable('group-roles',['Função',...headers],groups.map(([title,codes],i)=>[title+' · '+codes.split(' ').join(' / '),...values(roundStats(rows.filter(r=>codes.split(' ').includes(i<4?r.bench:r.role))))]));
+ drawPerformance('group-roles',groups.map(([title,codes],i)=>({title:title+' · '+codes.split(' ').join(' / '),...roundStats(rows.filter(r=>codes.split(' ').includes(i<4?r.bench:r.role)))})),analysisEl('role-measure').value);
  const metric=analysisEl('theme-order').value;
  const leaderboard=[...topics.values()].map(x=>({tag:x.tag,...roundStats(x.rows)})).filter(s=>s.n>=5&&(metric!=='sp'||s.marks>=5)&&s[metric]!=null).sort((a,b)=>b[metric]-a[metric]||b.n-a.n||a.tag.localeCompare(b.tag,'pt-BR'));
  let pos=0;
- analyticsTable('personal-themes',['Pos.','Tema',...headers],leaderboard.map((s,i)=>{
+ drawPerformance('personal-themes',leaderboard.map((s,i)=>{
    if(!i||s[metric]!==leaderboard[i-1][metric])pos=i+1;
-   return [pos+'º',s.tag,...values(s)]
- }),'Nenhum tema atingiu cinco rodadas com dados para esta métrica nos filtros atuais.');
+ return {...s,title:pos+'º · '+s.tag}
+ }),metric,'Nenhum tema atingiu cinco rodadas com dados para esta métrica nos filtros atuais.');
 }
 const periodIds=['a-from','a-to','b-from','b-to'];
 function periodPreset(mode){
@@ -3340,10 +3393,10 @@ function renderPeriods(tournaments,rounds){
    return [cups.length,rs.n,rs.sp,rs.pts,rs.th,rs.first,br,cups.length?br*100/cups.length:null,cups.flatMap(t=>t.awards).filter(r=>r.topSpeakerPos).length]
  };
  const x=stats(a,b),y=stats(c,d);
- analyticsTable('period-results',['Indicador','Período A','Período B','Variação B − A'],['Campeonatos','Classificatórias','Média de speaks','Pontos por rodada','Top Half','Primeiros lugares','Breaks','Porcentagem de break','Top 10 Speaker'].map((label,i)=>{
+ drawComparison(['Campeonatos','Classificatórias','Média de speaks','Pontos por rodada','Top Half','Primeiros lugares','Breaks','Porcentagem de break','Top 10 Speaker'].map((label,i)=>{
    const pc=[4,5,7].includes(i),digits=pc?1:[2,3].includes(i)?2:0,format=n=>pc?pctBP(n):asNumber(n,digits);
    const diff=x[i]==null||y[i]==null?null:y[i]-x[i];
-   return [label,format(x[i]),format(y[i]),diff===null?'—':(diff>0?'+':'')+asNumber(diff,digits)+(pc?' p.p.':'')]
+   return [label,format(x[i]),format(y[i]),diff===null?'—':(diff>0?'+':'')+asNumber(diff,digits)+(pc?' p.p.':''),pc||i===2?100:i===3?3:Math.max(1,x[i],y[i])]
  }));
  analysisEl('period-note').textContent=a<=d&&c<=b?'Os períodos se sobrepõem. Um campeonato pode aparecer nos dois.':'Os dois períodos respeitam os filtros ativos e incluem as datas de início e fim.'
 }
@@ -4327,20 +4380,37 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
     // Importação pública. A consulta só prepara o formulário. Salvar confirma as alterações.
     let tabRequest, tabReview;
     const tabFold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campeonato Temático de Relações Internacionais","day":"2026-01-23","y":2026,"alias":"IV CTRI"},{"url":"https://habbo.calicotab.com/IV2026/","title":"Habbo IV","day":"2026-02-06","y":2026,"alias":"Habbo IV"},{"url":"https://gdoiagon.calicotab.com/gdoiagon/","title":"I Torneio Agon","day":"2026-02-20","y":2026,"alias":"I Agon"},{"url":"https://iron.calicotab.com/iironcup/","title":"II Iron Cup","day":"2026-02-27","y":2026,"alias":"II Iron","judgeOnly":true},{"url":"https://tabbycat.mimolda.com.br/iiiantonieta/","title":"III Antonieta de Barros","day":"2026-03-06","y":2026,"alias":"III Antonieta"},{"url":"https://baiano-debates.calicotab.com/iiibaiano/","title":"III Campeonato Baiano","day":"2026-03-13","y":2026,"alias":"III Baiano"},{"url":"https://ivrioopen.mimolda.com.br/4RioOpen/","title":"IV Rio Open","day":"2026-04-03","y":2026,"alias":"IV Rio Open"},{"url":"https://ibarretianope.calicotab.com/ibarretiano/","title":"I Barretiano","day":"2026-04-10","y":2026,"alias":"ibarretiano"},{"url":"https://iiicnd.calicotab.com/IIICND/","title":"III COPA NACIONAL DE DEBATES","day":"2026-04-18","y":2026,"alias":"III CND"},{"url":"https://uai26.calicotab.com/uai26/","title":"U@I 26","day":"2026-05-01","y":2026,"alias":"U@I ‘26"},{"url":"https://copalibertadores2026.calicotab.com/copalibertadores2026/","title":"I Copa Libertadores do Debate","day":"2026-05-08","y":2026,"alias":"Libertadores 2026"},{"url":"https://blossom.calicotab.com/blossom26/","title":"Blossom","day":"2026-05-15","y":2026,"alias":"I Blossom"},{"url":"https://iiiufciu.calicotab.com/iiiufciu/","title":"III UFC IU","day":"2026-05-22","y":2026,"alias":"III UFC IU"},{"url":"https://parthenon.calicotab.com/parthenon/","title":"Parthenon","day":"2026-05-29","y":2026,"alias":"Parthenon"},{"url":"https://ireligare.mimolda.com.br/ireligare/","title":"Religare","day":"2026-06-05","y":2026,"alias":"I Religare"},{"url":"https://viopenatal.calicotab.com/sdp/","title":"VI Open Natal","day":"2026-06-12","y":2026,"alias":"VI Open Natal"},{"url":"https://cinefilo.calicotab.com/hollywood/","title":"I Campeonato Cinéfilo de Debates","day":"2026-06-19","y":2026,"alias":"I Cinéfilo"},{"url":"https://octogono.calicotab.com/octogono/","title":"I Octogono Open","day":"2026-07-03","y":2026,"alias":"Octogono Open"},{"url":"https://openfloripa2026.mimolda.com.br/praiamole/","title":"Open Floripa 2026","day":"2026-07-10","y":2026,"alias":"II OF"},{"url":"https://torneio2dejulho.calicotab.com/_/","title":"Torneio 2 de Julho","day":"2026-07-24","y":2026,"alias":"II 2 de Julho"},{"url":"https://iiichalengers.calicotab.com/challengersiii/","title":"III Challenger","day":"2026-07-31","y":2026,"alias":"III Challengers"},{"url":"https://claricelispector.mimolda.com.br/ccl2026/","title":"Campeonato Clarice Lispector","day":"2026-08-07","y":2026,"alias":"I Lispector"},{"url":"https://xicatarinense.mimolda.com.br/xicatarinense/","title":"XI Campeonato Catarinense de Debates","day":"2026-08-14","y":2026,"alias":"XI Catarinense"},{"url":"https://iialencarinasddunifor.calicotab.com/iialencarina/","title":"II Taça Alencarina","day":"2026-08-21","y":2026,"alias":"II Alencarina"},{"url":"https://mandacaru2026.calicotab.com/mandacaru/","title":"III Mandacaru","day":"2026-08-27","y":2026,"alias":"Mandacaru"},{"url":"https://campeonato-afroii.calicotab.com/iiafrodiasporico/","title":"II Afrodiaspórico","day":"2026-09-04","y":2026,"alias":"II Afrodiaspórico"},{"url":"https://condebproam2026.mimolda.com.br/CPA26/","title":"II CONDEB Pro-Am","day":"2026-09-11","y":2026,"alias":"ProAm 2026"},{"url":"https://vigaucho.calicotab.com/vigaucho/","title":"VI Gaúcho","day":"2026-09-18","y":2026,"alias":"VI Gaúcho"},{"url":"https://iiplenario.mimolda.com.br/iiplenario/","title":"II Plenário","day":"2026-09-25","y":2026,"alias":"II Plenario"},{"url":"https://iiestoualem.calicotab.com/toalem26/","title":"II Open Estou Além","day":"2026-10-09","y":2026,"alias":"Estou Além ‘26"},{"url":"https://ufc.calicotab.com/xiittd/","title":"XII Torneio Temático de Debates","day":"2026-10-16","y":2026,"alias":"XII TTD"},{"url":"https://ufmg.calicotab.com/openV/","title":"V UFMG Open","day":"2026-10-23","y":2026,"alias":"V UFMG Open"},{"url":"https://iiitacasoteropolitana.calicotab.com/iiitacasoteropolitana/","title":"III Taça Soteropolitana","day":"2026-10-30","y":2026,"alias":"III Taça Soteropolitana"},{"url":"https://iiielzasoares.calicotab.com/Elza26/","title":"III Elza Soares","day":"2026-11-06","y":2026,"alias":"Elza Soares '26"},{"url":"https://iibahrril.mimolda.com.br/iibahrril/","title":"II Bahril","day":"2026-11-13","y":2026,"alias":"II Bahrril"},{"url":"https://tnd2026.calicotab.com/iiitndbra26/","title":"III Torneio Nacional de Debates","day":"2026-11-19","y":2026,"alias":"III TND 26 Brasil"},{"url":"https://cwbp.calicotab.com/jegues/","title":"II CWBP","day":"2026-11-27","y":2026,"alias":"CWBP II"},{"url":"https://iareopago.calicotab.com/Iareopago/","title":"I Areópago","day":"2026-12-04","y":2026,"alias":"Areópago"},{"url":"https://viilegenda.calicotab.com/legendsvii/","title":"SDUFRJ Legends VII","day":"2026-12-11","y":2026,"alias":"Legends VII"},{"url":"https://sddpotiguar.calicotab.com/VII-POTIGUAR/","title":"VII Potiguar","day":"2025-01-23","y":2025,"alias":"VII POTIGUAR"},{"url":"https://peitoesdacali.calicotab.com/robertofarina/","title":"Campeonato Solidário Roberto Farina","day":"2025-01-31","y":2025,"alias":"Roberto Farina Solidário"},{"url":"https://sulbr.calicotab.com/ivsulbr/","title":"IV Campeonato Sul-brasileiro de Debates (SULBR)","day":"2025-02-06","y":2025,"alias":"IV SULBR"},{"url":"https://iiantonietadebarros.calicotab.com/iiantonietadebarros/","title":"II Antonieta de Barros","day":"2025-03-07","y":2025,"alias":"II Antonieta de Barros"},{"url":"https://ttd.calicotab.com/ttd/","title":"Torneio Tribruxo","day":"2025-03-14","y":2025,"alias":"TTD"},{"url":"https://iicnd.calicotab.com/iicnd/","title":"II Copa Nacional de Debates","day":"2025-05-01","y":2025,"alias":"II CND"},{"url":"https://ttd.calicotab.com/floripa/","title":"Open Floripa","day":"2025-05-23","y":2025,"alias":"OPEN FLORIPA"},{"url":"https://sdsufba.calicotab.com/2dejulho/","title":"I Torneio 2 de Julho","day":"2025-05-30","y":2025,"alias":"2 de Julho"},{"url":"https://openstonewall.calicotab.com/openstonewall/","title":"Open Stonewall","day":"2025-06-06","y":2025,"alias":"Open Stone Wall"},{"url":"https://sddufc.calicotab.com/xittd/","title":"XI Torneio Temático de Debates","day":"2025-07-04","y":2025,"alias":"XI TTD"},{"url":"https://sddunifor.calicotab.com/Tacaalencarina2025/","title":"I Taça Alencarina de Debates","day":"2025-07-18","y":2025,"alias":"Taça Alencarina"},{"url":"https://condeb.calicotab.com/iichallengers/","title":"II Challengers Torneio de Iniciados","day":"2025-07-25","y":2025,"alias":"Challengers"},{"url":"https://afrodiasporico.calicotab.com/Campeonatoafrodiasporico2025/","title":"I Campeonato Afrodiaspórico","day":"2025-08-01","y":2025,"alias":"Campeonato Afrodiaspórico"},{"url":"https://gloriosa.calicotab.com/proam/","title":"III Rio ProAm","day":"2025-08-08","y":2025,"alias":"Rio ProAm"},{"url":"https://xcatarinense.calicotab.com/xcampcatarinense/","title":"X Campeonato Catarinense de Debates","day":"2025-08-15","y":2025,"alias":"X Catarinense"},{"url":"https://mandacaru2025.calicotab.com/mandacaru25/","title":"MANDACARU 2025","day":"2025-08-21","y":2025,"alias":"Mandacaru 2025"},{"url":"https://campsolidario.calicotab.com/campsolidario/","title":"I SOLIDÁRIO","day":"2025-09-05","y":2025,"alias":"I Solidário"},{"url":"https://iielzasoares.calicotab.com/elzasoares/","title":"II Elza Soares","day":"2025-09-26","y":2025,"alias":"II Elza Soares"},{"url":"https://opennatal.calicotab.com/Vopennatal/","title":"V OPEN NATAL","day":"2025-10-03","y":2025,"alias":"vopennatal"},{"url":"https://ivufmgopen.calicotab.com/ivufmgopen/","title":"IV UFMG OPEN","day":"2025-10-10","y":2025,"alias":"IV UFMG Open"},{"url":"https://sergipano.calicotab.com/isergipano/","title":"Campeonato Sergipano","day":"2025-10-17","y":2025,"alias":"Sergipano"},{"url":"https://estoualem.calicotab.com/EstouAlem25/","title":"Open Estou Além `25","day":"2025-10-17","y":2025,"alias":"Estou Além '25"},{"url":"https://satl.calicotab.com/2025/","title":"South Atlantic Debating Championship","day":"2025-11-01","y":2025,"alias":"SATL 2025"},{"url":"https://sds-ufba.calicotab.com/iitacasoteropolitana/","title":"II Taça Soteropolitana","day":"2025-11-07","y":2025,"alias":"II Taça Soteropolitana"},{"url":"https://icampplenario.calicotab.com/Iplenario/","title":"I Plenário  (Temático Política Brasileira)","day":"2025-11-14","y":2025,"alias":"I Plenário"},{"url":"https://tnd2025.calicotab.com/iitnd25brasil/","title":"II Torneio Nacional de Debates","day":"2025-11-20","y":2025,"alias":"II TND 25 Brasil"},{"url":"https://legendsvi.calicotab.com/legendsvi/","title":"SDUFRJ Legends VI","day":"2025-12-05","y":2025,"alias":"Legends VI"},{"url":"https://campoliviaserraguimaraes.calicotab.com/Olivia2024/","title":"Campeonato Olívia Serra Guimarães (solidário)","day":"2024-01-19","y":2024,"alias":"Olivia2024"},{"url":"https://icampantonieta.calicotab.com/IAntonietadebates/","title":"I Antonieta de Barros","day":"2024-02-02","y":2024,"alias":"I Antonieta"},{"url":"https://condebproam2024.calicotab.com/condebproam2024/","title":"Nacional ProAm","day":"2024-10-18","y":2024,"alias":"Condeb ProAM","judgeOnly":true},{"url":"https://debatesufba.calicotab.com/copasoteropolitana/","title":"I Copa Soteropolitana","day":"2024-11-15","y":2024,"alias":"I Copa Soteropolitana"},{"url":"https://tnd2024.calicotab.com/tnd2024/","title":"I Torneio Nacional de Debates","day":"2024-11-21","y":2024,"alias":"TND 2024"},{"url":"https://tornadu25.calicotab.com/tornadu2025/","title":"XIII Tornadu 25","day":"","y":2025,"alias":"2025 - TorNaDU"},{"url":"https://tornadu26.calicotab.com/tornadu26/","title":"XIV Tornadu 26","day":"","y":2026,"alias":"TorNaDU 2026","speakerOnly":true},{"url":"https://openporto26.calicotab.com/openporto26/","title":"Open de Porto 26","day":"2026-03-20","y":2026,"alias":"Porto 26"},{"url":"https://wudc2026.calicotab.com/open/","title":"WUDC 2026","day":"","y":2026,"alias":"WUDC 2026"},{"url":"https://wudc2025.calicotab.com/open/","title":"WUDC 2025","day":"","y":2025,"alias":"WUDC 2025"},{"url":"https://wudc2024.calicotab.com/wudc/","title":"WUDC 2024","day":"","y":2024,"alias":"WUDC 2024"}];
     function tabRoot(raw){
       try{
         const u=new URL(raw.trim()), slug=u.pathname.split('/')[1];
-        if(u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&/^[a-z0-9-]+\.calicotab\.com$/.test(u.hostname)&&/^[\w-]{1,100}$/.test(slug))return u.origin+'/'+slug+'/';
+        if(u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&(/^[a-z0-9-]+\.calicotab\.com$/.test(u.hostname)||["tabbycat.mimolda.com.br","ivrioopen.mimolda.com.br","ireligare.mimolda.com.br","openfloripa2026.mimolda.com.br","claricelispector.mimolda.com.br","xicatarinense.mimolda.com.br","condebproam2026.mimolda.com.br","iiplenario.mimolda.com.br","iibahrril.mimolda.com.br"].includes(u.hostname))&&/^[\w-]{1,100}$/.test(slug))return u.origin+'/'+slug+'/';
       }catch{}
       return '';
     }
 
+
+
+
+
+
+
     async function tabCatalog(root=''){
+      const map=new Map(publicCups.filter(c=>!root||c.url===root).map(c=>[c.url,c]));
+      let motions=[],failed=true;
       try{
         const {data,error}=await scouterSupabase.rpc('scouter_tab_catalog',{p_url:root}).abortSignal(AbortSignal.timeout(12000));
-        if(!error&&Array.isArray(data?.cups)&&Array.isArray(data.motions))return data;
+        if(!error&&Array.isArray(data?.cups)&&Array.isArray(data.motions)){
+          for(const c of data.cups){
+            const url=tabRoot(c.url);
+            if(!url||root&&url!==root)continue;
+            const listed=map.get(url);
+            map.set(url,{...listed,...c,url,title:c.title||listed?.title||url,day:c.day||listed?.day||'',alt:listed?.title})
+          }
+          motions=data.motions;failed=false;
+        }
       }catch{}
-      return {cups:[],motions:[],failed:true};
+      return {cups:[...map.values()].sort((a,b)=>String(b.day||b.y||'').localeCompare(String(a.day||a.y||''))),motions,failed};
     }
     function motionKey(r){
       let s=tabFold(r.label).replace(/^(?:rodada|round|r)\s*(?=\d)/,'').replace(/\s+/g,' ');
@@ -4474,16 +4544,29 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       };
       start();
       const catalog=elBy('tab-catalog');
+      const query=elBy('catalog-query');query.value='';query.disabled=true;elBy('cup-count').textContent='';
       catalog.replaceChildren(new Option('Carregando campeonatos…',''));catalog.disabled=true;
       const account=activeAccountId;
       tabCatalog().then(({cups,failed})=>{
         if(account!==activeAccountId||!d.open||tabRequest?.list!==list)return;
-        const available=cups.filter(c=>tabRoot(c.url)&&(!existing||!tabRoot(existing.tabbyUrl)||tabRoot(existing.tabbyUrl)===c.url));
-        catalog.replaceChildren(new Option(failed?'Catálogo indisponível. Use o link.':available.length?'Escolha um campeonato':'Nenhum campeonato disponível',''),
-          ...available.map(c=>new Option((c.title||c.url)+(c.day?' · '+formatDateBR(c.day):''),c.url)));
-        catalog.disabled=!available.length;
-        catalog.value=tabRoot(url.value)||'';
-        if(catalog.selectedIndex<0)catalog.selectedIndex=0;
+
+
+
+
+
+        const available=cups.filter(c=>tabRoot(c.url)&&!(adj?c.speakerOnly:c.judgeOnly)&&(!existing||!tabRoot(existing.tabbyUrl)||tabRoot(existing.tabbyUrl)===c.url));
+        const updateList=()=>{
+          const words=tabFold(query.value).split(/\s+/);
+          const found=available.filter(c=>words.every(w=>tabFold([c.title,c.alias,c.alt,c.url,c.y,c.day].join(' ')).includes(w)));
+          catalog.replaceChildren(new Option(found.length?'Escolha um campeonato':'Nenhum resultado',''),...found.map(c=>new Option((c.title||c.url)+(c.day?' · '+formatDateBR(c.day):c.y?' · '+c.y:''),c.url)));
+          catalog.disabled=!found.length;
+          catalog.value=tabRoot(url.value)||'';
+          if(catalog.selectedIndex<0)catalog.selectedIndex=0;
+          elBy('cup-count').textContent=found.length+' de '+available.length+' campeonatos'+(failed?' · Lista da comunidade indisponível.':'');
+        };
+        query.disabled=false;query.oninput=()=>{url.value='';start();updateList()};
+        query.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(catalog.options.length===2){catalog.selectedIndex=1;catalog.onchange()}else catalog.focus()}};
+        updateList();
       });
       catalog.onchange=()=>{url.value=catalog.value;start();if(url.value)elBy('tab-search').requestSubmit()};
       url.oninput=()=>{catalog.value='';start()};
@@ -4491,7 +4574,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       elBy('tab-search').onsubmit=async e=>{
         e.preventDefault();
         const task=tabRequest,root=tabRoot(url.value);
-        if(!root){status.textContent='Use um link público HTTPS do CalicoTab com o nome ou código do torneio.';return}
+        if(!root){status.textContent='Use um link público HTTPS compatível com o nome ou código do torneio.';return}
         if(existing&&tabRoot(existing.tabbyUrl)&&tabRoot(existing.tabbyUrl)!==root){status.textContent='O link pertence a outro campeonato.';return}
         const matches=list.filter(t=>tabRoot(t.tabbyUrl)===root);
         if(matches.length>1||matches.some(t=>t!==existing)&&existing){status.textContent='Mais de um registro para este link. Confira os cadastros.';return}
@@ -4558,17 +4641,17 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
       const state=tabReview={old,data,adj,account:activeAccountId,items:[]};
       const rank=k=>STAGE_RANK[k]||0;
       function populate(){
-        field('name').value=old?.name||data.title;
+        field('name').value=old?.name||data.title||data.meta.title;
         field('date').value=old?.date||data.meta.day||'';
         field('rooms').value=data.rooms||old?.rooms||data.meta.rooms||'';
         if(adj){
           field('role').value=data.role||old?.role||'';
           for(const [key,id] of [['Chair','chair'],['Wing','wing'],['Trainee','trainee'],['Não julguei','nj']])field('prelim-'+id).value=data.panelSummary[key];
           uiState.adjModalElimRounds=data.elimPanelRounds.map(r=>({...r}));
-          field('highest').value=data.elimPanelRounds.map(r=>r.stage).sort((a,b)=>rank(b)-rank(a))[0]||(data.rounds.length?'Classificatórias':'');
+          field('highest').value=data.elimPanelRounds.map(r=>r.stage).sort((a,b)=>rank(b)-rank(a))[0]||(data.rounds.length?'Classificatórias':data.noJudgedRounds?'Não julguei':'');
           handleAdjRoleChange();handleAdjHighestChange();
         }else{
-          field('partner').value=data.partner||old?.partner||'';
+          field('partner').value=data.partner||old?.partner||'';suggestPartners();
           field('circuit').value=data.circuit||data.meta.circuit;
           const results={};
           for(const [key,r] of Object.entries(data.results)){
@@ -4698,9 +4781,39 @@ elBy('t-circuit').value=t.circuit||'';renderCategoryForm(t);
         document.getElementById('modal-tournament-title').textContent = 'Novo Campeonato';renderCategoryForm();
         document.getElementById('t-date').value = new Date().toISOString().slice(0, 10);
       }
-      openModal('modal-tournament');
+      openModal('modal-tournament');suggestPartners();
     }
-
+function partnerMatches(name,names){
+ const norm=s=>tabFold(s).replace(/[^a-z0-9]+/g,' ').trim();
+ const distance=(a,b)=>{
+   let prev=Array.from({length:b.length+1},(_,i)=>i);
+   for(let i=0;i<a.length;i++){
+     const row=[i+1];
+     for(let j=0;j<b.length;j++)row.push(Math.min(prev[j+1]+1,row[j]+1,prev[j]+Number(a[i]!==b[j])));
+     prev=row;
+   }
+   return prev[b.length]
+ };
+ const q=norm(name).slice(0,100),words=q.split(' ');
+ if(q.length<2)return [];
+ return [...new Set(names)].filter(v=>v&&v!==name.trim()).map(v=>{
+   const n=norm(v).slice(0,100),parts=n.split(' ');
+   const score=n===q?0:n.includes(q)?1:words.every(w=>parts.some(s=>s.startsWith(w)))?2:distance(n,q)<=Math.max(1,Math.floor(q.length/6))?3:words.some(w=>w.length>=4&&parts.some(s=>distance(s,w)<=1))?4:9;
+   return {v,score}
+ }).filter(x=>x.score<9).sort((a,b)=>a.score-b.score||a.v.localeCompare(b.v,'pt-BR')).slice(0,4)
+}
+function suggestPartners(){
+ const field=elBy('t-partner'),area=elBy('partner-matches');
+ area.replaceChildren();
+ const matches=partnerMatches(field.value,appState.tournaments.map(t=>t.partner?.trim()));
+ if(!matches.length)return;
+ area.textContent='Duplas anteriores';
+ for(const {v} of matches){
+   const b=document.createElement('button');b.type='button';b.textContent=v;
+   b.onclick=()=>{field.value=v;area.replaceChildren();field.focus()};
+   area.append(b)
+ }
+}
     function saveTournament(event) {
       event.preventDefault();
       const id = document.getElementById('t-id').value;
@@ -5071,6 +5184,14 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
 
     function handleAdjHighestChange() {
       const highest = document.getElementById('adj-highest').value;
+      const noRounds=highest==='Não julguei';
+      for(const key of ['chair','wing','trainee']){
+        const field=elBy('adj-prelim-'+key);
+        if(noRounds)field.value='0';
+        field.readOnly=noRounds;
+      }
+      if(noRounds)elBy('adj-award-break').checked=false;
+
       const isElim = isElimStage(highest);
       const wrap = document.getElementById('adj-elim-wrapper');
       if (wrap) wrap.classList.toggle('hidden', !isElim);
@@ -5084,6 +5205,7 @@ function syncAwards(){
  const automatic=isElimStage(elBy('adj-highest').value);
  const none=elBy('adj-none'),br=elBy('adj-award-break');
  br.disabled=none.disabled=automatic;
+ if(elBy('adj-highest').value==='Não julguei')br.disabled=true;
  if(automatic){none.checked=false;br.checked=true}
  else if(br.dataset.auto==='true')br.checked=false;
  br.dataset.auto=String(automatic)
@@ -5146,6 +5268,7 @@ awardsBox.onchange=e=>{
         document.getElementById('adj-prelim-wing').value = ps.Wing || 0;
         document.getElementById('adj-prelim-trainee').value = ps.Trainee || 0;
         document.getElementById('adj-prelim-nj').value = ps['Não julguei'] || 0;
+        none.checked=!(a.awards||[]).length;
         uiState.adjModalElimRounds = (a.elimPanelRounds || []).map((x) => ({ ...x }));
       } else {
         document.getElementById('modal-adjudication-title').textContent = 'Novo Campeonato (Adjudicação)';
@@ -5190,6 +5313,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
 
       const priorAdj=appState.adjudications.find(x=>x.id===id);
       if(!tabMerge(true,id,payload.tabbyUrl,payload))return;
+      if(highestRound==='Não julguei'&&(payload.rounds||priorAdj?.rounds||[]).some(r=>['Chair','Wing','Trainee'].includes(r.panelRole)))return showToast('Há rodadas julgadas neste campeonato. Confira a fase selecionada.','error');
       if (id) {
         const idx = appState.adjudications.findIndex((x) => x.id === id);
         if (idx >= 0) appState.adjudications[idx] = { ...appState.adjudications[idx], ...payload };
@@ -5297,6 +5421,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
         tags: document.getElementById('ar-tags').value.split(',').map((s) => s.trim()).filter(Boolean),
       };
 
+      if(adj.highestRound==='Não julguei'&&payload.panelRole!=='Não julguei')return showToast('Altere a fase do campeonato antes de indicar uma rodada julgada.','error');
       adj.rounds = adj.rounds || [];
       if (rId) {
         const idx = adj.rounds.findIndex((x) => x.id === rId);
@@ -6416,6 +6541,7 @@ if(owner!==activeAccountId)return;
       const isPt = uiState.cvLang === 'pt';
 
       const stages = {
+        'Não julguei':['Não julguei nenhuma rodada','No rounds judged'],
         'Classificatórias': ['Classificatórias', 'Preliminary rounds'],
         'Pré-Oitavas': ['Pré-oitavas de final', 'Partial double octofinals'],
         'Oitavas': ['Oitavas de final', 'Octofinals'],
