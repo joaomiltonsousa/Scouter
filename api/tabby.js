@@ -65,6 +65,27 @@ function speakerSize(rows){
  const ranked=rows.filter(r=>text(r.name?.text)&&parseInt(r.Rk?.text)>0);
  return ranked.length||null;
 }
+// O idioma do título da rodada não determina o circuito nos eventos confirmados.
+const knownCircuits = new Map([
+ ['https://iron.calicotab.com/iironcup/','BR'],
+ ['https://condebproam2024.calicotab.com/condebproam2024/','BR'],
+ ['https://cbd2023.calicotab.com/cbd2023/','BR'],
+ ['https://castroalves2023.calicotab.com/castroalvesuniversitario23/','BR'],
+ ['https://ivopennatal.calicotab.com/opennatal/','BR'],
+ ['https://viiicatarinense.calicotab.com/viiicatarinense/','BR'],
+ ['https://iiicampgaucho.calicotab.com/iiicampgaucho/','BR'],
+ ['https://openbrasil2023.calicotab.com/openbr23/','BR'],
+ ['https://uai23.calicotab.com/uai23/','BR'],
+ ['https://cbd2022.calicotab.com/cbd2022/','BR'],
+ ['https://cmdlp2021.calicotab.com/cmdlp2021/','BR'],
+ ['https://wudc2023.calicotab.com/wudc/','EN'],
+ ['https://wudc2022.calicotab.com/wudc/','EN'],
+ ['https://wudckorea.calicotab.com/2021/','EN'],
+ ['https://wudc2020.calicotab.com/wudc2020/','EN'],
+ ['https://wudc2018.calicotab.com/wudc2018/','EN'],
+ ['https://wudc2015.calicotab.com/_/','EN'],
+ ['https://wudc2014.calicotab.com/wudc2014/','EN']
+]);
 async function load(query){
  const root=rootOf(query.url),prefix=new URL(root).pathname,adj=query.mode==='adj';
  async function get(path){
@@ -242,7 +263,7 @@ async function load(query){
  }
  if(!adj){
    for(const k of attended)result.results[k]??={};
-   result.circuit=attended.has('ESL')||attended.has('EFL')||order.some(([,l])=>/^Round /i.test(l))?'EN':'BR';
+   result.circuit=knownCircuits.get(root) || (attended.has('ESL')||attended.has('EFL')||order.some(([,l])=>/^Round /i.test(l))?'EN':'BR');
  }
  result.totals=[...totals.values()];result.rooms=Math.max(0,...result.totals);
  result.sizes=[...new Set(sizes)].sort((a,b)=>a-b);
@@ -311,7 +332,7 @@ function candidateFor(data,adj) {
    cup.elimPanelRounds=data.elimPanelRounds;
    cup.highestRound=data.noJudgedRounds?'Não julguei':stages[Math.max(0,...cup.elimPanelRounds.map(r=>stages.indexOf(r.stage)))];
    cup.awards=cup.role==='Juiz'&&cup.elimPanelRounds.length?['Break']:[];
-   if(cup.role==='Juiz'&&!cup.awards.length)needs.add('Premiação ou Sem premiação');
+   // Premiações individuais são opcionais. O Break continua derivado das eliminatórias.
    if(!data.panelsComplete)needs.add('Conferir painel');
  }else{
    cup.partner=data.partner||'';
