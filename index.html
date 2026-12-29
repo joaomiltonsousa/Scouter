@@ -2,8 +2,9 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover" />
   <title>Scouter</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob: data: https://fnkvabbaubozzbqbnkjj.supabase.co https://www.googleapis.com https://noembed.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.tailwindcss.com https://d3js.org https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://img.youtube.com https://i.ytimg.com; media-src 'self' blob:; font-src 'self' data:; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"/>
 <script>
 let driveReturn=null;
@@ -13,11 +14,10 @@ if(location.search){
 }
 </script>
 
-  <!-- Fontes: Chakra Petch (Display/HUD), Inter (Interface) e JetBrains Mono (Telemetria/Cronômetro) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-
+  <link rel="icon" href="lente.svg">
+  <script>
+    try { document.documentElement.dataset.theme=localStorage.getItem('mira.theme')==='light'?'light':'dark' } catch {}
+  </script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -196,14 +196,18 @@ if(location.search){
       background: #8e1723;
     }
   </style>
+
+
+
+
 </head>
-<body class="bg-obsidian-950 text-zinc-100 antialiased selection:bg-rubro-800 selection:text-gold-200">
+<body class="antialiased">
 
   <!-- Tooltip global para gráficos D3 -->
   <div id="d3-tooltip" class="pointer-events-none fixed z-[90] hidden rounded-xl border border-gold-500/40 bg-obsidian-900/95 px-3.5 py-2.5 text-xs text-zinc-100 shadow-2xl shadow-black/80 backdrop-blur-md"></div>
 
   <!-- Container de Toasts (mensagens sem alert()) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex max-w-sm flex-col gap-2.5"></div>
+  <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[100] flex max-w-sm flex-col gap-2.5"></div>
 
   <!-- Overlay do menu mobile -->
   <div id="mobile-overlay" onclick="toggleMobileMenu(false)" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm lg:hidden"></div>
@@ -212,7 +216,7 @@ if(location.search){
 <dialog id="file-view" class="rounded-2xl border border-gold-500/30 bg-obsidian-900 text-white backdrop:bg-black/80" style="width:min(96vw,1050px);max-width:96vw">
 <div class="flex flex-wrap items-center gap-3 p-3 text-xs"><strong id="file-title" class="flex-1 truncate text-gold-200"></strong>
 <button id="pdf-prev">‹ Anterior</button><span id="page-count"></span><button id="pdf-next">Próxima ›</button><button id="pdf-minus" aria-label="Reduzir zoom">−</button><button id="pdf-plus" aria-label="Ampliar">+</button><button onclick="elBy('file-view').close()" class="rounded-xl bg-rubro-700 p-2">Fechar</button></div>
-<div id="file-area" style="height:76vh;overflow:auto;background:#06080d"></div></dialog>
+<div id="file-area" tabindex="0" role="region" aria-label="Páginas do PDF" style="height:76vh;overflow:auto;background:var(--bg)"></div></dialog>
 <section id="privacy" hidden class="scouter-card max-w-2xl mx-auto my-10 rounded-2xl p-7 space-y-4 text-sm leading-relaxed">
 <h1 class="text-2xl text-gold-200">Scouter · Privacidade</h1>
 <p>Os administradores da sua sociedade podem consultar seu nome, desempenho, conquistas e estatísticas por tipo e tema de moção. A equipe responsável pela administração da plataforma pode consultar esses dados entre sociedades. Com um link público compatível, outros usuários podem importar o nome, link público, data, circuito, número de salas, moções e infoslides do torneio. Seus áudios, PDFs e fichamentos permanecem privados.</p>
@@ -222,55 +226,10 @@ if(location.search){
 <h2 class="text-lg text-gold-200">Controle dos seus dados</h2>
 <p>Em Perfil, use Desconectar para interromper o vínculo ativo. Também é possível revogar o acesso nas permissões da conta Google. Os identificadores do vínculo e do catálogo permanecem para reconexão. Remover ou substituir arquivos no Scouter não apaga os originais do Drive. Você pode apagá-los no Drive. Limpe os dados locais do navegador apenas depois de confirmar os envios.</p>
 <p>Para solicitar exclusão de dados ou esclarecer dúvidas, escreva para milton13245768@gmail.com.</p>
-<a class="inline-block text-gold-300 underline" href="/">Voltar ao Scouter</a></section>
+<a class="inline-block text-gold-300 underline" href="?">Voltar ao Scouter</a></section>
 
   <section id="auth-screen" class="no-print relative flex min-h-screen w-full items-center justify-center overflow-hidden px-4 py-10">
-    <!-- Retícula decorativa de fundo -->
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-35">
-      <div class="h-[520px] w-[520px] rounded-full border border-dashed border-gold-500/20"></div>
-      <div class="absolute h-[380px] w-[380px] rounded-full border border-rubro-700/25"></div>
-    </div>
-
     <div class="scouter-card relative z-10 w-full max-w-md rounded-3xl p-7 sm:p-8">
-      <!-- Logotipo Scouter -->
-      <div class="flex flex-col items-center">
-        <svg viewBox="14 14 172 172" class="h-32 w-32 select-none drop-shadow-[0_10px_26px_rgba(200,29,37,0.32)]" role="img" aria-label="Logotipo Scouter">
-          <defs>
-            <clipPath id="scouterClipAuth">
-              <circle cx="100" cy="100" r="66" />
-              <rect x="148" y="70" width="18" height="32" />
-            </clipPath>
-            <mask id="scouterMaskAuth">
-              <rect x="0" y="0" width="200" height="200" fill="white" />
-              <polygon points="89,18 111,18 100,50" fill="black" />
-              <polygon points="18,89 18,111 50,100" fill="black" />
-              <polygon points="89,182 111,182 100,150" fill="black" />
-            </mask>
-          </defs>
-
-          <!-- Arco interno do visor e marcações -->
-          <path d="M 131.82 68.18 A 45 45 0 1 0 69.89 133.44" fill="none" stroke="#3f4450" stroke-width="3.2" stroke-linecap="butt" />
-          <line x1="100" y1="55" x2="100" y2="66" stroke="#3f4450" stroke-width="3.2" />
-          <line x1="55" y1="100" x2="66" y2="100" stroke="#3f4450" stroke-width="3.2" />
-
-          <!-- Anel rubro e barras ascendentes recortadas pelo visor -->
-          <g mask="url(#scouterMaskAuth)" clip-path="url(#scouterClipAuth)">
-            <path d="M 142.07 57.93 A 59.5 59.5 0 1 0 93.78 159.17" fill="none" stroke="#c81d25" stroke-width="13" stroke-linecap="butt" />
-            <rect x="79.5" y="126" width="16.5" height="44" fill="#c81d25" />
-            <rect x="104" y="109" width="16.5" height="61" fill="#c81d25" />
-            <rect x="127" y="92" width="16.5" height="78" fill="#c81d25" />
-            <rect x="150" y="74" width="16" height="96" fill="#c81d25" />
-          </g>
-
-          <!-- Setas douradas de mira (12h, 9h e 6h) -->
-          <polygon points="93.5,23 106.5,23 100,44" fill="#f0b400" />
-          <polygon points="23,93.5 23,106.5 44,100" fill="#f0b400" />
-          <polygon points="93.5,177 106.5,177 100,156" fill="#f0b400" />
-        </svg>
-        <span class="mt-3 font-display text-3xl font-bold tracking-[0.22em] text-gold-300 drop-shadow-[0_2px_0_#610e16]">SCOUTER</span>
-      </div>
-
-      <div class="scouter-divider my-4"></div>
 
       <!-- Alternância Entrar / Primeiro Cadastro -->
       <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-gold-500/20 bg-obsidian-950/90 p-1">
@@ -279,7 +238,7 @@ if(location.search){
       </div>
 
       <!-- Erro inline -->
-      <div id="auth-error-box" class="mt-4 hidden rounded-xl border border-rubro-600/70 bg-rubro-950/70 px-3.5 py-2.5 text-xs text-rubro-200"></div>
+      <div id="auth-error-box" role="alert" class="mt-4 hidden rounded-xl border border-rubro-600/70 bg-rubro-950/70 px-3.5 py-2.5 text-xs text-rubro-200"></div>
 
       <!-- Formulário de Login -->
       <form id="form-auth-login" onsubmit="handleLogin(event)" class="mt-5 space-y-4">
@@ -297,7 +256,7 @@ if(location.search){
       </form>
 
       <!-- Formulário de Primeiro Cadastro -->
-      <p class="text-center text-xs text-zinc-400 mt-4">Desempenho, discursos e treinamentos de debate · <a href="/?privacidade=1" target="_blank" rel="noopener" class="text-gold-300 underline">Privacidade</a></p>
+      <p class="text-center text-xs text-zinc-400 mt-4">Desempenho, discursos e treinamentos de debate · <a href="?privacidade=1" target="_blank" rel="noopener" class="text-gold-300 underline inline-flex items-center min-h-[24px]">Privacidade</a></p>
       <form id="form-auth-register" onsubmit="handleRegister(event)" class="mt-5 hidden space-y-3.5">
         <div>
           <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">Nome completo *</label>
@@ -352,62 +311,9 @@ if(location.search){
   <div id="app-shell" class="hidden min-h-screen w-full">
 
     <!-- Sidebar Lateral -->
-    <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-gold-500/20 bg-obsidian-900/95 shadow-2xl shadow-black/70 backdrop-blur-xl transition-transform duration-200 ease-out lg:static lg:translate-x-0">
-      <!-- Cabeçalho da Marca Scouter -->
-      <div class="relative flex items-center justify-between border-b border-gold-500/15 bg-gradient-to-r from-rubro-950/35 via-obsidian-900 to-obsidian-900 px-5 py-4">
-        <div class="flex items-center gap-2.5">
-          <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gold-500/50 bg-obsidian-950">
-            <span class="h-2 w-2 rounded-full bg-rubro-500 shadow-[0_0_8px_#d62839]"></span>
-          </span>
-          <span class="font-display text-xl font-bold tracking-[0.26em] text-gold-300 drop-shadow-[0_2px_0_#610e16]">SCOUTER</span>
-        </div>
-        <button onclick="toggleMobileMenu(false)" class="rounded-lg p-2 text-zinc-400 hover:bg-obsidian-800 hover:text-gold-300 lg:hidden" aria-label="Fechar menu">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- Cartão de Perfil com Logotipo Scouter -->
-      <div class="border-b border-gold-500/15 px-5 py-4">
-        <button onclick="switchView('profile')" class="group flex w-full items-center gap-3.5 rounded-xl border border-gold-500/20 bg-obsidian-950/80 p-3 text-left transition hover:border-gold-400/55 hover:bg-obsidian-850">
-          <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gold-500/40 bg-obsidian-950 p-1 shadow-[0_0_16px_rgba(168,27,40,0.22)]">
-            <svg viewBox="14 14 172 172" class="h-full w-full select-none" role="img" aria-label="Logotipo Scouter">
-              <defs>
-                <clipPath id="scouterClipSide">
-                  <circle cx="100" cy="100" r="66" />
-                  <rect x="148" y="70" width="18" height="32" />
-                </clipPath>
-                <mask id="scouterMaskSide">
-                  <rect x="0" y="0" width="200" height="200" fill="white" />
-                  <polygon points="89,18 111,18 100,50" fill="black" />
-                  <polygon points="18,89 18,111 50,100" fill="black" />
-                  <polygon points="89,182 111,182 100,150" fill="black" />
-                </mask>
-              </defs>
-              <path d="M 131.82 68.18 A 45 45 0 1 0 69.89 133.44" fill="none" stroke="#3f4450" stroke-width="3.6" stroke-linecap="butt" />
-              <line x1="100" y1="55" x2="100" y2="66" stroke="#3f4450" stroke-width="3.6" />
-              <line x1="55" y1="100" x2="66" y2="100" stroke="#3f4450" stroke-width="3.6" />
-              <g mask="url(#scouterMaskSide)" clip-path="url(#scouterClipSide)">
-                <path d="M 142.07 57.93 A 59.5 59.5 0 1 0 93.78 159.17" fill="none" stroke="#c81d25" stroke-width="13" stroke-linecap="butt" />
-                <rect x="79.5" y="126" width="16.5" height="44" fill="#c81d25" />
-                <rect x="104" y="109" width="16.5" height="61" fill="#c81d25" />
-                <rect x="127" y="92" width="16.5" height="78" fill="#c81d25" />
-                <rect x="150" y="74" width="16" height="96" fill="#c81d25" />
-              </g>
-              <polygon points="93.5,23 106.5,23 100,44" fill="#f0b400" />
-              <polygon points="23,93.5 23,106.5 44,100" fill="#f0b400" />
-              <polygon points="93.5,177 106.5,177 100,156" fill="#f0b400" />
-            </svg>
-          </div>
-          <div class="min-w-0 flex-1">
-            <p id="sidebar-user-name" class="truncate text-sm font-semibold text-zinc-100 group-hover:text-gold-200">Perfil</p>
-            <p id="sidebar-user-society" class="truncate text-xs text-zinc-400">Configurar perfil</p>
-          </div>
-          <svg class="h-4 w-4 shrink-0 text-gold-500/60 transition group-hover:translate-x-0.5 group-hover:text-gold-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-        </button>
-      </div>
-
-      <!-- Navegação Principal -->
-      <nav class="flex-1 space-y-1.5 overflow-y-auto px-4 py-4">
+<aside id="sidebar" aria-label="Menu principal">
+<nav aria-label="Navegação">
+      
 
 <div hidden id="adminNav" class="controls"><button onclick="adminTab('super')">Super Scouter</button>
 <button onclick="adminTab('members')">Scouter · Membros</button><button hidden id="rank-admin" onclick="adminTab('ranking')">Ranking</button><button onclick="adminTab('training')">Treinamento</button></div>
@@ -430,46 +336,19 @@ if(location.search){
         </button>
       </nav>
 
-      <!-- Rodapé da Sidebar -->
-      <div class="border-t border-gold-500/15 bg-obsidian-950/60 px-5 py-3.5 text-[11px] text-zinc-500">
-
-        <div class="flex items-center justify-between gap-1.5">
-          <span id="sidebar-stats-pill" class="rounded-md border border-gold-500/30 bg-gold-950/40 px-1.5 py-0.5 font-mono font-semibold text-gold-300">0 camp.</span>
-          <button type="button" hidden id="modeBtn" onclick="toggleAdmin()">Painel Admin</button>
-          <button onclick="handleLogout()" class="flex items-center gap-1.5 rounded-lg border border-obsidian-700 bg-obsidian-900 px-2 py-1 font-semibold text-zinc-300 transition hover:border-rubro-600/80 hover:text-white">
-            <svg class="h-3.5 w-3.5 text-rubro-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-            Sair
-          </button>
-        </div>
-      </div>
+<div id="m-foot">
+<button id="m-profile" onclick="switchView('profile')"><span class="m-avatar" id="m-initial"></span><span><span id="sidebar-user-name"></span><span id="sidebar-user-society"></span></span></button>
+<span id="sidebar-stats-pill"></span>
+<button type="button" hidden id="modeBtn" onclick="toggleAdmin()">Painel Admin</button>
+<button id="m-exit" onclick="handleLogout()">Sair</button>
+</div>
     </aside>
 
     <!-- Conteúdo Principal -->
     <div class="flex min-w-0 flex-1 flex-col">
       <!-- Barra Superior -->
-      <header class="no-print sticky top-0 z-30 flex items-center justify-between border-b border-gold-500/15 bg-obsidian-950/85 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-8">
-        <div class="flex items-center gap-3">
-          <button onclick="toggleMobileMenu(true)" class="rounded-xl border border-gold-500/25 bg-obsidian-900 p-2.5 text-gold-300 hover:border-gold-400 hover:text-white lg:hidden" aria-label="Abrir menu">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-          </button>
-          <div class="flex items-center gap-2.5">
-            <span class="hidden h-5 w-1 rounded-full bg-gradient-to-b from-gold-300 to-rubro-600 sm:block"></span>
-            <h2 id="page-title" class="font-display text-lg font-bold uppercase tracking-wider text-gold-200 sm:text-xl">Scouter</h2>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 sm:gap-2.5">
-          <div id="active-filter-indicator" class="hidden items-center gap-2 rounded-xl border border-gold-500/40 bg-rubro-950/75 px-3 py-1.5 text-xs font-medium text-gold-200">
-            <span class="h-2 w-2 rounded-full bg-gold-400 shadow-[0_0_6px_#d7b574]"></span>
-            <span id="active-filter-count">Filtros ativos</span>
-            <button onclick="resetFilters()" class="ml-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-rubro-300 hover:bg-rubro-900 hover:text-white">Limpar</button>
-          </div>
-          <button onclick="toggleFilterPanel()" id="btn-toggle-filters" class="flex items-center gap-2 rounded-xl border border-gold-500/25 bg-obsidian-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-gold-400/60 hover:text-gold-200 sm:text-sm">
-            <svg class="h-4 w-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-            <span class="hidden sm:inline">Filtros</span>
-          </button>
-        </div>
-      </header>
+<header id="m-bar"><span id="m-context">Área pessoal</span><div id="m-global" class="m-actions"><button id="m-menu" class="m-circle" aria-label="Menu e conta"></button></div></header>
+<dialog id="m-account" aria-labelledby="m-account-name"><h2 id="m-account-name" class="mb-4"></h2><div></div></dialog>
 
       <!-- Banner de Dados de Exemplo -->
       <div id="demo-banner" class="no-print hidden border-b border-gold-500/20 bg-gradient-to-r from-rubro-950/55 via-obsidian-900/90 to-gold-950/30 px-4 py-2 text-xs text-gold-200 sm:px-6 lg:px-8">
@@ -573,6 +452,17 @@ if(location.search){
 
       <!-- Área Dinâmica das Views -->
       <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+<div id="m-head"><div class="m-actions"><button hidden id="m-back"></button><h1 id="page-title">Meu Scouter</h1></div><div id="m-slot" class="m-actions">
+          <div id="active-filter-indicator" class="hidden items-center gap-2 rounded-xl border border-gold-500/40 bg-rubro-950/75 px-3 py-1.5 text-xs font-medium text-gold-200">
+            <span class="h-2 w-2 rounded-full bg-gold-400 shadow-[0_0_6px_#d7b574]"></span>
+            <span id="active-filter-count">Filtros ativos</span>
+            <button onclick="resetFilters()" class="ml-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-rubro-300 hover:bg-rubro-900 hover:text-white">Limpar</button>
+          </div>
+          <button onclick="toggleFilterPanel()" id="btn-toggle-filters" class="flex items-center gap-2 rounded-xl border border-gold-500/25 bg-obsidian-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-gold-400/60 hover:text-gold-200 sm:text-sm">
+            <svg class="h-4 w-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            <span class="hidden sm:inline">Filtros</span>
+          </button>
+</div></div>
 
         <!-- ==================== VIEW 1: SCOUTER ==================== -->
 <section id="view-admin" class="hidden controls"></section>
@@ -580,7 +470,7 @@ if(location.search){
 <div id="inspection" hidden class="controls scouter-card p-4 rounded-2xl"><button id="ss-return" onclick="adminTab(adminPage,true)">← Membros</button> <strong id="inspectName"></strong> · Somente leitura</div>
 
           <!-- Alternador Debatedor / Adjudicação -->
-          <div class="flex flex-wrap items-center justify-between gap-3"><div id="category-wrap" class="flex flex-wrap items-center gap-3"><label class="text-xs font-semibold text-gold-200">Categoria <select id="category-filter" onchange="renderDashboard()" class="ml-1 rounded-xl border border-gold-500/30 bg-obsidian-900 px-3 py-2.5 text-gold-200"></select></label></div>
+          <div id="m-tools" class="flex flex-wrap items-center justify-between gap-3"><div id="m-filters" class="m-toolbar"><div id="category-wrap" class="flex flex-wrap items-center gap-3"><label class="text-xs font-semibold text-gold-200">Categoria <select id="category-filter" onchange="renderDashboard()" class="ml-1 rounded-xl border border-gold-500/30 bg-obsidian-900 px-3 py-2.5 text-gold-200"></select></label></div></div>
             <div class="ml-auto flex flex-wrap items-center gap-3">
               <div class="inline-flex rounded-xl border border-gold-500/25 bg-obsidian-900/90 p-1 text-xs shadow-inner">
               <button type="button" id="scouter-tab-debater" onclick="setScouterMode('debater')" class="rounded-lg px-4 py-2 font-semibold transition">Debatedor</button>
@@ -748,7 +638,7 @@ if(location.search){
               <div class="mb-4">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-gold-200">Duplas</h3>
               </div>
-              <div class="overflow-x-auto">
+              <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Resultados por dupla">
                 <table class="w-full text-left text-xs">
                   <thead>
                     <tr class="border-b border-gold-500/20 text-[11px] uppercase tracking-wider text-gold-400/75">
@@ -757,7 +647,7 @@ if(location.search){
                       <th class="pb-2.5 px-2 text-center font-semibold">Breaks</th>
                       <th class="pb-2.5 px-2 text-center font-semibold">Speaks</th>
                       <th class="pb-2.5 px-2 text-center font-semibold">Top Half</th>
-                      <th class="pb-2.5 pl-2 text-right font-semibold">1º / 2º / 3º / 4º</th>
+                      <th scope="col" class="m-place">1º</th><th scope="col" class="m-place">2º</th><th scope="col" class="m-place">3º</th><th scope="col" class="m-place">4º</th>
                     </tr>
                   </thead>
                   <tbody id="partners-table-body" class="divide-y divide-obsidian-800/80"></tbody>
@@ -847,10 +737,10 @@ if(location.search){
             <!-- Busca, Seletor de Ano e Filtro por Sociedade -->
             <div class="scouter-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
               <div class="flex flex-wrap items-center gap-3">
-                <select id="ranking-year-filter" onchange="setRankingYear(this.value)" class="rounded-xl border border-gold-500/35 bg-obsidian-950 px-3 py-2 font-mono text-xs font-semibold text-gold-200 focus:outline-none">
+                <select id="ranking-year-filter" aria-label="Temporada do ranking" onchange="setRankingYear(this.value)" class="rounded-xl border border-gold-500/35 bg-obsidian-950 px-3 py-2 font-mono text-xs font-semibold text-gold-200 focus:outline-none">
                   <option value="2027">Temporada 2027</option>
                 </select>
-                <input id="ranking-search" oninput="renderRankingView()" type="text" placeholder="Buscar debatedor..." class="w-64 max-w-full rounded-xl border border-obsidian-700 bg-obsidian-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none sm:w-72" />
+                <input id="ranking-search" aria-label="Buscar debatedor" oninput="renderRankingView()" type="text" placeholder="Buscar debatedor..." class="w-64 max-w-full rounded-xl border border-obsidian-700 bg-obsidian-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none sm:w-72" />
 <div class="controls" id="ranking-society-filter"></div>
 
 
@@ -955,8 +845,8 @@ if(location.search){
             <div class="scouter-card space-y-3 rounded-2xl p-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2.5">
-                  <input id="training-search" oninput="renderTrainingView()" type="text" placeholder="Pesquisar por título ou assunto..." class="w-64 max-w-full rounded-xl border border-obsidian-700 bg-obsidian-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none sm:w-80" />
-                  <select id="training-tag-filter" onchange="setTrainingTagFilter(this.value)" class="rounded-xl border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-xs text-zinc-200 focus:outline-none">
+                  <input id="training-search" aria-label="Pesquisar por título ou assunto" oninput="renderTrainingView()" type="text" placeholder="Pesquisar por título ou assunto..." class="w-64 max-w-full rounded-xl border border-obsidian-700 bg-obsidian-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none sm:w-80" />
+                  <select id="training-tag-filter" aria-label="Filtrar por assunto" onchange="setTrainingTagFilter(this.value)" class="rounded-xl border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-xs text-zinc-200 focus:outline-none">
                     <option value="all">Todos os assuntos</option>
                   </select>
                 </div>
@@ -1045,16 +935,18 @@ if(location.search){
 
         <!-- ==================== VIEW 3: BANCO DE MOÇÕES ==================== -->
         <div id="view-motions" class="hidden space-y-4">
-<details id="extra-editor" class="controls scouter-card rounded-2xl p-4" ontoggle="if(this.open)listExtraCups()"><summary class="cursor-pointer">Adicionar moção de rodada não disputada</summary>
+<div class="m-motion-actions">
+          <details id="extra-editor" class="controls scouter-card rounded-2xl p-4" ontoggle="if(this.open)listExtraCups()"><summary class="cursor-pointer">Adicionar moção de rodada não disputada</summary>
 <form id="extra-form" onsubmit="saveExtra(event)">
 <label>Campeonato<select required id="extra-cup" onchange="extraHint()"></select></label>
 <p id="extra-hint" class="text-xs text-gold-300"></p>
-<label>Rodada<input id="extra-label" maxlength="120" required placeholder="Ex.: Rodada 3, Semifinal Open ou Final Novice"></label>
+<label>Número ou fase da rodada não disputada<input id="extra-label" maxlength="120" required placeholder="Ex.: Rodada 3, Semifinal Open ou Final Novice"></label>
 <label>Moção<textarea required id="extra-motion" maxlength="10000" rows="3"></textarea></label>
 <label>Infoslide (opcional)<textarea id="extra-info" maxlength="10000"></textarea></label>
 <button type="submit">Salvar no banco</button><button type="button" onclick="resetExtra()">Cancelar</button></form></details>
 <details class="controls scouter-card rounded-2xl p-4" id="motionEditor"><summary class="cursor-pointer text-gold-300">Cadastrar ou editar moção</summary><form id="motionForm" onsubmit="saveMotion(event)"><input type="hidden" name="mid"><textarea required name="statement" placeholder="Enunciado"></textarea><textarea name="info" placeholder="Infoslide"></textarea><input name="cup" placeholder="Torneio"><input name="roundName" placeholder="Rodada"><input name="day" type="date"><button>Salvar moção</button><button type="reset" onclick="this.form.mid.value=''">Limpar</button></form></details>
-<input id="motionSearch" type="search" class="w-full bg-obsidian-900 rounded-xl p-3" placeholder="Buscar moção, infoslide ou torneio" oninput="document.getElementById('filter-search').value=this.value;applyFilters()">
+</div>
+          <input id="motionSearch" type="search" class="w-full bg-obsidian-900 rounded-xl p-3" placeholder="Buscar moção, infoslide ou torneio" oninput="document.getElementById('filter-search').value=this.value;applyFilters()">
           <div class="scouter-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
             <p id="motions-count-subtitle" class="font-mono text-xs font-semibold text-gold-300">0 moções</p>
             <button onclick="drawRandomMotion()" class="scouter-btn-primary flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white active:scale-[0.99]">
@@ -1096,7 +988,7 @@ if(location.search){
               <!-- Display Central do Relógio (Visor Scouter) -->
               <div class="scouter-hud-surface mt-6 flex flex-col items-center rounded-2xl px-5 py-8 text-center">
                 <div class="flex flex-wrap items-center justify-center gap-2">
-                  <span id="timer-phase-badge" class="rounded-full border border-gold-500/30 bg-obsidian-900/90 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-gold-200">Pronto para iniciar</span>
+                  <span id="timer-phase-badge" role="status" class="rounded-full border border-gold-500/30 bg-obsidian-900/90 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-gold-200">Pronto para iniciar</span>
                   <span id="timer-rec-badge" class="hidden items-center gap-1.5 rounded-full border border-rubro-500/80 bg-rubro-950/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-rubro-200">
                     <span class="h-2 w-2 animate-pulse rounded-full bg-rubro-500"></span>
                     <span id="timer-rec-badge-text">REC</span>
@@ -1292,7 +1184,7 @@ if(location.search){
             </div>
 
             <section id="drive-panel" class="scouter-card rounded-2xl p-6 space-y-4 text-xs leading-relaxed"></section>
-            <a href="/?privacidade=1" target="_blank" rel="noopener" class="inline-block text-xs text-gold-300 underline">Privacidade e Google Drive</a>
+            <a href="?privacidade=1" target="_blank" rel="noopener" class="inline-block text-xs text-gold-300 underline">Privacidade e Google Drive</a>
             <form id="password-form" onsubmit="changePassword(event)" class="scouter-card rounded-2xl p-6 space-y-4">
               <h3 class="font-bold uppercase text-gold-200">Alterar senha</h3>
               <p class="text-xs text-zinc-400">Nome de usuário · <strong id="login-display" class="text-gold-200"></strong></p>
@@ -1545,7 +1437,7 @@ if(location.search){
               <label class="text-xs font-semibold text-zinc-300">Tipo de Moção</label>
               <span id="motion-auto-badge" class="hidden rounded bg-rubro-950 px-1.5 py-0.5 text-[10px] font-semibold text-rubro-300">Auto</span>
             </div>
-            <select id="r-motion-type" onchange="markMotionTypeManual()" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none">
+            <select id="r-motion-type" aria-label="Tipo de moção" onchange="markMotionTypeManual()" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none">
               <option value="Lamenta">Lamenta (ECL / THR)</option>
               <option value="Política">Política (EC faria / THW)</option>
               <option value="Análise">Análise / Acredita (ECA / THBT)</option>
@@ -1560,7 +1452,7 @@ if(location.search){
               <label class="text-xs font-semibold text-zinc-300">Tags Temáticas (editáveis)</label>
               <span id="tags-auto-badge" class="hidden rounded bg-rubro-950 px-1.5 py-0.5 text-[10px] font-semibold text-rubro-300">Auto</span>
             </div>
-            <input id="r-tags" type="text" oninput="markTagsManual()" placeholder="Ex.: Política, Economia" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+            <input id="r-tags" aria-label="Tags temáticas" type="text" oninput="markTagsManual()" placeholder="Ex.: Política, Economia" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
           </div>
         </div>
 
@@ -1654,7 +1546,7 @@ if(location.search){
 
         <!-- Premiação Individual (apenas quando Função = Juiz) -->
         <div id="adj-awards-wrapper" class="rounded-xl border border-obsidian-800 bg-obsidian-850/60 p-4">
-          <p class="mb-2.5 text-xs font-semibold text-zinc-300">Premiação Individual * (selecione todas que se aplicam)</p>
+          <p class="mb-2.5 text-xs font-semibold text-zinc-300">Premiação individual (opcional)</p>
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-3 py-2.5 text-xs text-zinc-200 transition hover:border-rubro-700">
               <input id="adj-award-break" type="checkbox" onchange="handleAdjBreakToggle()" class="h-4 w-4 rounded border-obsidian-600 bg-obsidian-900 accent-rubro-600" />
@@ -1767,7 +1659,7 @@ if(location.search){
               <label class="text-xs font-semibold text-zinc-300">Tipo de Moção</label>
               <span id="ar-motion-auto-badge" class="hidden rounded bg-rubro-950 px-1.5 py-0.5 text-[10px] font-semibold text-rubro-300">Auto</span>
             </div>
-            <select id="ar-motion-type" onchange="markAdjMotionTypeManual()" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none">
+            <select id="ar-motion-type" aria-label="Tipo de moção" onchange="markAdjMotionTypeManual()" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none">
               <option value="Lamenta">Lamenta (ECL / THR)</option>
               <option value="Política">Política (EC faria / THW)</option>
               <option value="Análise">Análise / Acredita (ECA / THBT)</option>
@@ -1782,7 +1674,7 @@ if(location.search){
               <label class="text-xs font-semibold text-zinc-300">Tags Temáticas (editáveis)</label>
               <span id="ar-tags-auto-badge" class="hidden rounded bg-rubro-950 px-1.5 py-0.5 text-[10px] font-semibold text-rubro-300">Auto</span>
             </div>
-            <input id="ar-tags" type="text" oninput="markAdjTagsManual()" placeholder="Ex.: Política, Economia" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
+            <input id="ar-tags" aria-label="Tags temáticas" type="text" oninput="markAdjTagsManual()" placeholder="Ex.: Política, Economia" class="w-full rounded-xl border border-obsidian-700 bg-obsidian-850 px-3.5 py-2.5 text-sm text-white focus:border-rubro-600 focus:outline-none" />
           </div>
         </div>
 
@@ -1986,7 +1878,7 @@ if(location.search){
     const SUPABASE_URL = 'https://fnkvabbaubozzbqbnkjj.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jyhv3PZbfKGBaCrYEW0yDg_eQxiNLYA';
     const recoveryHash=new URLSearchParams(location.hash.slice(1)),recoveryToken=recoveryHash.get('type')==='recovery'?recoveryHash.get('access_token'):null;
-    const scouterSupabase = (window.supabase && typeof window.supabase.createClient === 'function')
+    const scouterSupabase = (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY && window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
       : null;
 
@@ -2270,7 +2162,7 @@ function renderCategoryForm(t={}){
    group.innerHTML=(open?'<strong class="text-gold-200">Open · categoria aberta</strong>':
      '<label class="text-gold-200 text-sm">Participou da categoria '+name+'? *<select required id="include-'+name+'" '+style+'><option value="">Selecione</option><option value="yes">Sim</option><option value="no">Não</option></select></label>')+
      '<fieldset class="grid gap-3 sm:grid-cols-2 mt-2 text-xs text-zinc-300"><label>Fase mais avançada da dupla *<select required aria-label="Fase '+name+'" id="stage-'+name+'" '+style+'><option value="">Selecione a fase</option>'+elBy('stage-options').innerHTML+'</select></label>'+
-     '<label>Top Speaker individual *<select required aria-label="Top Speaker '+name+'" id="speaker-'+name+'" '+style+'><option value="">Selecione</option><option value="0">Fora do Top 10</option>'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'º lugar</option>').join('')+'</select></label><label hidden>Posição geral em '+name+' (opcional)<input id="rank-'+name+'" type="number" min="11" step="1" placeholder="11º em diante" '+style+'></label><label>Classificados em '+name+' (opcional)<input id="total-'+name+'" type="number" min="1" step="1" placeholder="Total no Top Speaker" '+style+'></label></fieldset>';
+     '<label>Top Speaker individual *<select required aria-label="Top Speaker '+name+'" id="speaker-'+name+'" '+style+'><option value="">Selecione</option><option value="0">Fora do Top 10</option>'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'º lugar</option>').join('')+'</select></label><label hidden>Posição geral em '+name+' (opcional)<input id="rank-'+name+'" type="number" min="11" step="1" placeholder="11º em diante" '+style+'></label><label>'+(open?'Total de debatedores do torneio':'Total de debatedores da categoria '+name)+' (opcional)<input id="total-'+name+'" type="number" min="1" step="1" placeholder="Número de participantes" '+style+'></label></fieldset>';
    box.append(group);
    if(!open){
      const choice=elBy('include-'+name);
@@ -2328,6 +2220,7 @@ function adjScope(){
  return items.filter(a=>(!cup||a.id===cup)&&(!year||getYearFromDate(a.date)===year)&&(!role||a.role===role))
 }
 function displayFilters(){
+ Mira.shell.caption();
  const adj=uiState.activeView==='dashboard'&&uiState.scouterMode==='adjudication';
  elBy('bp-range').hidden=adj||uiState.activeView!=='dashboard';
  elBy('adj-filter-panel').hidden=!adj;
@@ -2690,6 +2583,7 @@ showToast('Falha ao carregar os participantes.', 'error');
         }
 
         if (!session) {
+          try{localStorage.setItem('mira.first.'+user.id,'1')}catch{}
           document.getElementById('form-auth-register').reset();
           switchAuthTab('login');
           return showToast('Conta criada! Confirme seu e-mail para entrar.', 'info');
@@ -2814,13 +2708,14 @@ elBy('ranking-search').value='';elBy('timer-speech-title').value='';elBy('traini
       switchView('dashboard');
 setScouterMode('debater');
       renderAll();
-startImports(account.id);
+startImports(account.id,!!account.newAccount);
 mediaStart(account.id,!!account.newAccount).catch(()=>showToast("Confira a sincronização no perfil.","info"));loadAccess(account.id); if(!preloadedState) scheduleSupabaseSync(true);
 
 
     }
 
     async function handleLogout() {
+      document.querySelectorAll('dialog[open]').forEach(d=>d.close());
       startImports('');
       resetTimer(false);
       clearAudioUrlCache();
@@ -2866,6 +2761,7 @@ try{const {error}=await scouterSupabase.auth.signOut({scope:'local'});if(error)t
       setAuthError('');
 
       if (tabLogin && tabReg) {
+        tabLogin.setAttribute('aria-pressed',isLogin);tabReg.setAttribute('aria-pressed',!isLogin);
         tabLogin.className = isLogin
           ? 'rounded-lg bg-rubro-700 px-3 py-2 text-xs font-semibold text-white shadow transition'
           : 'rounded-lg px-3 py-2 text-xs font-semibold text-zinc-400 transition hover:text-zinc-200';
@@ -3082,6 +2978,12 @@ loadAssigned(activeAccountId);
       }
 
       toggleMobileMenu(false);
+      Mira.shell.visit(viewName);
+      if(viewName==='dashboard'&&media?.inviteLater&&!adminMode&&!inspectionUser){
+        const invite=media.inviteLater
+        media.inviteLater=null
+        if(!media.connected)invite()
+      }
     }
 
     function openModal(id) {
@@ -3089,6 +2991,7 @@ loadAssigned(activeAccountId);
       if (!el) return;
       el.classList.remove('hidden');
       el.classList.add('flex');
+      Mira.opened(el);
     }
 
     function closeModal(id) {
@@ -3096,6 +2999,7 @@ loadAssigned(activeAccountId);
       if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
+      Mira.closed(el);
     }
 
     function openConfirmModal(title, message, onConfirm, actionLabel = 'Confirmar') {
@@ -3342,6 +3246,7 @@ if(uiState.activeView==='dashboard'){if(uiState.scouterMode==='adjudication')cou
       const panAdj = document.getElementById('scouter-adjudication-panel');
 
       if (tabDeb && tabAdj) {
+        tabDeb.setAttribute('aria-pressed',isDeb);tabAdj.setAttribute('aria-pressed',!isDeb);
         tabDeb.className = isDeb
           ? 'rounded-lg bg-rubro-700 px-4 py-2 font-semibold text-white shadow transition'
           : 'rounded-lg px-4 py-2 font-semibold text-zinc-400 transition hover:text-zinc-200';
@@ -3493,9 +3398,11 @@ async function loadSpeakerCounts(roots){
 }
 
 function renderDashboard() {
+      Mira.shell.caption();
 displayFilters();
       if (uiState.scouterMode === 'adjudication') {
         renderAdjudicationDashboard();
+        Mira.charts.accessible(elBy("scouter-adjudication-panel"));
         return;
       }
 
@@ -3508,8 +3415,8 @@ const data=getFilteredData(),{tournaments,inrounds,outrounds,circuitCups}=catego
       renderOutroundsPanel(tournaments, outrounds);
       renderPlacementsChart(inrounds);
       if(analysisView!=='performance')renderEvolutionChart(circuitCups, inrounds,tournaments);
-      renderBenchBreakdown(inrounds);
-      renderRoleChart(inrounds);
+      if(analysisView==='performance')Mira.dashboard.draw(inrounds);
+      else Mira.dashboard.enhance();
       renderMotionTypeBreakdown(inrounds);
       renderTagsBreakdown(inrounds);
       renderPartnersTable(circuitCups, inrounds);
@@ -3543,12 +3450,12 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
       grid.innerHTML = `
         <div class="scouter-card rounded-2xl p-5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-gold-400/75">Média de Speaks</p>
-          <p class="mt-2 font-display text-3xl font-bold text-gold-200">${avgSpeaks != null ? avgSpeaks.toFixed(2) : '—'}</p>
+          <p class="mt-2 font-display text-3xl font-bold text-gold-200">${avgSpeaks != null ? asNumber(avgSpeaks) : '—'}</p>
           <p class="mt-1.5 text-xs text-zinc-400">${speaksArr.length ? `DP ±${sdSpeaks.toFixed(2)} em ${speaksArr.length} rod.` : 'Cadastre rodadas'}</p>
         </div>
         <div class="scouter-card rounded-2xl p-5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-gold-400/75">Top Half (1º e 2º)</p>
-          <p class="mt-2 font-display text-3xl font-bold text-rubro-300">${topHalfPct != null ? `${topHalfPct.toFixed(1)}%` : '—'}</p>
+          <p class="mt-2 font-display text-3xl font-bold text-rubro-300">${topHalfPct != null ? `${asNumber(topHalfPct,1)}%` : '—'}</p>
           <p class="mt-1.5 text-xs text-zinc-400">${inrounds.length ? `${topHalfCount}/${inrounds.length} • ${avgPts.toFixed(2)} pts/rod.` : 'Sem classificatórias'}</p>
         </div>
         <div class="scouter-card rounded-2xl p-5">
@@ -3626,7 +3533,7 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
         count: inrounds.filter((r) => r.placement === pos).length,
       }));
       const total = inrounds.length;
-      const colors = { 1: '#d7b574', 2: '#b81d2b', 3: '#596787', 4: '#232c40' };
+      const colors = { 1:'var(--slice1)', 2:'var(--slice2)', 3:'var(--slice3)', 4:'var(--slice4)' };
 
       legend.innerHTML = counts.map((c) => {
         const pct = total ? Math.round((c.count / total) * 100) : 0;
@@ -3672,7 +3579,7 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
     }
 
     function renderPositionChart(container,cups,subtitle){
-      const palette={Open:'#ebc67d',Novice:'#72d6cc',ESL:'#94baff',EFL:'#fc8898'};
+      const palette={Open:'var(--series1)',Novice:'var(--series2)',ESL:'var(--series3)',EFL:'var(--series4)'};
       const relative=analysisEl('evo-metric').value==='relative';
       const raw=a=>a.topSpeakerPos||a.speakerRank;
       const rank=a=>relative?100*raw(a)/a.total:raw(a);
@@ -3702,7 +3609,8 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
         return;
       }
       const max=relative?100:Math.max(2,...rows.flatMap(row=>row.items.map(rank)));
-      const width=Math.max(container.clientWidth||500,rows.length*145+48);
+      const step=rows.some(row=>row.items.length===3)?174:145;
+      const width=Math.max(container.clientWidth||500,rows.length*step+66);
       const svg=d3.select(container).append('svg').attr('width',width).attr('height',235).attr('role','img').attr('aria-label',subtitle.textContent);
       const x=d3.scalePoint().domain(rows.map((_,i)=>i)).range([52,width-14]).padding(.55);
       const y=d3.scaleLinear().domain([relative?0:1,max]).range([22,192]);
@@ -3711,10 +3619,10 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
       svg.append('g').attr('transform','translate(0,205)').call(d3.axisBottom(x).tickSize(0).tickFormat(i=>{const s=rows[i].t.name;return s.length>16?s.slice(0,15)+'…':s}));
       svg.selectAll('.domain').remove();svg.selectAll('text').attr('fill','#cbd5e1');
       const offset=(i,a)=>{
-        const near=rows[i].items.filter(b=>Math.abs(y(rank(a))-y(rank(b)))<18);
+        const near=rows[i].items.filter(b=>Math.abs(y(rank(a))-y(rank(b)))<28);
         if(near.length===1)return 0;
         const items=rows[i].items;
-        return (items.indexOf(a)-(items.length-1)/2)*40
+        return (items.indexOf(a)-(items.length-1)/2)*54
       };
       for(const [name,color] of Object.entries(palette)){
         const pts=rows.flatMap(({t,items},i)=>items.filter(a=>a.name===name).map(a=>({i,t,n:rank(a),a})));
@@ -3725,14 +3633,16 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
           const info=p.t.name+' · '+formatDateBR(p.t.date)+' · '+categoryLabel(p.t.circuit,name)+' · '+formatRank(p.n)+(relative?' ('+raw(p.a)+'º de '+p.a.total+')':'');
           const pt=svg.append('g').attr('transform','translate('+(x(p.i)+offset(p.i,p.a))+','+y(p.n)+')').attr('aria-label',info)
             .on('mousemove',e=>showTooltip(e,escapeHtml(info))).on('mouseleave',hideTooltip);
-          pt.append('circle').attr('r',5).attr('fill',color).attr('stroke','#0b0e16');
+          pt.append('circle').attr('r',5).attr('fill',color).attr('stroke','var(--panel)');
         }
       }
       rows.forEach(({items},i)=>{
         
         for(const a of items.slice().sort((a,b)=>rank(a)-rank(b))){
           const at=y(rank(a)),dy=-10;
-          svg.append('text').attr('x',x(i)+offset(i,a)).attr('y',at+dy).attr('fill',palette[a.name]).attr('text-anchor','middle').attr('font-size',11).attr('paint-order','stroke').attr('stroke','#101521').attr('stroke-width',3).text(formatRank(rank(a)));
+          svg.append('text').attr('x',x(i)+offset(i,a)).attr('y',at+dy)
+            .style('fill',palette[a.name]).attr('text-anchor','middle').attr('font-size',12).attr('font-weight',700)
+            .attr('paint-order','stroke').attr('stroke','var(--panel)').attr('stroke-width',3).text(formatRank(rank(a)));
           
         }
       });
@@ -3747,6 +3657,7 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
 
       const isRound = uiState.evolutionMode === 'round';
       if (btnT && btnR) {
+        btnT.setAttribute('aria-pressed',!isRound);btnR.setAttribute('aria-pressed',isRound);
         btnT.className = !isRound
           ? 'rounded-lg bg-rubro-700 px-2.5 py-1 font-semibold text-white transition'
           : 'rounded-lg px-2.5 py-1 font-semibold text-zinc-400 transition hover:text-zinc-200';
@@ -3808,13 +3719,16 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
         return;
       }
 
-      const width = container.clientWidth || 520;
+      const available=container.clientWidth||520;
+      const cell=isRound?82:118;
+      const visible=Math.max(2,Math.floor((available-58)/cell));
+      const width=Math.max(available,Math.ceil((available-58)*points.length/visible)+58);
       const height = 256;
       const margin = { top: 18, right: 20, bottom: 38, left: 38 };
       const innerW = Math.max(120, width - margin.left - margin.right);
       const innerH = height - margin.top - margin.bottom;
 
-      const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('class', 'h-full w-full');
+      const svg=d3.select(container).append('svg').attr('width',width).attr('height',height).attr('viewBox',`0 0 ${width} ${height}`);
       const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
 
       const vals = points.map((p) => p.value);
@@ -3851,6 +3765,7 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
         .attr('stroke-width', 2.5)
         .attr('d', line);
 
+      g.selectAll('text.sp-value').data(points).join('text').attr('class','sp-value').attr('x',(_,i)=>x(i)).attr('y',d=>y(d.value)-13).attr('text-anchor','middle').text(d=>asNumber(d.value));
       g.selectAll('circle')
         .data(points)
         .enter()
@@ -3863,97 +3778,6 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
         .attr('stroke-width', 2)
         .on('mousemove', (event, d) => {
           showTooltip(event, `<div class="font-bold text-gold-200">${escapeHtml(d.fullLabel)}</div><div class="text-zinc-300">Speaks: <strong>${d.value.toFixed(2)}</strong></div><div class="text-zinc-400">${escapeHtml(d.sub)}</div>`);
-        })
-        .on('mouseleave', hideTooltip);
-    }
-
-    function renderBenchBreakdown(inrounds) {
-      const container = document.getElementById('bench-breakdown');
-      if (!container) return;
-
-      const benches = ['1G', '1O', '2G', '2O'];
-      container.innerHTML = benches.map((b) => {
-        const list = inrounds.filter((r) => r.bench === b);
-        const topHalf = list.filter((r) => r.placement === 1 || r.placement === 2).length;
-        const pct = list.length ? Math.round((topHalf / list.length) * 100) : 0;
-        const avgSpk = calcMean(list.map((r) => r.speaks).filter((v) => typeof v === 'number'));
-        return `
-          <div class="rounded-xl border border-obsidian-800/90 bg-obsidian-950/70 p-3">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-zinc-200">${b} <span class="font-normal text-zinc-500">— ${BENCH_LABELS[b]}</span></span>
-              <span class="font-mono text-[11px] text-gold-300">${list.length ? `${pct}% TH • ${avgSpk != null ? avgSpk.toFixed(1) : '—'} spk (${list.length})` : '0 rod.'}</span>
-            </div>
-            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-obsidian-850">
-              <div class="h-full rounded-full bg-gradient-to-r from-rubro-700 to-gold-400" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderRoleChart(inrounds) {
-      const container = document.getElementById('chart-roles');
-      const btnSpk = document.getElementById('role-metric-speaks');
-      const btnTh = document.getElementById('role-metric-tophalf');
-      if (!container) return;
-
-      const isTopHalf = uiState.roleChartMetric === 'topHalf';
-      if (btnSpk && btnTh) {
-        btnSpk.className = !isTopHalf
-          ? 'rounded-lg bg-rubro-700 px-2.5 py-1 font-semibold text-white transition'
-          : 'rounded-lg px-2.5 py-1 font-semibold text-zinc-400 transition hover:text-zinc-200';
-        btnTh.className = isTopHalf
-          ? 'rounded-lg bg-rubro-700 px-2.5 py-1 font-semibold text-white transition'
-          : 'rounded-lg px-2.5 py-1 font-semibold text-zinc-400 transition hover:text-zinc-200';
-      }
-
-      container.innerHTML = '';
-      const data = ALL_ROLES.map((role) => {
-        const list = inrounds.filter((r) => r.role === role);
-        const spk = calcMean(list.map((r) => r.speaks).filter((v) => typeof v === 'number'));
-        const th = list.length ? (list.filter((r) => r.placement <= 2).length / list.length) * 100 : 0;
-        return {
-          role,
-          count: list.length,
-          speaks: spk || 0,
-          topHalf: th,
-          value: isTopHalf ? th : (spk || 0),
-        };
-      });
-
-      if (!window.d3 || !inrounds.length) {
-        container.innerHTML = '<div class="flex h-full items-center justify-center rounded-xl border border-dashed border-obsidian-700 text-xs text-zinc-500">Sem dados por posição de fala.</div>';
-        return;
-      }
-
-      const width = container.clientWidth || 460;
-      const height = 256;
-      const margin = { top: 18, right: 16, bottom: 32, left: 38 };
-      const innerW = Math.max(120, width - margin.left - margin.right);
-      const innerH = height - margin.top - margin.bottom;
-
-      const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('class', 'h-full w-full');
-      const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
-
-      const x = d3.scaleBand().domain(ALL_ROLES).range([0, innerW]).padding(0.28);
-      const y = d3.scaleLinear().domain(isTopHalf ? [0, 100] : [60, 90]).nice().range([innerH, 0]);
-
-      g.append('g').call(d3.axisLeft(y).ticks(5)).selectAll('text').attr('fill', '#9ca3af').attr('font-size', 10);
-      g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x)).selectAll('text').attr('fill', '#d4d4d8').attr('font-size', 10);
-
-      g.selectAll('rect')
-        .data(data)
-        .enter()
-        .append('rect')
-        .attr('x', (d) => x(d.role))
-        .attr('y', (d) => (d.count ? Math.min(innerH, y(d.value)) : innerH))
-        .attr('width', x.bandwidth())
-        .attr('height', (d) => (d.count ? Math.max(2, innerH - Math.min(innerH, y(d.value))) : 0))
-        .attr('rx', 6)
-        .attr('fill', (d) => (d.count ? (isTopHalf ? '#b81d2b' : '#c9a25e') : '#161d2c'))
-        .on('mousemove', (event, d) => {
-          if (!d.count) return;
-          showTooltip(event, `<div class="font-bold text-gold-200">${d.role} — ${ROLE_FULL_NAME[d.role]}</div><div>Rodadas: ${d.count}</div><div>Speaks: ${d.speaks.toFixed(2)}</div><div>Top Half: ${d.topHalf.toFixed(1)}%</div>`);
         })
         .on('mouseleave', hideTooltip);
     }
@@ -4040,7 +3864,7 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
 
       const rows = Array.from(map.values()).sort((a, b) => b.tournaments - a.tournaments);
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-xs text-zinc-500">Cadastre campeonatos para analisar sinergia por dupla.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-xs text-zinc-500">Cadastre campeonatos para analisar sinergia por dupla.</td></tr>';
         return;
       }
 
@@ -4053,12 +3877,12 @@ const speakerCups=tournaments.filter(t=>t.awards.some(x=>x.topSpeakerPos)).lengt
         const p4 = row.rounds.filter((r) => r.placement === 4).length;
         return `
           <tr class="hover:bg-obsidian-850/50">
-            <td class="py-2.5 pr-3 font-semibold text-zinc-100">${escapeHtml(row.partner)}</td>
+            <td class="py-2.5 pr-3 font-semibold text-zinc-100">${escapeHtml(row.partner)}<small class="block">${escapeHtml([...new Set(tournaments.filter(t=>t.partner?.trim()===row.partner).map(t=>t.partnerSociety).filter(Boolean))].join(' · '))}</small></td>
             <td class="px-2 py-2.5 text-center font-mono text-zinc-300">${row.tournaments}</td>
             <td class="px-2 py-2.5 text-center font-mono text-gold-300">${row.breaks}</td>
             <td class="px-2 py-2.5 text-center font-mono text-zinc-200">${spk != null ? spk.toFixed(1) : '—'}</td>
             <td class="px-2 py-2.5 text-center font-mono text-rubro-300">${th != null ? `${th}%` : '—'}</td>
-            <td class="py-2.5 pl-2 text-right font-mono text-[11px] text-zinc-400">${p1} / ${p2} / ${p3} / ${p4}</td>
+            ${[p1,p2,p3,p4].map(n=>`<td class="m-place">${n}</td>`).join("")}
           </tr>
         `;
       }).join('');
@@ -4140,7 +3964,7 @@ const list=adjScope();
 
       if (chartEl && legendEl) {
         chartEl.innerHTML = '';
-        const colors = { Chair: '#d7b574', Wing: '#b81d2b', Trainee: '#596787', 'Não julguei': '#232c40' };
+        const colors = { Chair:'var(--slice1)',Wing:'var(--slice2)',Trainee:'var(--slice3)','Não julguei':'var(--slice4)' };
         const grand = judgedTotal + totals['Não julguei'];
         legendEl.innerHTML = ADJ_PANEL_ROLES.map((r) => {
           const pct = grand ? Math.round((totals[r] / grand) * 100) : 0;
@@ -4178,7 +4002,7 @@ const list=adjScope();
             const judged = c.Chair + c.Wing + c.Trainee;
             return `
               <tr class="hover:bg-obsidian-850/50">
-                <td class="py-2.5 pr-3 font-semibold text-zinc-100">${escapeHtml(a.name)}</td>
+                <td class="py-2.5 pr-3 font-semibold text-zinc-100">${escapeHtml(a.name)}<small class="block">${a.rooms?Number(a.rooms)+' salas · ':''}${c.Chair} Chair · ${c.Wing} Wing · ${c.Trainee} Trainee</small></td>
                 <td class="px-2 py-2.5 font-mono text-zinc-400">${formatDateBR(a.date)}</td>
                 <td class="px-2 py-2.5 text-center"><span class="rounded-md border border-gold-500/30 bg-obsidian-950 px-2 py-0.5 text-[11px] font-semibold text-gold-300">${escapeHtml(a.role)}</span></td>
                 <td class="px-2 py-2.5 text-center text-zinc-300">${escapeHtml(a.highestRound)}</td>
@@ -4408,7 +4232,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
                 <p class="mt-1 text-xs text-zinc-400">
                   ${formatDateBR(t.date)} • Dupla: <strong class="text-zinc-200">${escapeHtml(t.partner || '—')}</strong> ${t.partnerSociety?escapeHtml(t.partnerSociety):''}
                   ${t.rooms ? ` • ${t.rooms} salas` : ''}
-                  • ${rounds.length} ${rounds.length === 1 ? 'rodada' : 'rodadas'}
+                  
                   ${spk >= 0 ? ` • Média ${spk.toFixed(1)} spk` : ''}
                   ${th >= 0 ? ` • ${Math.round(th)}% TH` : ''}
                 </p>
@@ -4461,6 +4285,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
           </div>
         `;
       }).join('');
+      Mira.cups.decorate(container,false);
     }
 
     function toggleTournamentExpand(id) {
@@ -4472,7 +4297,7 @@ ${resultsOf(t).map(x=>'<span class="rounded-md border border-gold-500/35 bg-obsi
     // Importação pública. A consulta só prepara o formulário. Salvar confirma as alterações.
     let tabRequest, tabReview;
     const tabFold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campeonato Temático de Relações Internacionais","day":"2026-01-23","y":2026,"alias":"IV CTRI"},{"url":"https://habbo.calicotab.com/IV2026/","title":"Habbo IV","day":"2026-02-06","y":2026,"alias":"Habbo IV"},{"url":"https://gdoiagon.calicotab.com/gdoiagon/","title":"I Torneio Agon","day":"2026-02-20","y":2026,"alias":"I Agon"},{"url":"https://iron.calicotab.com/iironcup/","title":"II Iron Cup","day":"2026-02-27","y":2026,"alias":"II Iron","judgeOnly":true},{"url":"https://tabbycat.mimolda.com.br/iiiantonieta/","title":"III Antonieta de Barros","day":"2026-03-06","y":2026,"alias":"III Antonieta"},{"url":"https://baiano-debates.calicotab.com/iiibaiano/","title":"III Campeonato Baiano","day":"2026-03-13","y":2026,"alias":"III Baiano"},{"url":"https://ivrioopen.mimolda.com.br/4RioOpen/","title":"IV Rio Open","day":"2026-04-03","y":2026,"alias":"IV Rio Open"},{"url":"https://ibarretianope.calicotab.com/ibarretiano/","title":"I Barretiano","day":"2026-04-10","y":2026,"alias":"ibarretiano"},{"url":"https://iiicnd.calicotab.com/IIICND/","title":"III COPA NACIONAL DE DEBATES","day":"2026-04-18","y":2026,"alias":"III CND"},{"url":"https://uai26.calicotab.com/uai26/","title":"U@I 26","day":"2026-05-01","y":2026,"alias":"U@I ‘26"},{"url":"https://copalibertadores2026.calicotab.com/copalibertadores2026/","title":"I Copa Libertadores do Debate","day":"2026-05-08","y":2026,"alias":"Libertadores 2026"},{"url":"https://blossom.calicotab.com/blossom26/","title":"Blossom","day":"2026-05-15","y":2026,"alias":"I Blossom"},{"url":"https://iiiufciu.calicotab.com/iiiufciu/","title":"III UFC IU","day":"2026-05-22","y":2026,"alias":"III UFC IU"},{"url":"https://parthenon.calicotab.com/parthenon/","title":"Parthenon","day":"2026-05-29","y":2026,"alias":"Parthenon"},{"url":"https://ireligare.mimolda.com.br/ireligare/","title":"Religare","day":"2026-06-05","y":2026,"alias":"I Religare"},{"url":"https://viopenatal.calicotab.com/sdp/","title":"VI Open Natal","day":"2026-06-12","y":2026,"alias":"VI Open Natal"},{"url":"https://cinefilo.calicotab.com/hollywood/","title":"I Campeonato Cinéfilo de Debates","day":"2026-06-19","y":2026,"alias":"I Cinéfilo"},{"url":"https://octogono.calicotab.com/octogono/","title":"I Octogono Open","day":"2026-07-03","y":2026,"alias":"Octogono Open"},{"url":"https://openfloripa2026.mimolda.com.br/praiamole/","title":"Open Floripa 2026","day":"2026-07-10","y":2026,"alias":"II OF"},{"url":"https://torneio2dejulho.calicotab.com/_/","title":"Torneio 2 de Julho","day":"2026-07-24","y":2026,"alias":"II 2 de Julho"},{"url":"https://iiichalengers.calicotab.com/challengersiii/","title":"III Challenger","day":"2026-07-31","y":2026,"alias":"III Challengers"},{"url":"https://claricelispector.mimolda.com.br/ccl2026/","title":"Campeonato Clarice Lispector","day":"2026-08-07","y":2026,"alias":"I Lispector"},{"url":"https://xicatarinense.mimolda.com.br/xicatarinense/","title":"XI Campeonato Catarinense de Debates","day":"2026-08-14","y":2026,"alias":"XI Catarinense"},{"url":"https://iialencarinasddunifor.calicotab.com/iialencarina/","title":"II Taça Alencarina","day":"2026-08-21","y":2026,"alias":"II Alencarina"},{"url":"https://mandacaru2026.calicotab.com/mandacaru/","title":"III Mandacaru","day":"2026-08-27","y":2026,"alias":"Mandacaru"},{"url":"https://campeonato-afroii.calicotab.com/iiafrodiasporico/","title":"II Afrodiaspórico","day":"2026-09-04","y":2026,"alias":"II Afrodiaspórico"},{"url":"https://condebproam2026.mimolda.com.br/CPA26/","title":"II CONDEB Pro-Am","day":"2026-09-11","y":2026,"alias":"ProAm 2026"},{"url":"https://vigaucho.calicotab.com/vigaucho/","title":"VI Gaúcho","day":"2026-09-18","y":2026,"alias":"VI Gaúcho"},{"url":"https://iiplenario.mimolda.com.br/iiplenario/","title":"II Plenário","day":"2026-09-25","y":2026,"alias":"II Plenario"},{"url":"https://iiestoualem.calicotab.com/toalem26/","title":"II Open Estou Além","day":"2026-10-09","y":2026,"alias":"Estou Além ‘26"},{"url":"https://ufc.calicotab.com/xiittd/","title":"XII Torneio Temático de Debates","day":"2026-10-16","y":2026,"alias":"XII TTD"},{"url":"https://ufmg.calicotab.com/openV/","title":"V UFMG Open","day":"2026-10-23","y":2026,"alias":"V UFMG Open"},{"url":"https://iiitacasoteropolitana.calicotab.com/iiitacasoteropolitana/","title":"III Taça Soteropolitana","day":"2026-10-30","y":2026,"alias":"III Taça Soteropolitana"},{"url":"https://iiielzasoares.calicotab.com/Elza26/","title":"III Elza Soares","day":"2026-11-06","y":2026,"alias":"Elza Soares '26"},{"url":"https://iibahrril.mimolda.com.br/iibahrril/","title":"II Bahril","day":"2026-11-13","y":2026,"alias":"II Bahrril"},{"url":"https://tnd2026.calicotab.com/iiitndbra26/","title":"III Torneio Nacional de Debates","day":"2026-11-19","y":2026,"alias":"III TND 26 Brasil"},{"url":"https://cwbp.calicotab.com/jegues/","title":"II CWBP","day":"2026-11-27","y":2026,"alias":"CWBP II"},{"url":"https://iareopago.calicotab.com/Iareopago/","title":"I Areópago","day":"2026-12-04","y":2026,"alias":"Areópago"},{"url":"https://viilegenda.calicotab.com/legendsvii/","title":"SDUFRJ Legends VII","day":"2026-12-11","y":2026,"alias":"Legends VII"},{"url":"https://sddpotiguar.calicotab.com/VII-POTIGUAR/","title":"VII Potiguar","day":"2025-01-23","y":2025,"alias":"VII POTIGUAR"},{"url":"https://peitoesdacali.calicotab.com/robertofarina/","title":"Campeonato Solidário Roberto Farina","day":"2025-01-31","y":2025,"alias":"Roberto Farina Solidário"},{"url":"https://sulbr.calicotab.com/ivsulbr/","title":"IV Campeonato Sul-brasileiro de Debates (SULBR)","day":"2025-02-06","y":2025,"alias":"IV SULBR"},{"url":"https://iiantonietadebarros.calicotab.com/iiantonietadebarros/","title":"II Antonieta de Barros","day":"2025-03-07","y":2025,"alias":"II Antonieta de Barros"},{"url":"https://ttd.calicotab.com/ttd/","title":"Torneio Tribruxo","day":"2025-03-14","y":2025,"alias":"TTD"},{"url":"https://iicnd.calicotab.com/iicnd/","title":"II Copa Nacional de Debates","day":"2025-05-01","y":2025,"alias":"II CND"},{"url":"https://ttd.calicotab.com/floripa/","title":"Open Floripa","day":"2025-05-23","y":2025,"alias":"OPEN FLORIPA"},{"url":"https://sdsufba.calicotab.com/2dejulho/","title":"I Torneio 2 de Julho","day":"2025-05-30","y":2025,"alias":"2 de Julho"},{"url":"https://openstonewall.calicotab.com/openstonewall/","title":"Open Stonewall","day":"2025-06-06","y":2025,"alias":"Open Stone Wall"},{"url":"https://sddufc.calicotab.com/xittd/","title":"XI Torneio Temático de Debates","day":"2025-07-04","y":2025,"alias":"XI TTD"},{"url":"https://sddunifor.calicotab.com/Tacaalencarina2025/","title":"I Taça Alencarina de Debates","day":"2025-07-18","y":2025,"alias":"Taça Alencarina"},{"url":"https://condeb.calicotab.com/iichallengers/","title":"II Challengers Torneio de Iniciados","day":"2025-07-25","y":2025,"alias":"Challengers"},{"url":"https://afrodiasporico.calicotab.com/Campeonatoafrodiasporico2025/","title":"I Campeonato Afrodiaspórico","day":"2025-08-01","y":2025,"alias":"Campeonato Afrodiaspórico"},{"url":"https://gloriosa.calicotab.com/proam/","title":"III Rio ProAm","day":"2025-08-08","y":2025,"alias":"Rio ProAm"},{"url":"https://xcatarinense.calicotab.com/xcampcatarinense/","title":"X Campeonato Catarinense de Debates","day":"2025-08-15","y":2025,"alias":"X Catarinense"},{"url":"https://mandacaru2025.calicotab.com/mandacaru25/","title":"MANDACARU 2025","day":"2025-08-21","y":2025,"alias":"Mandacaru 2025"},{"url":"https://campsolidario.calicotab.com/campsolidario/","title":"I SOLIDÁRIO","day":"2025-09-05","y":2025,"alias":"I Solidário"},{"url":"https://iielzasoares.calicotab.com/elzasoares/","title":"II Elza Soares","day":"2025-09-26","y":2025,"alias":"II Elza Soares"},{"url":"https://opennatal.calicotab.com/Vopennatal/","title":"V OPEN NATAL","day":"2025-10-03","y":2025,"alias":"vopennatal"},{"url":"https://ivufmgopen.calicotab.com/ivufmgopen/","title":"IV UFMG OPEN","day":"2025-10-10","y":2025,"alias":"IV UFMG Open"},{"url":"https://sergipano.calicotab.com/isergipano/","title":"Campeonato Sergipano","day":"2025-10-17","y":2025,"alias":"Sergipano"},{"url":"https://estoualem.calicotab.com/EstouAlem25/","title":"Open Estou Além `25","day":"2025-10-17","y":2025,"alias":"Estou Além '25"},{"url":"https://satl.calicotab.com/2025/","title":"South Atlantic Debating Championship","day":"2025-11-01","y":2025,"alias":"SATL 2025"},{"url":"https://sds-ufba.calicotab.com/iitacasoteropolitana/","title":"II Taça Soteropolitana","day":"2025-11-07","y":2025,"alias":"II Taça Soteropolitana"},{"url":"https://icampplenario.calicotab.com/Iplenario/","title":"I Plenário  (Temático Política Brasileira)","day":"2025-11-14","y":2025,"alias":"I Plenário"},{"url":"https://tnd2025.calicotab.com/iitnd25brasil/","title":"II Torneio Nacional de Debates","day":"2025-11-20","y":2025,"alias":"II TND 25 Brasil"},{"url":"https://legendsvi.calicotab.com/legendsvi/","title":"SDUFRJ Legends VI","day":"2025-12-05","y":2025,"alias":"Legends VI"},{"url":"https://campoliviaserraguimaraes.calicotab.com/Olivia2024/","title":"Campeonato Olívia Serra Guimarães (solidário)","day":"2024-01-19","y":2024,"alias":"Olivia2024"},{"url":"https://icampantonieta.calicotab.com/IAntonietadebates/","title":"I Antonieta de Barros","day":"2024-02-02","y":2024,"alias":"I Antonieta"},{"url":"https://condebproam2024.calicotab.com/condebproam2024/","title":"Nacional ProAm","day":"2024-10-18","y":2024,"alias":"Condeb ProAM","judgeOnly":true},{"url":"https://debatesufba.calicotab.com/copasoteropolitana/","title":"I Copa Soteropolitana","day":"2024-11-15","y":2024,"alias":"I Copa Soteropolitana"},{"url":"https://tnd2024.calicotab.com/tnd2024/","title":"I Torneio Nacional de Debates","day":"2024-11-21","y":2024,"alias":"TND 2024"},{"url":"https://tornadu25.calicotab.com/tornadu2025/","title":"XIII Tornadu 25","day":"","y":2025,"alias":"2025 - TorNaDU"},{"url":"https://tornadu26.calicotab.com/tornadu26/","title":"XIV Tornadu 26","day":"","y":2026,"alias":"TorNaDU 2026","speakerOnly":true},{"url":"https://openporto26.calicotab.com/openporto26/","title":"Open de Porto 26","day":"2026-03-20","y":2026,"alias":"Porto 26"},{"url":"https://wudc2026.calicotab.com/open/","title":"WUDC 2026","day":"","y":2026,"alias":"WUDC 2026"},{"url":"https://wudc2025.calicotab.com/open/","title":"WUDC 2025","day":"","y":2025,"alias":"WUDC 2025"},{"url":"https://wudc2024.calicotab.com/wudc/","title":"WUDC 2024","day":"","y":2024,"alias":"WUDC 2024"}];
+const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campeonato Temático de Relações Internacionais","day":"2026-01-23","y":2026,"alias":"IV CTRI"},{"url":"https://habbo.calicotab.com/IV2026/","title":"Habbo IV","day":"2026-02-06","y":2026,"alias":"Habbo IV"},{"url":"https://gdoiagon.calicotab.com/gdoiagon/","title":"I Torneio Agon","day":"2026-02-20","y":2026,"alias":"I Agon"},{"url":"https://iron.calicotab.com/iironcup/","title":"II Iron Cup","day":"2026-02-27","y":2026,"alias":"II Iron Cup","circuit":"BR","end":"2026-03-01"},{"url":"https://tabbycat.mimolda.com.br/iiiantonieta/","title":"III Antonieta de Barros","day":"2026-03-06","y":2026,"alias":"III Antonieta"},{"url":"https://baiano-debates.calicotab.com/iiibaiano/","title":"III Campeonato Baiano","day":"2026-03-13","y":2026,"alias":"III Baiano"},{"url":"https://ivrioopen.mimolda.com.br/4RioOpen/","title":"IV Rio Open","day":"2026-04-03","y":2026,"alias":"IV Rio Open"},{"url":"https://ibarretianope.calicotab.com/ibarretiano/","title":"I Barretiano","day":"2026-04-10","y":2026,"alias":"ibarretiano"},{"url":"https://iiicnd.calicotab.com/IIICND/","title":"III COPA NACIONAL DE DEBATES","day":"2026-04-18","y":2026,"alias":"III CND"},{"url":"https://uai26.calicotab.com/uai26/","title":"U@I 26","day":"2026-05-01","y":2026,"alias":"U@I ‘26"},{"url":"https://copalibertadores2026.calicotab.com/copalibertadores2026/","title":"I Copa Libertadores do Debate","day":"2026-05-08","y":2026,"alias":"Libertadores 2026"},{"url":"https://blossom.calicotab.com/blossom26/","title":"Blossom","day":"2026-05-15","y":2026,"alias":"I Blossom"},{"url":"https://iiiufciu.calicotab.com/iiiufciu/","title":"III UFC IU","day":"2026-05-22","y":2026,"alias":"III UFC IU"},{"url":"https://parthenon.calicotab.com/parthenon/","title":"Parthenon","day":"2026-05-29","y":2026,"alias":"Parthenon"},{"url":"https://ireligare.mimolda.com.br/ireligare/","title":"Religare","day":"2026-06-05","y":2026,"alias":"I Religare"},{"url":"https://viopenatal.calicotab.com/sdp/","title":"VI Open Natal","day":"2026-06-12","y":2026,"alias":"VI Open Natal"},{"url":"https://cinefilo.calicotab.com/hollywood/","title":"I Campeonato Cinéfilo de Debates","day":"2026-06-19","y":2026,"alias":"I Cinéfilo"},{"url":"https://octogono.calicotab.com/octogono/","title":"I Octogono Open","day":"2026-07-03","y":2026,"alias":"Octogono Open"},{"url":"https://openfloripa2026.mimolda.com.br/praiamole/","title":"Open Floripa 2026","day":"2026-07-10","y":2026,"alias":"II OF"},{"url":"https://torneio2dejulho.calicotab.com/_/","title":"Torneio 2 de Julho","day":"2026-07-24","y":2026,"alias":"II 2 de Julho"},{"url":"https://iiichalengers.calicotab.com/challengersiii/","title":"III Challenger","day":"2026-07-31","y":2026,"alias":"III Challengers"},{"url":"https://claricelispector.mimolda.com.br/ccl2026/","title":"Campeonato Clarice Lispector","day":"2026-08-07","y":2026,"alias":"I Lispector"},{"url":"https://xicatarinense.mimolda.com.br/xicatarinense/","title":"XI Campeonato Catarinense de Debates","day":"2026-08-14","y":2026,"alias":"XI Catarinense"},{"url":"https://iialencarinasddunifor.calicotab.com/iialencarina/","title":"II Taça Alencarina","day":"2026-08-21","y":2026,"alias":"II Alencarina"},{"url":"https://mandacaru2026.calicotab.com/mandacaru/","title":"III Mandacaru","day":"2026-08-27","y":2026,"alias":"Mandacaru"},{"url":"https://campeonato-afroii.calicotab.com/iiafrodiasporico/","title":"II Afrodiaspórico","day":"2026-09-04","y":2026,"alias":"II Afrodiaspórico"},{"url":"https://condebproam2026.mimolda.com.br/CPA26/","title":"II CONDEB Pro-Am","day":"2026-09-11","y":2026,"alias":"ProAm 2026"},{"url":"https://vigaucho.calicotab.com/vigaucho/","title":"VI Gaúcho","day":"2026-09-18","y":2026,"alias":"VI Gaúcho"},{"url":"https://iiplenario.mimolda.com.br/iiplenario/","title":"II Plenário","day":"2026-09-25","y":2026,"alias":"II Plenario"},{"url":"https://iiestoualem.calicotab.com/toalem26/","title":"II Open Estou Além","day":"2026-10-09","y":2026,"alias":"Estou Além ‘26"},{"url":"https://ufc.calicotab.com/xiittd/","title":"XII Torneio Temático de Debates","day":"2026-10-16","y":2026,"alias":"XII TTD"},{"url":"https://ufmg.calicotab.com/openV/","title":"V UFMG Open","day":"2026-10-23","y":2026,"alias":"V UFMG Open"},{"url":"https://iiitacasoteropolitana.calicotab.com/iiitacasoteropolitana/","title":"III Taça Soteropolitana","day":"2026-10-30","y":2026,"alias":"III Taça Soteropolitana"},{"url":"https://iiielzasoares.calicotab.com/Elza26/","title":"III Elza Soares","day":"2026-11-06","y":2026,"alias":"Elza Soares '26"},{"url":"https://iibahrril.mimolda.com.br/iibahrril/","title":"II Bahril","day":"2026-11-13","y":2026,"alias":"II Bahrril"},{"url":"https://tnd2026.calicotab.com/iiitndbra26/","title":"III Torneio Nacional de Debates","day":"2026-11-19","y":2026,"alias":"III TND 26 Brasil"},{"url":"https://cwbp.calicotab.com/jegues/","title":"II CWBP","day":"2026-11-27","y":2026,"alias":"CWBP II"},{"url":"https://iareopago.calicotab.com/Iareopago/","title":"I Areópago","day":"2026-12-04","y":2026,"alias":"Areópago"},{"url":"https://viilegenda.calicotab.com/legendsvii/","title":"SDUFRJ Legends VII","day":"2026-12-11","y":2026,"alias":"Legends VII"},{"url":"https://sddpotiguar.calicotab.com/VII-POTIGUAR/","title":"VII Potiguar","day":"2025-01-23","y":2025,"alias":"VII POTIGUAR"},{"url":"https://peitoesdacali.calicotab.com/robertofarina/","title":"Campeonato Solidário Roberto Farina","day":"2025-01-31","y":2025,"alias":"Roberto Farina Solidário"},{"url":"https://sulbr.calicotab.com/ivsulbr/","title":"IV Campeonato Sul-brasileiro de Debates (SULBR)","day":"2025-02-06","y":2025,"alias":"IV SULBR"},{"url":"https://iiantonietadebarros.calicotab.com/iiantonietadebarros/","title":"II Antonieta de Barros","day":"2025-03-07","y":2025,"alias":"II Antonieta de Barros"},{"url":"https://ttd.calicotab.com/ttd/","title":"Torneio Tribruxo","day":"2025-03-14","y":2025,"alias":"TTD"},{"url":"https://iicnd.calicotab.com/iicnd/","title":"II Copa Nacional de Debates","day":"2025-05-01","y":2025,"alias":"II CND"},{"url":"https://ttd.calicotab.com/floripa/","title":"Open Floripa","day":"2025-05-23","y":2025,"alias":"OPEN FLORIPA"},{"url":"https://sdsufba.calicotab.com/2dejulho/","title":"I Torneio 2 de Julho","day":"2025-05-30","y":2025,"alias":"2 de Julho"},{"url":"https://openstonewall.calicotab.com/openstonewall/","title":"Open Stonewall","day":"2025-06-06","y":2025,"alias":"Open Stone Wall"},{"url":"https://sddufc.calicotab.com/xittd/","title":"XI Torneio Temático de Debates","day":"2025-07-04","y":2025,"alias":"XI TTD"},{"url":"https://sddunifor.calicotab.com/Tacaalencarina2025/","title":"I Taça Alencarina de Debates","day":"2025-07-18","y":2025,"alias":"Taça Alencarina"},{"url":"https://condeb.calicotab.com/iichallengers/","title":"II Challengers Torneio de Iniciados","day":"2025-07-25","y":2025,"alias":"Challengers"},{"url":"https://afrodiasporico.calicotab.com/Campeonatoafrodiasporico2025/","title":"I Campeonato Afrodiaspórico","day":"2025-08-01","y":2025,"alias":"Campeonato Afrodiaspórico"},{"url":"https://gloriosa.calicotab.com/proam/","title":"III Rio ProAm","day":"2025-08-08","y":2025,"alias":"Rio ProAm"},{"url":"https://xcatarinense.calicotab.com/xcampcatarinense/","title":"X Campeonato Catarinense de Debates","day":"2025-08-15","y":2025,"alias":"X Catarinense"},{"url":"https://mandacaru2025.calicotab.com/mandacaru25/","title":"MANDACARU 2025","day":"2025-08-21","y":2025,"alias":"Mandacaru 2025"},{"url":"https://campsolidario.calicotab.com/campsolidario/","title":"I SOLIDÁRIO","day":"2025-09-05","y":2025,"alias":"I Solidário"},{"url":"https://iielzasoares.calicotab.com/elzasoares/","title":"II Elza Soares","day":"2025-09-26","y":2025,"alias":"II Elza Soares"},{"url":"https://opennatal.calicotab.com/Vopennatal/","title":"V OPEN NATAL","day":"2025-10-03","y":2025,"alias":"vopennatal"},{"url":"https://ivufmgopen.calicotab.com/ivufmgopen/","title":"IV UFMG OPEN","day":"2025-10-10","y":2025,"alias":"IV UFMG Open"},{"url":"https://sergipano.calicotab.com/isergipano/","title":"Campeonato Sergipano","day":"2025-10-17","y":2025,"alias":"Sergipano"},{"url":"https://estoualem.calicotab.com/EstouAlem25/","title":"Open Estou Além `25","day":"2025-10-17","y":2025,"alias":"Estou Além '25"},{"url":"https://satl.calicotab.com/2025/","title":"South Atlantic Debating Championship","day":"2025-11-01","y":2025,"alias":"SATL 2025"},{"url":"https://sds-ufba.calicotab.com/iitacasoteropolitana/","title":"II Taça Soteropolitana","day":"2025-11-07","y":2025,"alias":"II Taça Soteropolitana"},{"url":"https://icampplenario.calicotab.com/Iplenario/","title":"I Plenário  (Temático Política Brasileira)","day":"2025-11-14","y":2025,"alias":"I Plenário"},{"url":"https://tnd2025.calicotab.com/iitnd25brasil/","title":"II Torneio Nacional de Debates","day":"2025-11-20","y":2025,"alias":"II TND 25 Brasil"},{"url":"https://legendsvi.calicotab.com/legendsvi/","title":"SDUFRJ Legends VI","day":"2025-12-05","y":2025,"alias":"Legends VI"},{"url":"https://campoliviaserraguimaraes.calicotab.com/Olivia2024/","title":"Campeonato Olívia Serra Guimarães (solidário)","day":"2024-01-19","y":2024,"alias":"Olivia2024"},{"url":"https://icampantonieta.calicotab.com/IAntonietadebates/","title":"I Antonieta de Barros","day":"2024-02-02","y":2024,"alias":"I Antonieta"},{"url":"https://condebproam2024.calicotab.com/condebproam2024/","title":"Nacional ProAm","day":"2024-10-18","y":2024,"alias":"Nacional ProAm","circuit":"BR","end":"2024-10-20"},{"url":"https://debatesufba.calicotab.com/copasoteropolitana/","title":"I Copa Soteropolitana","day":"2024-11-15","y":2024,"alias":"I Copa Soteropolitana"},{"url":"https://tnd2024.calicotab.com/tnd2024/","title":"I Torneio Nacional de Debates","day":"2024-11-21","y":2024,"alias":"TND 2024"},{"url":"https://tornadu25.calicotab.com/tornadu2025/","title":"XIII Tornadu 25","day":"","y":2025,"alias":"2025 - TorNaDU"},{"url":"https://tornadu26.calicotab.com/tornadu26/","title":"XIV Tornadu 26","day":"","y":2026,"alias":"TorNaDU 2026","speakerOnly":true},{"url":"https://openporto26.calicotab.com/openporto26/","title":"Open de Porto 26","day":"2026-03-20","y":2026,"alias":"Porto 26"},{"url":"https://wudc2026.calicotab.com/open/","title":"WUDC 2026","day":"","y":2026,"alias":"WUDC 2026"},{"url":"https://wudc2025.calicotab.com/open/","title":"WUDC 2025","day":"","y":2025,"alias":"WUDC 2025"},{"url":"https://wudc2024.calicotab.com/wudc/","title":"WUDC 2024","day":"","y":2024,"alias":"WUDC 2024"},{"url":"https://cbd2023.calicotab.com/cbd2023/","title":"Campeonato Brasileiro de Debates 2023","day":"2023-11-02","y":2023,"circuit":"BR","end":"2023-11-05","alias":"CBD 2023"},{"url":"https://castroalves2023.calicotab.com/castroalvesuniversitario23/","title":"Prêmio Castro Alves Universitário 2023","day":"2023-10-20","y":2023,"circuit":"BR","end":"2023-10-22","alias":"PCA 2023"},{"url":"https://ivopennatal.calicotab.com/opennatal/","title":"IV Open Natal","day":"2023-10-06","y":2023,"circuit":"BR","end":"2023-10-08","alias":"IV Open Natal"},{"url":"https://viiicatarinense.calicotab.com/viiicatarinense/","title":"VIII Campeonato Catarinense","day":"2023-09-29","y":2023,"circuit":"BR","end":"2023-10-01","alias":"VIII Campeonato Catarinense"},{"url":"https://iiicampgaucho.calicotab.com/iiicampgaucho/","title":"III Campeonato Gaúcho","day":"2023-05-19","y":2023,"circuit":"BR","end":"2023-05-21","alias":"III Campeonato Gaúcho"},{"url":"https://openbrasil2023.calicotab.com/openbr23/","title":"Open Brasil 2023","day":"2023-04-28","y":2023,"circuit":"BR","end":"2023-05-01","alias":"Open Brasil 2023"},{"url":"https://uai23.calicotab.com/uai23/","title":"U@I 23","day":"2023-02-10","y":2023,"circuit":"BR","end":"2023-02-12","alias":"UAI 2023"},{"url":"https://cbd2022.calicotab.com/cbd2022/","title":"Campeonato Brasileiro de Debates 2022","day":"2022-11-12","y":2022,"circuit":"BR","end":"2022-11-15","alias":"CBD 2022"},{"url":"https://cmdlp2021.calicotab.com/cmdlp2021/","title":"Campeonato Mundial de Debate em Língua Portuguesa 2021","day":"2021-09-03","y":2021,"circuit":"BR","end":"2021-09-07","alias":"CMDLP 2021"},{"url":"https://wudc2023.calicotab.com/wudc/","title":"WUDC 2023 — Espanha","day":"","y":2023,"circuit":"EN","alias":"WUDC 2023"},{"url":"https://wudc2022.calicotab.com/wudc/","title":"WUDC 2022 — Sérvia","day":"","y":2022,"circuit":"EN","alias":"WUDC 2022"},{"url":"https://wudckorea.calicotab.com/2021/","title":"WUDC 2021 — Coreia do Sul","day":"","y":2021,"circuit":"EN","alias":"WUDC 2021"},{"url":"https://wudc2020.calicotab.com/wudc2020/","title":"WUDC 2020 — Tailândia","day":"","y":2020,"circuit":"EN","alias":"WUDC 2020"},{"url":"https://wudc2018.calicotab.com/wudc2018/","title":"WUDC 2018 — México","day":"","y":2018,"circuit":"EN","alias":"WUDC 2018"},{"url":"https://wudc2015.calicotab.com/_/","title":"WUDC 2015 — Malásia","day":"","y":2015,"circuit":"EN","alias":"WUDC 2015"},{"url":"https://wudc2014.calicotab.com/wudc2014/","title":"WUDC 2014 — Índia","day":"","y":2014,"circuit":"EN","alias":"WUDC 2014"}];
     function tabRoot(raw){
       try{
         const u=new URL(raw.trim()), slug=u.pathname.split('/')[1];
@@ -4497,7 +4322,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
             const url=tabRoot(c.url);
             if(!url||root&&url!==root)continue;
             const listed=map.get(url);
-            map.set(url,{...listed,...c,url,title:c.title||listed?.title||url,day:c.day||listed?.day||'',alt:listed?.title})
+            map.set(url,{...listed,...c,url,title:listed?.title||c.title||url,day:listed?.day||c.day||'',circuit:listed?.circuit||c.circuit,alt:c.title})
           }
           motions=data.motions;failed=false;
         }
@@ -4863,7 +4688,7 @@ const publicCups=[{"url":"https://ctri.calicotab.com/rebello/","title":"IV Campe
         else if(!r.motion&&!prev?.motion)head.append(' · Sem moção');
         const details=document.createElement('details'),sum=document.createElement('summary');
         sum.textContent=adj?'Moção e infoslide':'Posição, resultado e moção · '+(r.role||'fala não informada');
-        details.append(sum);item.append(head,details);box.append(item);
+        details.open=true;details.append(sum);item.append(head,details);box.append(item);
         const input=(label,val,opts)=>{
           const l=document.createElement('label'),el=document.createElement(opts?'select':'textarea');
           if(opts)for(const v of opts)el.add(new Option(v,v));
@@ -5332,6 +5157,7 @@ else {for(const c of appState.tournaments)c.rounds=c.rounds.filter(r=>r.id!==rId
           </div>
         `;
       }).join('');
+      Mira.cups.decorate(container,true);
     }
 
     function toggleAdjExpand(id) {
@@ -5380,10 +5206,10 @@ function handleAdjBreakToggle(){}
       if (!container) return;
       container.innerHTML = (isElimStage(elBy("adj-highest").value)?uiState.adjModalElimRounds:[]).map((row, idx) => `
         <div class="grid grid-cols-12 items-center gap-2">
-          <select required onchange="uiState.adjModalElimRounds[${idx}].stage=this.value" class="col-span-5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-2.5 py-2 text-xs text-white"><option value="">Selecione</option>
+          <select required aria-label="Fase eliminatória ${idx + 1}" onchange="uiState.adjModalElimRounds[${idx}].stage=this.value" class="col-span-5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-2.5 py-2 text-xs text-white"><option value="">Selecione</option>
             ${OUTROUND_STAGE_LIST.map((st) => `<option value="${st}" ${row.stage === st ? 'selected' : ''}>${st}</option>`).join('')}
           </select>
-          <select required onchange="uiState.adjModalElimRounds[${idx}].panelRole=this.value" class="col-span-5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-2.5 py-2 text-xs text-white"><option value="">Selecione</option>
+          <select required aria-label="Função no painel ${idx + 1}" onchange="uiState.adjModalElimRounds[${idx}].panelRole=this.value" class="col-span-5 rounded-xl border border-obsidian-700 bg-obsidian-900 px-2.5 py-2 text-xs text-white"><option value="">Selecione</option>
             ${ADJ_PANEL_ROLES.map((pr) => `<option value="${pr}" ${row.panelRole === pr ? 'selected' : ''}>${pr}</option>`).join('')}
           </select>
           <button type="button" onclick="removeAdjModalElimRow(${idx})" class="col-span-2 rounded-lg border border-rubro-900 py-2 text-xs text-rubro-300 hover:bg-rubro-800 hover:text-white">×</button>
@@ -5432,7 +5258,7 @@ awardsBox.onchange=e=>{
         document.getElementById('adj-highest').value = a.highestRound || 'Classificatórias';
         document.getElementById('adj-award-break').checked = (a.awards || []).includes('Break');
         document.getElementById('adj-award-destaque').checked = (a.awards || []).includes('Juiz Destaque');
-        document.getElementById('adj-award-revelacao').checked = (a.awards || []).includes('Juiz Revelação');none.checked=!(a.awards||[]).length;
+        document.getElementById('adj-award-revelacao').checked = (a.awards || []).includes('Juiz Revelação');none.checked=false;
         const ps = a.panelSummary || { Chair: 0, Wing: 0, Trainee: 0, 'Não julguei': 0 };
         document.getElementById('adj-prelim-chair').value = ps.Chair || 0;
         document.getElementById('adj-prelim-wing').value = ps.Wing || 0;
@@ -5461,7 +5287,7 @@ if(isElimStage(highestRound)&&(!uiState.adjModalElimRounds.some(x=>x.stage===hig
       if (role === 'Juiz') {
         if (document.getElementById('adj-award-break').checked || isElimStage(highestRound)) awards.push('Break');
         if (document.getElementById('adj-award-destaque').checked) awards.push('Juiz Destaque');
-        if (document.getElementById('adj-award-revelacao').checked) awards.push('Juiz Revelação');if(!awards.length&&!elBy('adj-none').checked)return showToast('Indique a premiação ou marque Sem premiação.','error');
+        if (document.getElementById('adj-award-revelacao').checked) awards.push('Juiz Revelação');
       }
 
       const payload = {
@@ -5818,25 +5644,27 @@ elBy('poi').hidden=mode==='prep15';stopPoi();
       const bar = document.getElementById('timer-progress-bar');
       if (!disp || !phase || !bar) return;
 
+      let phaseName;
       const sec = timerState.elapsedSec;
       if (timerState.mode === 'bp7') {
         disp.textContent = formatDuration(sec);
         const pct = Math.min(100, (sec / 435) * 100);
         bar.style.width = `${pct}%`;
-        if (sec === 0 && !timerState.running) phase.textContent = 'Pronto para iniciar';
-        else if (sec < 60) phase.textContent = 'Tempo Protegido (Inicial)';
-        else if (sec < 360) phase.textContent = 'POIs Liberados';
-        else if (sec < 420) phase.textContent = 'Tempo Protegido (Final)';
-        else if (sec < 435) phase.textContent = 'Tempo de Graça (15s)';
-        else phase.textContent = 'Tempo Esgotado';
+        if (sec === 0 && !timerState.running) phaseName = 'Pronto para iniciar';
+        else if (sec < 60) phaseName = 'Tempo Protegido (Inicial)';
+        else if (sec < 360) phaseName = 'POIs Liberados';
+        else if (sec < 420) phaseName = 'Tempo Protegido (Final)';
+        else if (sec < 435) phaseName = 'Tempo de Graça (15s)';
+        else phaseName = 'Tempo Esgotado';
       } else {
         const rem = Math.max(0, 900 - sec);
         disp.textContent = formatDuration(rem);
         bar.style.width = `${Math.min(100, (sec / 900) * 100)}%`;
-        if (sec === 0 && !timerState.running) phase.textContent = 'Prep Time Pronto';
-        else if (rem > 0) phase.textContent = 'Preparação em andamento';
-        else phase.textContent = 'Prep Time Encerrado';
+        if (sec === 0 && !timerState.running) phaseName = 'Prep Time Pronto';
+        else if (rem > 0) phaseName = 'Preparação em andamento';
+        else phaseName = 'Prep Time Encerrado';
       }
+      if (phase.textContent !== phaseName) phase.textContent = phaseName;
     }
 
     async function startMicrophoneRecording() {
@@ -6222,24 +6050,13 @@ const draw=++trainingDraw;
       }
 
       const cards = await Promise.all(filtered.map(async (it) => {
-        let thumbUrl = getTrainingThumbUrl(it);
-        if (it.kind === 'pdf' && !thumbUrl) {
-          thumbUrl = trainingObjectUrls.get(`cover_${it.id}`);
-          if (!thumbUrl) {
-            const coverBlob = await idbGet('training_covers', it.id);
-            if (coverBlob) {
-              thumbUrl = typeof coverBlob==='string'?coverBlob:URL.createObjectURL(coverBlob);
-              trainingObjectUrls.set(`cover_${it.id}`, thumbUrl);
-            }
-          }
-        }
-        const fallbackCover = 'https://placehold.co/320x180/101521/d7b574?text=PDF';
+        const thumbUrl=await Mira.materials.thumbnail(it)
         return `
           <div class="scouter-card flex flex-col overflow-hidden rounded-2xl">
-            <div onclick="openTrainingDetail('${it.id}')" class="flex flex-1 cursor-pointer gap-4 p-4 transition hover:bg-obsidian-850/40">
-              <div class="relative h-24 w-32 shrink-0 overflow-hidden rounded-xl border border-gold-500/25 bg-obsidian-950">
+            <div tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openTrainingDetail('${it.id}')" class="flex flex-1 cursor-pointer gap-4 p-4 transition hover:bg-obsidian-850/40">
+              <div class="${it.kind==='pdf'?'m-pdf':''} relative h-24 w-32 shrink-0 overflow-hidden rounded-xl border border-gold-500/25 bg-obsidian-950">
                 ${thumbUrl
-                  ? `<img src="${thumbUrl}" alt="${escapeHtml(it.title)}" onerror="this.onerror=null;this.src='${fallbackCover}'" class="h-full w-full object-cover" />`
+                  ? `<img src="${thumbUrl}" alt="${escapeHtml(it.title)}" class="h-full w-full object-cover" />`
                   : `<div class="flex h-full w-full items-center justify-center font-display text-xs font-bold uppercase text-gold-300">${it.kind === 'pdf' ? 'PDF' : 'VÍDEO'}</div>`
                 }
                 <span class="absolute left-1.5 top-1.5 rounded bg-obsidian-950/85 px-1.5 py-0.5 text-[9px] font-bold uppercase text-gold-300">${it.kind === 'pdf' ? 'PDF' : 'YouTube'}</span>
@@ -6273,7 +6090,10 @@ const draw=++trainingDraw;
         `;
       }));
 
-if(draw===trainingDraw){listEl.innerHTML=cards.join('');officialPreviews(listEl)}
+if(draw===trainingDraw){
+  listEl.innerHTML=cards.join('');
+  Mira.materials.watchList(listEl,filtered);
+}
     }
 
     async function downloadTrainingPdf(itemId) {
@@ -6319,21 +6139,15 @@ if(draw===trainingDraw){listEl.innerHTML=cards.join('');officialPreviews(listEl)
       document.getElementById('training-overview-page').classList.add('hidden');
       document.getElementById('training-detail-page').classList.remove('hidden');
 
-      let thumbUrl = getTrainingThumbUrl(item);
-      if (item.kind === 'pdf' && !thumbUrl) {
-        const coverBlob = await idbGet('training_covers', item.id);
-        if (coverBlob) {
-          thumbUrl = typeof coverBlob==='string'?coverBlob:URL.createObjectURL(coverBlob);
-          trainingObjectUrls.set(`cover_${item.id}`, thumbUrl);
-        }
-      }
+      const thumbUrl=await Mira.materials.thumbnail(item)
 if(uiState.trainingViewerId!==item.id)return;
-      const fallbackCover = 'https://placehold.co/320x180/101521/d7b574?text=PDF';
+      
       document.getElementById('detail-media-thumb').innerHTML = thumbUrl
-        ? `<img src="${thumbUrl}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${fallbackCover}'" class="h-28 w-44 rounded-xl border border-gold-500/30 object-cover" />`
+        ? `<img src="${thumbUrl}" alt="${escapeHtml(item.title)}" class="h-28 w-44 rounded-xl border border-gold-500/30 object-cover" />`
         : `<div class="flex h-28 w-44 items-center justify-center rounded-xl border border-gold-500/30 bg-obsidian-950 font-display text-sm font-bold text-gold-300">${item.kind === 'pdf' ? 'PDF' : 'YOUTUBE'}</div>`;
 
-officialPreviews(elBy('detail-media-thumb'));
+elBy('detail-media-thumb').classList.toggle('m-pdf',item.kind==='pdf');
+Mira.materials.watch(elBy('detail-media-thumb'),item);
       document.getElementById('detail-kind-badge').textContent = item.kind === 'pdf' ? 'Arquivo (PDF)' : 'Formação (YouTube)';
       const stBadge = document.getElementById('detail-status-badge');
       stBadge.textContent = item.completed ? 'Concluído' : 'Pendente';
@@ -6444,7 +6258,7 @@ if(!(await idbPut('training_notes', item.id, file)))return showToast('Falha ao s
       uiState.trainingTitleManuallySet = false;
       uiState.trainingLastFetchedYtId = null;
 
-      document.getElementById('tr-pdf-cover-preview').classList.add('hidden');
+      Mira.materials.clearPreview()
       document.getElementById('tr-pdf-label').textContent = 'Selecionar arquivo PDF';
       document.getElementById('tr-title-status').classList.add('hidden');
 
@@ -6498,27 +6312,7 @@ if(!(await idbPut('training_notes', item.id, file)))return showToast('Falha ao s
         document.getElementById('tr-title').value = file.name.replace(/\.pdf$/i, '');
         document.getElementById('tr-title-status').classList.remove('hidden');
       }
-      // Gera miniatura da 1ª página via PDF.js quando disponível
-      if (window.pdfjsLib) {
-        try {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          const buf = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buf,isEvalSupported:false }).promise;
-          const page = await pdf.getPage(1);
-          const vp = page.getViewport({ scale: 0.6 });
-          const canvas = document.createElement('canvas');
-          canvas.width = vp.width;
-          canvas.height = vp.height;
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
-          if (blob) {
-            uiState.trainingPendingCoverBlob = blob;
-            const prev = document.getElementById('tr-pdf-cover-preview');
-            prev.src = URL.createObjectURL(blob);
-            prev.classList.remove('hidden');
-          }
-        } catch (err) {}
-      }
+      await Mira.materials.filePreview(file)
     }
 
     function handleTrainingTagKeydown(event) {
@@ -6594,6 +6388,9 @@ const owner=activeAccountId;
         if(uiState.trainingPendingPdfFile.size>20*1048576||!uiState.trainingPendingPdfFile.size)return showToast('Selecione um PDF de até 20 MB.','error');
 if(!(await idbPut('training_pdfs', itemId, uiState.trainingPendingPdfFile)))return showToast('Falha ao salvar neste navegador. Verifique o espaço disponível.', 'error');
 if(owner!==activeAccountId)return;
+        Mira.materials.invalidate(itemId)
+        await idbDelete('training_covers',itemId)
+        if(owner!==activeAccountId)return
         if (uiState.trainingPendingCoverBlob) {
           await idbPut('training_covers', itemId, uiState.trainingPendingCoverBlob);
         }
@@ -6643,7 +6440,7 @@ if(owner!==activeAccountId)return;
       }
       openConfirmModal('Excluir Material', `Deseja remover "${item.title}" da sua biblioteca?`, async () => {
         mediaChanged('training_pdfs',item.id,true);mediaChanged('progress',item.id,true);await idbDelete('training_pdfs', item.id);
-        await idbDelete('training_covers', item.id);
+        Mira.materials.invalidate(item.id);await idbDelete('training_covers', item.id);
         mediaChanged('training_notes',item.id,true);await idbDelete('training_notes', item.id);
         appState.trainingItems = appState.trainingItems.filter((x) => x.id !== item.id);
         persistState();
@@ -6693,6 +6490,7 @@ if(owner!==activeAccountId)return;
 
     function setCvLang(lang) {
       uiState.cvLang = lang === 'pt' ? 'pt' : 'en';
+      Mira.account.preview(uiState.cvLang==='pt');
       const bEn = document.getElementById('cv-lang-en');
       const bPt = document.getElementById('cv-lang-pt');
       if (bEn && bPt) {
@@ -6701,15 +6499,7 @@ if(owner!==activeAccountId)return;
       }
     }
 
-    function extractCurriculumPDF() {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        showToast('Biblioteca PDF indisponível.', 'error');
-        return;
-      }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-      const isPt = uiState.cvLang === 'pt';
-
+    function curriculumRows(isPt){
       const stages = {
         'Não julguei':['Não julguei nenhuma rodada','No rounds judged'],
         'Classificatórias': ['Classificatórias', 'Preliminary rounds'],
@@ -6741,6 +6531,19 @@ if(owner!==activeAccountId)return;
           .filter(Boolean).join('  ·  ')]
       }));
 
+      return {debate,judging};
+    }
+
+    function extractCurriculumPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Biblioteca PDF indisponível.', 'error');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const isPt = uiState.cvLang === 'pt';
+
+      const {debate,judging}=curriculumRows(isPt);
       const margin = 48, width = doc.internal.pageSize.getWidth() - 2 * margin;
       let y = 54;
       const font = (weight, size, color) => {
@@ -7114,7 +6917,7 @@ async function adminTab(tab,keep=false){
    const cups=members.flatMap(x=>x.state.tournaments),speaks=cups.flatMap(x=>x.rounds).map(r=>r.speaks).filter(Number.isFinite);
    tools.innerHTML='<article>'+ssN(members.length,'membros')+' · '+ssN(cups.length,'participações')+' · '+ssN(cups.filter(t=>resultsOf(t).some(x=>isElimStage(x.highestRound))).length,'participações')+' com break · '+asNumber(calcMean(speaks))+' speaks</article><input placeholder="Buscar membro" type="search">';
    const search=tools.querySelector('input');
-   search.oninput=()=>list.innerHTML=members.map((m,i)=>tabFold(m.name+' '+m.society).includes(tabFold(search.value))?'<button class="text-left" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isSuper?' <small class="text-gold-300">Super Admin</small>':m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3><small>'+esc(m.society)+'</small><br>'+'Debate '+m.state.tournaments.length+' · Adjudicação '+m.state.adjudications.length+'<br><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
+   search.oninput=()=>list.innerHTML=members.map((m,i)=>tabFold(m.name+' '+m.society).includes(tabFold(search.value))?'<button class="text-left m-person" onclick="memberOptions('+i+')"><h3>'+esc(m.name)+(m.isSuper?' <small class="text-gold-300">Super Admin</small>':m.isAdmin?' <small class="text-gold-300">Admin</small>':'')+'</h3><small>'+esc(m.society)+'</small><span>Debate '+m.state.tournaments.length+' · Adjudicação '+m.state.adjudications.length+'</span><small>Ver opções →</small></button>':'').join('')||'Nenhum membro encontrado.';
    search.oninput()
  }catch(err){console.error(err);if(token===revision)body.textContent='Não foi possível abrir esta aba. Tente atualizar os dados.'}
 }
@@ -7279,6 +7082,7 @@ function superPanel(host){
    const main=f.adj?ssJudges(data.cups):f.page==='performance'?ssPerformance(data,f):f.page==='evolution'?ssEvolution(data,f):ssOverview(data,f);
    charts.innerHTML='<div class="ss-note">'+ssUnique(data.cups)+' de '+ssN(f.ids?.length??members.length,'membros')+' com registros · '+ssN(data.cups.length,'participações')+(f.adj?'':' · '+ssN(data.rows.length,'registros')+' de classificatórias')+(!f.adj&&f.category.includes('/')?' · Classificatórias do circuito, conquistas da categoria.':'')+'</div>'+main;
    if(!f.adj&&f.page!=='performance')ssDrawTrend(data,f,charts);
+   Mira.admin.enhance(charts,f);
    charts.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>inspectMember(Number(b.dataset.person)));
  };
  host.onchange=e=>{
@@ -7350,7 +7154,7 @@ function ssJudges(cups){
  ssCard('Evolução de Chairs por ano',ssBars(series))+
  ssCard('Juízes sem registro de Chair',names(t=>t.counts.Chair))+
  ssCard('Juízes sem eliminatórias registradas',names(t=>isElimStage(t.highestRound)||t.elimPanelRounds.length))+
- ssCard('Campeonatos adjudicados',counted.map(t=>'<div class="ss-item"><b>'+esc(t.name+' · '+t.m.name)+'</b><small>'+esc([formatDateBR(t.date),t.role,t.highestRound,...t.awards].join(' · '))+'</small></div>').join('')||ssEmpty(),true)+'</div>'
+ ssCard('Campeonatos adjudicados',counted.map(t=>'<div class="ss-item"><b>'+esc(t.name+' · '+t.m.name)+'</b><small>'+esc([formatDateBR(t.date),t.role,t.highestRound,...t.awards].join(' · '))+'</small><small>'+Mira.admin.panel(t.counts)+'</small></div>').join('')||ssEmpty(),true)+'</div>'
 }
 
 function ssTrendPanel(f){
@@ -7412,7 +7216,6 @@ function ssDrawTrend(data,f,charts){
    }
  }
  if(!lines.length){plot.insertAdjacentHTML('beforeend',ssEmpty('Sem resultados para este indicador.'));return}
- const colors=['#ebc67d','#72d6cc','#94baff','#fc8898','#c4a1ff','#ffad72'];
  const legend=document.createElement('div');legend.className='ss-key';plot.append(legend);
  const viewport=document.createElement('div');viewport.style.overflowX='auto';plot.append(viewport);
  const read=document.createElement('div');read.className='ss-note';plot.append(read);
@@ -7426,7 +7229,7 @@ function ssDrawTrend(data,f,charts){
  svg.append('g').attr('transform','translate(0,216)').call(d3.axisBottom(x).tickFormat(i=>labels[i].length>15?labels[i].slice(0,13)+'…':labels[i])).selectAll('text').append('title').text(i=>labels[i]);
  const point=d3.line().x(d=>x(d.i)).y(d=>y(d.value));
  lines.forEach((line,i)=>{
-   const color=lines.length<=6?colors[i]:d3.interpolateRainbow(i/lines.length),group=svg.append('g');
+   const color=Mira.admin.trendColor(i,lines.length),group=svg.append('g');
    const key=document.createElement('button');key.textContent=line.label;key.style.color=color;key.setAttribute('aria-pressed','true');
    key.onclick=()=>{const hide=key.getAttribute('aria-pressed')==='true';key.setAttribute('aria-pressed',String(!hide));group.attr('display',hide?'none':null)};
    legend.append(key);
@@ -7434,7 +7237,8 @@ function ssDrawTrend(data,f,charts){
    const text=d=>labels[d.i]+' · '+line.label+' · '+ssFmt(d.value,f.trend);
    group.selectAll('circle').data(line.values).join('circle').attr('cx',d=>x(d.i)).attr('cy',d=>y(d.value)).attr('r',line.individual?4:6).attr('stroke',color).attr('stroke-width',2).attr('fill',line.individual?'#101521':'#b81d2b').attr('tabindex',0).attr('aria-label',text).on('focus pointerenter click',(_,d)=>read.textContent=text(d)).append('title').text(text);
  });
- read.textContent='Selecione um ponto para consultar o resultado.'
+ read.textContent='Selecione um ponto para consultar o resultado.';
+ Mira.charts.scroll(viewport)
 }
 function ssEvolution(data,f){
  if(!f.periods){
@@ -7600,27 +7404,7 @@ async function writeLesson(query,token,count=1){
 
 
 let trainingDraw=0;
-const officialImages=new Map();
-async function officialPreviews(root){
- if(!window.pdfjsLib)return;
- for(const item of createDefaultTrainingItems()){
- const img=[...root.querySelectorAll('img')].find(x=>x.src.includes(item.driveFileId));if(!img)continue;
- if(!officialImages.has(item.id))officialImages.set(item.id,(async()=>{
- try{
- const response=await fetch(item.externalDownloadUrl,{credentials:'omit'});
- if(!response.ok||!response.headers.get('content-type')?.includes('pdf'))return;
- pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
- const pdf=await pdfjsLib.getDocument({data:await response.arrayBuffer(),isEvalSupported:false}).promise;
- const page=await pdf.getPage(1),viewport=page.getViewport({scale:0.55}),canvas=document.createElement('canvas');
- canvas.width=viewport.width;canvas.height=viewport.height;
- await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
- const cover=canvas.toDataURL('image/jpeg',0.85);await pdf.destroy();return cover;
- }catch{return null}
- })());
- const url=await officialImages.get(item.id);if(url&&img.isConnected)img.src=url;
- }
-}
-    window.addEventListener('resize', () => {
+window.addEventListener('resize', () => {
       if (activeAccountId && uiState.activeView === 'dashboard') {
         renderDashboard();
       }
@@ -7830,10 +7614,19 @@ async function mediaStart(uid,registration){
  const key='scouter_media_v1_'+uid;
  let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
  const s=media={key,uid,abort:new AbortController(),folders:{},dirty:saved.dirty||{},cache:saved.cache||{},rows:saved.rows||{},at:saved.at,progress:new Map(appState.trainingItems.map(x=>[x.id,JSON.stringify(privateInfo(x))]))};
- if(registration)openConfirmModal('Seus arquivos em outros aparelhos','Conecte seu Google Drive pelo perfil para sincronizar áudios e PDFs. Você também pode configurar depois.',()=>switchView('profile'),'Abrir perfil');
+ const promptDrive=()=>{if(media===s&&activeAccountId===uid)openConfirmModal('Seus arquivos em outros aparelhos','Conecte seu Google Drive pelo perfil para sincronizar áudios e PDFs. Você também pode configurar depois.',()=>{switchView('profile');Mira.account.show('drive')},'Abrir Google Drive')};
+ if(registration){
+  const summary=elBy('m-imports')
+  if(summary.open)summary.addEventListener('close',()=>{
+    if(media!==s||uid!==activeAccountId)return
+    if(uiState.activeView==='dashboard')promptDrive()
+    else s.inviteLater=promptDrive
+  },{once:true})
+  else promptDrive()
+ }
  if(driveReturn){
  const params=driveReturn;driveReturn=null;
- switchView('profile');
+ switchView('profile');Mira.account.show('drive');
  try{
  const session=JSON.parse(sessionStorage.getItem('scouterGoogle'));sessionStorage.removeItem('scouterGoogle');
  if(!session||session.uid!==uid||session.state!==params.get('state')||Date.now()-session.at>1200000||!params.get('code'))throw Error('Conexão cancelada ou expirada.');
@@ -7934,6 +7727,12 @@ async function syncMedia(manual=false){
  }
  if(old?.version!==r.version){
  changed=true;
+ if(r.kind==='training_pdfs'&&!job&&(r.removed||old?.drive_id!==r.drive_id)){
+   const id=r.id.slice(r.kind.length+1)
+   Mira.materials.invalidate(id)
+   await idbDelete('training_covers',id)
+   guard(s)
+ }
  if(old?.drive_id!==r.drive_id&&!job){delete s.cache[r.id];if(r.kind==='audios')clearAudioUrlCache()}
  }
  s.rows[r.id]=r
@@ -7975,7 +7774,7 @@ async function trimMedia(s){
  await idbDelete(kind,id);guard(s);if(s.cache[key]===c)delete s.cache[key];total-=c.bytes
  }
 }
-async function mediaBlob(kind,id,local=false){
+async function mediaBlob(kind,id,local=false,quiet=false){
  const s=media;if(!s)return null;
  const k=mediaKey(kind,id),r=s.rows[k];
  try{
@@ -7992,7 +7791,7 @@ async function mediaBlob(kind,id,local=false){
  guard(s);(s.verified??=new Set()).add(r.drive_id);s.cache[k]={at:Date.now(),bytes:blob.size,drive_id:r.drive_id};persistQueue(s);await trimMedia(s)
  }
  guard(s);return blob
- }catch(e){if(!local&&media===s)showToast(e.message,'error');return null}
+ }catch(e){if(!local&&!quiet&&media===s)showToast(e.message,'error');return null}
 }
 window.addEventListener('online',()=>syncMedia());
 window.addEventListener('offline',drivePanel);
@@ -8052,9 +7851,10 @@ async function viewPdf(kind,id,download=false){
 // A pendência fica fora do appState e só entra nos cálculos depois de salva.
 let autoUpdates=[],autoOwner='',autoTimer,autoGeneration=0,pairTimer,pairSeq=0;
 const removedImports=new Set();
-function startImports(id){
+function startImports(id,first=false){
   autoGeneration++;clearTimeout(autoTimer);autoUpdates=[];autoOwner=id;removedImports.clear();
   for(const el of document.querySelectorAll('[data-inbox]'))el.remove();
+  Mira.imports.start(id,first);
   if(id)refreshImports(autoGeneration);
 }
 async function refreshImports(gen){
@@ -8065,10 +7865,12 @@ async function refreshImports(gen){
     if(document.hidden)return;
     const known=[...appState.tournaments,...appState.adjudications].filter(x=>x.autoTab).map(x=>x.id);
     const {data,error}=await scouterSupabase.rpc('scouter_import_feed',{known:[...known,...removedImports]});
-    if(gen!==autoGeneration||uid!==activeAccountId||error||!data)return;
+    if(gen!==autoGeneration||uid!==activeAccountId)return;
+    if(error||!data){Mira.imports.update(uid,'failed');return}
     if(data.busy)delay=15000;
-    const changed=JSON.stringify(autoUpdates)!==JSON.stringify(data.pending);
-    autoUpdates=data.pending;
+    const next=Mira.imports.pending(data.pending);
+    const changed=JSON.stringify(autoUpdates)!==JSON.stringify(next);
+    autoUpdates=next;
     let n=0;
     for(const {kind,cup} of data.added){
       const k=kind==='adj'?'adjudications':'tournaments',list=appState[k],root=tabRoot(cup.tabbyUrl);
@@ -8076,21 +7878,34 @@ async function refreshImports(gen){
       const entry=normalizeState({[k]:[cup]})[k][0];
       if(entry){list.unshift(entry);n++}
     }
+    Mira.imports.update(uid,data.busy?'busy':'ready');
     if(n){
       try{localStorage.setItem(accountStateKey(uid),JSON.stringify(appState))}catch{}
       if(!adminMode&&!inspectionUser){
-        showToast(n===1?'Tabbycat · 1 campeonato importado.':'Tabbycat · '+n+' campeonatos importados.','success');
         if(['dashboard','tournaments','adjudication','motions'].includes(uiState.activeView))renderAll();
       }
     }
     if(changed&&!adminMode&&!inspectionUser){
-      if(autoUpdates.length&&uiState.activeView==='dashboard')showToast('Há resultados para revisar em Campeonatos.','info');
       if(uiState.activeView==='tournaments')renderTournamentsView();
       if(uiState.activeView==='adjudication')renderAdjudicationsView();
     }
-  }catch{}finally{if(gen===autoGeneration)autoTimer=setTimeout(()=>refreshImports(gen),delay)}
+  }catch{if(gen===autoGeneration)Mira.imports.update(uid,'failed')}finally{if(gen===autoGeneration)autoTimer=setTimeout(()=>refreshImports(gen),delay)}
 }
 function noteDeletion(x){if(x?.autoTab)removedImports.add(x.id)}
+async function reviewCandidate(item,edit,valid){
+      const adj=item.kind==="adj";
+      if(!valid())return;
+      const copy=structuredClone(item);
+      edit.disabled=true;
+      try{
+        const shared=await tabCatalog(item.root);
+        if(!valid())return;
+        supplementTab(copy,{...shared,cups:[{...item.meta,...shared.cups[0]}]});
+        copy.warnings.push('Confira a identidade antes de confirmar. '+item.needs.join(' · '));
+        tabFill(copy,adj);
+        if(!adj&&copy.partnerSociety)elBy('t-partner-soc').value=copy.partnerSociety;
+      }catch{if(valid())showToast('Não foi possível abrir o campeonato. Tente novamente.','error')}finally{edit.disabled=false}
+}
 function inboxCards(adj,q,filter='all'){
   const list=elBy(adj?'adjudications-list':'tournaments-list');
   const kind=adj?'adj':'deb';
@@ -8104,24 +7919,12 @@ function inboxCards(adj,q,filter='all'){
   parent.id='inbox-'+kind;parent.dataset.inbox=kind;parent.className='space-y-3';
   for(const item of rows){
     const card=document.createElement('article');card.className='scouter-card rounded-2xl p-4 text-sm';
-    card.style.cssText='background:linear-gradient(115deg,#32121c,#141520);border-color:#963544';
+    card.dataset.tone='bad';
     const info=[item.meta.day&&formatDateBR(item.meta.day),item.person.name,item.person.team,adj?item.role:item.partner].filter(Boolean);
     card.innerHTML='<span class="rounded border border-rubro-400/50 px-2 py-1 text-[11px] font-semibold text-rubro-300">Pendente de confirmação</span><h3 class="mt-3 font-bold">'+esc(item.title||item.root)+'</h3><p class="my-2 text-xs text-zinc-300">'+esc(info.join(' · '))+'</p><p class="text-xs text-rubro-300">Revisar · '+esc(item.needs.join(' · '))+'</p><p class="my-2 text-xs text-zinc-400">Fora das estatísticas até a confirmação.</p><button type="button" class="scouter-btn-primary rounded-xl px-4 py-2 text-xs">Revisar campeonato</button><button type="button" class="ml-2 p-2 text-xs text-zinc-300">Não participei</button>';
     const [edit,ignore]=card.querySelectorAll('button');
     const valid=()=>activeAccountId===autoOwner&&autoUpdates.some(x=>x.kind===kind&&x.pick===item.pick&&x.root===item.root)&&!adminMode&&!inspectionUser&&card.isConnected;
-    edit.onclick=async()=>{
-      if(!valid())return;
-      const copy=structuredClone(item);
-      edit.disabled=true;
-      try{
-        const shared=await tabCatalog(item.root);
-        if(!valid())return;
-        supplementTab(copy,{...shared,cups:[{...item.meta,...shared.cups[0]}]});
-        copy.warnings.push('Confira a identidade antes de confirmar. '+item.needs.join(' · '));
-        tabFill(copy,adj);
-        if(!adj&&copy.partnerSociety)elBy('t-partner-soc').value=copy.partnerSociety;
-      }finally{edit.disabled=false}
-    };
+    edit.onclick=()=>reviewCandidate(item,edit,valid);
     ignore.onclick=()=>openConfirmModal('Descartar sugestão','Esse resultado não será importado. Seus registros atuais serão mantidos.',async()=>{
       if(!valid())return;
       const {error}=await scouterSupabase.rpc('scouter_ignore_import',{u:item.root,k:kind,i:item.pick});
@@ -8177,7 +7980,7 @@ function requestMemberRecovery(member){
 }
 async function recoveryPage(){
   const {data,error}=await scouterSupabase.auth.getSession();
-  if(error||!data?.session?.user||data.session.access_token!==recoveryToken){
+  if(!recoveryToken||error||!data?.session?.user||data.session.access_token!==recoveryToken){
     showAuthScreen();setAuthError('Link inválido ou expirado. Solicite uma nova redefinição.');return
   }
   const card=elBy('form-auth-login').parentElement;
@@ -8187,11 +7990,12 @@ async function recoveryPage(){
   card.replaceChildren(form);elBy('auth-screen').classList.remove('hidden');
   form.onsubmit=async e=>{
     e.preventDefault();const [a,b,out,btn]=form.elements;
+    if(btn.disabled)return;
     if(a.value!==b.value){out.textContent='As senhas não conferem.';return}
     btn.disabled=true;
     try{
       const now=await scouterSupabase.auth.getSession();
-      if(now.data.session?.user.id!==data.session.user.id)throw Error();
+      if(now.error||now.data.session?.user.id!==data.session.user.id)throw Error();
       const result=await scouterSupabase.auth.updateUser({password:a.value});
       if(result.error)throw result.error;
       await scouterSupabase.auth.signOut({scope:'local'});
@@ -8200,6 +8004,32 @@ async function recoveryPage(){
   };
 }
 
+  </script>
+  <link rel="stylesheet" href="mira.css">
+
+
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="mira.js"></script>
+  <script>
+    Mira.shell.init()
+    Mira.account.init()
+    Mira.materials.init()
+    Mira.practice.init()
     window.onload = function () {
       if(recoveryToken&&scouterSupabase)return recoveryPage();
       if(new URLSearchParams(location.search).has('privacidade')){elBy('auth-screen').style.display='none';elBy('privacy').hidden=false;return}
